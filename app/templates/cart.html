@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Корзина</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+
+        h2 {
+            color: #444;
+            text-align: center;
+        }
+
+        table {
+            width: 80%;
+            margin: 0 auto;
+            border-collapse: collapse;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f0f0f0;
+            color: #555;
+        }
+
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        input[type="number"] {
+            width: 60px;
+            padding: 5px;
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            margin: 15px auto;
+            display: block;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        p {
+            text-align: center;
+            font-size: 18px;
+        }
+
+        a {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #007BFF;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    {% extends "base.html" %}
+    {% block content %}
+
+    <h2>Корзина</h2>
+    {% if cart_items %}
+        <form action="/update_cart" method="post">
+            <table>
+                <tr>
+                    <th>Товар</th><th>Размер</th><th>Цвет</th><th>Цена</th><th>Кол-во</th><th>Итого</th>
+                </tr>
+                {% for item in cart_items %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.size if item.size != 'default' else "по умолчанию" }}</td>
+                    <td>{{ item.color if item.color != 'default' else "по умолчанию" }}</td>
+                    <td>{{ item.price }}₽</td>
+                    <td>
+                        <input type="number" name='quantities[{{ item.key }}]' value="{{ item.quantity }}" min="1">
+                    </td>
+                    <td>{{ item.price * item.quantity }}₽</td>
+                </tr>
+                {% endfor %}
+            </table>
+            <p><strong>Общая сумма: {{ grand_total }}₽</strong></p>
+            <button type="submit">Обновить корзину</button>
+        </form>
+
+        <form method="post" action="/checkout">
+            <table>
+                <tr>
+                    <th>Имя</th><th>Адрес доставки</th><th>Телефон</th>
+                </tr>
+                <tr>
+                    <td><input type="text" name="name" required></td>
+                    <td><textarea name="address" required></textarea></td>
+                    <td><input type="tel" name="phone" required></td>
+                </tr>
+            </table>
+          <button type="submit">Оформить заказ</button>
+        </form>
+
+        <form method="post" action="/clear-cart">
+          <button type="submit">Очистить корзину</button>
+        </form>
+
+
+        <button type="button" data-action="purchase_complete">Завершить покупку</button>
+    {% else %}
+        <p>Корзина пуста.</p>
+    {% endif %}
+    {% endblock %}
+    <p><a href="/">Назад на главную</a></p>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
+    <script src="/static/tracking.js"></script>
+</body>
+</html>

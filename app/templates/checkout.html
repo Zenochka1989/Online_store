@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Оплата</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f3f4f6;
+            padding: 40px;
+            color: #333;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        #payment-form {
+            max-width: 400px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        #card-element {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+            background-color: #fafafa;
+            margin-bottom: 20px;
+        }
+
+        button#submit {
+            width: 100%;
+            padding: 12px;
+            background-color: #4CAF50;
+            color: white;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button#submit:hover {
+            background-color: #45a049;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        nav ul {
+            list-style-type: none;
+            padding: 0;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        nav ul li {
+            display: inline;
+            margin: 0 15px;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: #007BFF;
+            font-weight: 500;
+        }
+
+        nav ul li a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <form action="/create-payment-intent" method="POST" id="payment-form">
+        <div id="card-element">
+            <!-- Поле для ввода данных карты -->
+        </div>
+
+        <button id="submit">
+            Оплатить
+        </button>
+    </form>
+
+    <nav>
+        <ul>
+          <li><a href="/catalog">Перейти к каталогу</a></li>
+        </ul>
+    </nav>
+
+    <div id="message" style="margin-top: 20px; font-weight: bold;"></div>
+
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+    var stripe = Stripe('pk_test_51ROZuBIptfHvbpcmWV2DcqcrwO3iux0sjkXEfDmuvKt6syVV78ZBS1CgrysB5B7AKw61IMFQLVMbHpalJZsvIrFR00aCng9w2k');
+    var elements = stripe.elements();
+    var card = elements.create('card');
+    card.mount('#card-element');
+
+    var form = document.getElementById('payment-form');
+    var messageDiv = document.getElementById('message');
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        messageDiv.textContent = "Обработка оплаты...";
+
+        const res = await fetch('/create-payment-intent', {
+            method: 'POST',
+        });
+
+        const data = await res.json();
+
+        if (data.error) {
+            messageDiv.textContent = "Ошибка при создании оплаты: " + data.error;
+            return;
+        }
+
+        const { client_secret } = data;
+
+        const { paymentIntent, error } = await stripe.confirmCardPayment(client_secret, {
+            payment_method: {
+                card: card,
+            },
+        });
+
+        if (error) {
+            messageDiv.textContent = "Ошибка при оплате: " + error.message;
+        } else if (paymentIntent.status === 'succeeded') {
+            messageDiv.textContent = "✅ Оплата прошла успешно!";
+            setTimeout(() => {
+                window.location.href = "/success";
+            }, 1500);
+        } else {
+            messageDiv.textContent = "Неизвестный статус оплаты.";
+        }
+    });
+</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
+    <script src="/static/tracking.js"></script>
+
+</body>
+</html>
