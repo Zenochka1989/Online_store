@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Контакты</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f9f9f9;
+      color: #333;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 40px auto;
+      padding: 20px;
+      background-color: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #007bff;
+    }
+
+    .contact-info {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+    }
+
+    .map {
+      width: 100%;
+      height: 300px;
+      border: none;
+      border-radius: 12px;
+    }
+
+    .social-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .social-links a {
+      padding: 10px 20px;
+      border: 2px solid #007bff;
+      border-radius: 10px;
+      text-decoration: none;
+      color: #007bff;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+
+    .social-links a:hover {
+      background-color: #007bff;
+      color: #fff;
+    }
+
+    @media (max-width: 600px) {
+      .contact-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  {% extends "base.html" %}
+  {% block content %}
+  <div class="container">
+    <h1>Свяжитесь с нами</h1>
+
+    <div class="contact-info">
+      <div class="contact-item"><strong>Компания:</strong> ООО "Мейбелин Раша"</div>
+      <div class="contact-item"><strong>Телефон:</strong> <a href="tel:+79991234567">+7 (999) 123-45-67</a></div>
+      <div class="contact-item"><strong>Email:</strong> <a href="mailto:info@example.com">info@example.com</a></div>
+      <div class="contact-item"><strong>Адрес:</strong> г. Москва, ул. Примерная, д. 1</div>
+    </div>
+
+    <iframe
+      class="map"
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2244.0901351653526!2d37.62039361592862!3d55.75396098055273!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x46b54a5c5f9d12d9%3A0x5b2f0dd404e3455a!2z0JHQtdC70YzQvdC40Lkg0YHQv9C10LrRgdC40LLQtdGA0YHQutC-0LU!5e0!3m2!1sru!2sru!4v1600000000000!5m2!1sru!2sru"
+      allowfullscreen=""
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade">
+    </iframe>
+
+    <div class="social-links">
+      <a href="https://instagram.com/pumatunes.s" target="_blank">Instagram</a>
+      <a href="https://www.youtube.com/@pumatunesound" target="_blank" class="youtube"><i class="fab fa-youtube"></i> YouTube</a></li>
+      <a href="https://t.me/@Puma_Tunes" target="_blank">Telegram</a>
+      <a href="https://facebook.com/purplepumamusic" target="_blank">Facebook</a>
+    </div>
+  </div>
+  {% endblock %}
+  <p><a href="/">Назад на главную</a></p>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
+  <script src="/static/tracking.js"></script>
+</body>
+</html>

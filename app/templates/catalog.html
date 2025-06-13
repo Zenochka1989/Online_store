@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/static/style.css?v=1.3">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/css/lightbox.min.css" rel="stylesheet" />
+  <title>Каталог</title>
+</head>
+<body class="product">
+
+  <h1>Каталог товаров</h1>
+
+  <div class="sort-container">
+    <label for="sort-select">Сортировка:</label>
+    <select id="sort-select" name="sort">
+      <option value="" {% if sort == '' %}selected{% endif %}>По умолчанию</option>
+      <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Цена: по возрастанию</option>
+      <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Цена: по убыванию</option>
+      <option value="popularity_desc" {% if sort == 'popularity_desc' %}selected{% endif %}>Популярность</option>
+    </select>
+  </div>
+
+  <form method="get" action="/catalog">
+
+    <div>
+      <label>Цена от:</label>
+      <input type="number" name="price_min" value="{{ price_min or '' }}" step="0.01">
+
+      <label>до:</label>
+      <input type="number" name="price_max" value="{{ price_max or '' }}" step="0.01">
+    </div>
+
+    <button type="submit">Применить фильтр по цене</button>
+  </form>
+
+  <script>
+    document.getElementById('sort-select').addEventListener('change', function () {
+      const selectedSort = this.value;
+      const url = new URL(window.location.href);
+
+      if (selectedSort) {
+        url.searchParams.set('sort', selectedSort);
+      } else {
+        url.searchParams.delete('sort');
+      }
+      url.searchParams.set('page', 1); // сброс страницы на 1 при смене сортировки
+      window.location.href = url.toString();
+    });
+  </script>
+
+  <div id="products" class="product-grid">
+    {% for p in products %}
+      <div class="product-card">
+        <div class="image-slider">
+          <button class="prev-btn">←</button>
+          <div class="slider-images">
+            {% if p.image_urls %}
+                {% for img in p.image_urls.split(';') if img %}
+                  <a href="{{ url_for('static', path='uploads/' ~ img) }}"
+                     data-lightbox="product-{{ p.id }}"
+                     class="{% if loop.index0 == 0 %}active{% endif %}">
+                    <img src="{{ url_for('static', path='uploads/' ~ img) }}" class="slide-img">
+                  </a>
+                {% endfor %}
+            {% else %}
+                <p><em>Нет изображений</em></p>
+            {% endif %}
+          </div>
+          <button class="next-btn">→</button>
+        </div>
+        <h3>{{ p.name }}</h3>
+        <p>{{ p.description }}</p>
+        <p><strong>{{ p.price }} ₽</strong></p>
+
+        <div class="product-options">
+          {% if p.sizes %}
+            <label>Размер:
+              <select class="product-size" name="size">
+                {% for size in p.sizes.split(',') %}
+                  <option value="{{ size }}">{{ size }}</option>
+                {% endfor %}
+              </select>
+            </label>
+          {% endif %}
+
+          {% if p.colors %}
+            <label>Цвет:
+              <select class="product-color" name="color">
+                {% for color in p.colors.split(',') %}
+                  <option value="{{ color }}">{{ color }}</option>
+                {% endfor %}
+              </select>
+            </label>
+          {% endif %}
+        </div>
+
+        <div class="filter-container">
+          <form method="get" action="/catalog">
+              <input type="hidden" name="search" value="{{ search }}">
+              <input type="hidden" name="sort" value="{{ sort }}">
+
+              <label for="size-select">Размер:</label>
+              <select name="size" id="size-select">
+                <option value="">Все</option>
+                <option value="S" {% if selected_size == 'S' %}selected{% endif %}>S</option>
+                <option value="M" {% if selected_size == 'M' %}selected{% endif %}>M</option>
+                <option value="L" {% if selected_size == 'L' %}selected{% endif %}>L</option>
+                <option value="XL" {% if selected_size == 'XL' %}selected{% endif %}>XL</option>
+                <option value="XXL" {% if selected_size == 'XXL' %}selected{% endif %}>XXL</option>
+              </select>
+
+              <label for="color-select">Цвет:</label>
+              <select name="color" id="color-select">
+                <option value="">Все</option>
+                <option value="Красный" {% if selected_color == 'Красный' %}selected{% endif %}>Красный</option>
+                <option value="Синий" {% if selected_color == 'Синий' %}selected{% endif %}>Синий</option>
+                <option value="Зелёный" {% if selected_color == 'Зелёный' %}selected{% endif %}>Зелёный</option>
+                <option value="Белый" {% if selected_color == 'Белый' %}selected{% endif %}>Белый</option>
+                <option value="Черный" {% if selected_color == 'Черный' %}selected{% endif %}>Черный</option>
+                <option value="Фиолетовый" {% if selected_color == 'Фиолетовый' %}selected{% endif %}>Фиолетовый</option>
+              </select>
+
+              <label>Количество на складе:</label><br>
+              <input type="number" name="stock" min="0"><br>
+
+              <button type="submit">Применить</button>
+
+              {% if not products %}
+                <p><em>Товары по заданным критериям не найдены.</em></p>
+              {% endif %}
+          </form>
+        </div>
+
+        <button data-action="add-to-cart" data-id="{{ p.id }}">Добавить в корзину</button>
+
+      </div>
+
+    {% endfor %}
+
+    {% if products %}
+        <h2>Найденные товары:</h2>
+
+        <button id="toggle-products-btn" class="toggle-btn">
+          <span id="toggle-icon">▶</span> Показать товары ({{ products|length }})
+        </button>
+
+        <!-- скрытый список по умолчанию -->
+        <div id="product-list" class="product-list hidden">
+          {% for product in products %}
+            <div class="product-item compact" data-id="{{ product.id }}">
+              <h4 class="product-name">{{ product.name }}</h4>
+              <p>Цена: {{ product.price }} ₽</p>
+              <p>Цвет: {{ product.color }} | Размер: {{ product.size }}</p>
+              <input type="hidden" class="product-color" value="{{ product.color }}">
+              <input type="hidden" class="product-size" value="{{ product.size }}">
+              <input type="hidden" class="product-quantity" value="1">
+              <button class="add-to-cart-btn" data-id="{{ product.id }}">
+                🛒 В корзину
+              </button>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p><em>Товары по заданным критериям не найдены.</em></p>
+      {% endif %}
+
+      <script>
+        document.addEventListener("DOMContentLoaded", () => {
+          const toggleBtn = document.getElementById("toggle-products-btn");
+          const toggleIcon = document.getElementById("toggle-icon");
+          const productList = document.getElementById("product-list");
+
+          // Переключение видимости списка
+          if (toggleBtn && productList) {
+            toggleBtn.addEventListener("click", () => {
+              const isHidden = productList.classList.contains("hidden");
+              productList.classList.toggle("hidden", !isHidden);
+              productList.classList.toggle("visible", isHidden);
+              toggleIcon.textContent = isHidden ? "▼" : "▶";
+            });
+          }
+
+          // Добавление в корзину
+          document.body.addEventListener("click", async (event) => {
+            const btn = event.target.closest(".add-to-cart-btn");
+            if (!btn) return;
+
+            const productId = btn.dataset.id;
+            const card = btn.closest(".product-item");
+            const name = card.querySelector(".product-name")?.textContent?.trim() || "unknown";
+            const size = card.querySelector(".product-size")?.value || "default";
+            const color = card.querySelector(".product-color")?.value || "default";
+            const quantity = parseInt(card.querySelector(".product-quantity")?.value || "1");
+
+            try {
+              const res = await fetch(`/add-to-cart/${productId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, size, color, quantity }),
+                credentials: 'include'
+              });
+
+              const data = await res.json();
+              if (data?.cart) {
+                alert(`Добавлен ${name} (${color}, ${size})`);
+              } else {
+                alert("Не удалось добавить товар в корзину");
+              }
+            } catch (e) {
+              console.error("Ошибка запроса:", e);
+              alert("Ошибка соединения с сервером");
+            }
+          });
+        });
+      </script>
+  </div>
+
+
+  <div class="pagination">
+
+
+    {% for p in range(1, pages + 1) %}
+      <a href="/catalog?page={{ p }}
+      {% for s in selected_sizes %}&size={{ s }}{% endfor %}
+      {% for c in selected_colors %}&color={{ c }}{% endfor %}
+      {% if search %}&search={{ search }}{% endif %}
+      {% if sort %}&sort={{ sort }}{% endif %}
+      {% if price_min %}&price_min={{ price_min }}{% endif %}
+      {% if price_max %}&price_max={{ price_max }}{% endif %}"
+         {% if page == p %}style="font-weight: bold;"{% endif %}>
+        {{ p }}
+      </a>
+
+    {% endfor %}
+  </div>
+
+
+
+
+  <p><a href="/">← На главную</a></p>
+
+  <script>
+    document.querySelectorAll('.image-slider').forEach(slider => {
+      const images = slider.querySelectorAll('.slide-img');
+      const prevBtn = slider.querySelector('.prev-btn');
+      const nextBtn = slider.querySelector('.next-btn');
+      let index = 0;
+
+      function showImage(i) {
+        images.forEach((img, idx) => img.classList.toggle('active', idx === i));
+      }
+
+      prevBtn.addEventListener('click', () => {
+      index = (index - 1 + images.length) % images.length;
+      showImage(index);
+    });
+
+    nextBtn.addEventListener('click', () => {
+      index = (index + 1) % images.length;
+      showImage(index);
+    });
+    showImage(index);
+   });
+  </script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      document.body.addEventListener('click', function (event) {
+        const target = event.target.closest('[data-action]');
+        if (!target) return;
+
+          const action = target.getAttribute('data-action');
+          const productId = target.getAttribute('data-id');
+          console.log('User clicked:', action);
+
+          if (action === 'add-to-cart' && productId) {
+            setTimeout(() => {
+              const card = target.closest('.product-card');
+              const size = card?.querySelector('.product-size')?.value || 'default';
+              const color = card?.querySelector('.product-color')?.value || 'default';
+              const name = card?.querySelector('.product-name')?.textContent?.trim() || 'unknown';
+              const quantity = parseInt(card?.querySelector('.product-quantity')?.value) || 1;
+
+
+              trackAction('add-to-cart', { product_id: Number(productId) });
+
+              fetch(`/add-to-cart/${productId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ name, size, color, quantity }),
+                credentials: "include"
+            })
+            .then(res => {
+              if (!res.ok) {
+                console.warn("Error adding to cart");
+                throw new Error("Network response was not ok");
+              }
+              return res.json();
+            })
+            .then(data => {
+              if (data.cart) {
+                updateCartUI(data.cart);
+                setTimeout(() => {
+                  window.location.href = "/cart";
+                }, 500);
+              } else {
+                console.warn("Cart is not recieved")
+              }
+            })
+            .catch(error => {
+              console.error("Error request:", error);
+            });
+           }, 0)
+
+
+          function updateCartUI(cart) {
+            const cartContainer = document.querySelector("#cart-items");
+            if (!cartContainer) return;
+            cartContainer.innerHTML = "";
+
+            for (const key in cart) {
+              const item = cart[key];
+              const li = document.createElement("li");
+              li.textContent = `${item.product_id} (${item.size}, ${item.color}) x${item.quantity}`;
+              cartContainer.appendChild(li);
+            }
+          }
+        }
+
+
+        if (action === 'purchase_complete') {
+          trackAction('purchase_complete');
+          setTimeout(() => window.location.href = "/", 300);
+        }
+      });
+    });
+
+  </script>
+  <script src="/static/tracking.js"></script>
+
+</body>
+</html>

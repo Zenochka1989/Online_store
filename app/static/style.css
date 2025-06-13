@@ -1,0 +1,255 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Open+Sans:wght@400;600&display=swap');
+
+/* Общие стили */
+.head {
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-image: url('/static/images/bg-luxury.jpeg');
+  background-size: cover;
+  background-position: center;
+  color: #333;
+  min-height: 100vh;
+  backdrop-filter: blur(4px);
+  background-attachment: fixed;
+}
+
+/* Заголовок */
+.head h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 3em;
+  color: #e6fff2;
+  margin-top: 50px;
+  text-align: center;
+  text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+}
+
+/* Приветствие */
+.head p {
+  font-size: 1.2em;
+  color: #444;
+  text-align: center;
+}
+
+/* Кнопки и ссылки */
+.head a {
+  color: #fff;
+  background: #b68c58;
+  padding: 10px 20px;
+  border-radius: 30px;
+  text-decoration: none;
+  transition: background 0.3s ease;
+}
+
+.head a:hover {
+  background: #a67c48;
+}
+
+/* Навигация */
+.head nav {
+  margin-top: 30px;
+  text-align: center;
+}
+
+.head nav ul {
+  list-style: none;
+  padding: 0;
+  display: inline-flex;
+  gap: 15px;
+}
+
+.head nav li {
+  display: inline;
+}
+
+/* Для лучшей читаемости на фоне */
+.head body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.7);
+  z-index: -1;
+}
+
+/*style product*/
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  padding: 20px;
+}
+
+.product-card {
+  border: 1px solid #ccc;
+  padding: 12px;
+  border-radius: 8px;
+  text-align: center;
+  background-color: #fff;
+  box-shadow: 0 0 10px #eee;
+}
+
+.image-slider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 300px; /* ширина изображения */
+  height: 300px;
+  overflow: hidden;
+  margin: 0 auto;
+}
+
+.slider-images {
+  display: flex;
+  overflow: hidden;
+  width: 300px; /* ширина изображения */
+  height: 300px;
+  position: relative;
+}
+
+
+
+.slide-img {
+  width: 100%;
+  height: 100%;
+  display: none;
+  object-fit: contain;
+}
+
+.slide-img.active {
+  display: block;
+}
+
+.prev-btn, .next-btn {
+  background-color: #eee;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  padding: 5px 10px;
+}
+
+
+.pagination {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.pagination a, .pagination strong {
+  margin: 0 5px;
+  padding: 6px 10px;
+  border: 1px solid #888;
+  border-radius: 4px;
+  text-decoration: none;
+  color: #333;
+}
+
+.pagination strong {
+  background-color: #eee;
+}
+
+/* style login*/
+.wrapper-login form {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 20px;
+    border-radius: 10px;
+    max-width: 400px;
+    margin: auto;
+}
+
+.wrapper-login input, label {
+    display: block;
+    margin-bottom: 10px;
+    width: 100%;
+    color: white;
+}
+
+.wrapper-login input {
+    padding: 10px;
+    background: #2e2e2e;
+    border: none;
+    border-radius: 5px;
+    color: white;
+}
+
+.wrapper-login button {
+    padding: 10px 20px;
+    background: #ffcc00;
+    border: none;
+    color: black;
+    font-weight: bold;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.wrapper-login a {
+  color: black;
+  text-decoration: none;
+}
+
+/* style contact */
+.social-links {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.social-links a {
+  padding: 10px 15px;
+  border: 2px solid #007bff;
+  border-radius: 8px;
+  text-decoration: none;
+  color: #007bff;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+.social-links a:hover {
+  background-color: #007bff;
+  color: #fff;
+}
+
+
+
+
+.hidden {
+display: none;
+}
+
+.visible {
+display: block;
+animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+from { opacity: 0; transform: scale(0.98); }
+to { opacity: 1; transform: scale(1); }
+}
+
+.toggle-btn {
+background-color: #eee;
+border: none;
+padding: 8px 12px;
+margin-bottom: 10px;
+cursor: pointer;
+font-size: 16px;
+}
+
+.product-item.compact {
+border: 1px solid #ccc;
+padding: 10px;
+margin-bottom: 8px;
+border-radius: 5px;
+background-color: #f9f9f9;
+}
+
+.add-to-cart-btn {
+background-color: #4CAF50;
+color: white;
+border: none;
+padding: 6px 10px;
+cursor: pointer;
+border-radius: 4px;
+}

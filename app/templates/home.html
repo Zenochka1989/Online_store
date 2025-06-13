@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport", content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Магазин{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css?v=1.2">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
+</head>
+<body class="head">
+  {% extends "base.html" %}
+
+  {% block content %}
+    <h1>Добро пожаловать в наш магазин</h1>
+    {% if username %}
+      <p>Welcome, {{ username }}!</p>
+    {% else %}
+      <p>You are not login</p>
+      <a href="/register">Register</a>
+    {% endif %}
+
+    {% if user.is_admin %}
+        <a href="/admin/add-product">Добавить товар</a>
+        <a href="/analytics">Посмотреть статистику</a>
+    {% endif %}
+
+  {% endblock %}
+
+  <nav>
+    <ul>
+      <li><a href="/catalog" data-action="Catalog Click">Каталог</a></li>
+      <li><a href="/register" data-action="Register Click">Регистрация</a></li>
+      <li><a href="/login" data-action="Login Click">Войти</a></li>
+      <li><a href="/cart" data-action="Cart Click">Корзина</a></li>
+      <li><a href="/contact" data-action="Contact Click">Связаться с нами</a></li>
+    </ul>
+  </nav>
+
+
+  <form action="/logout" method="get">
+      <button type="submit">Выйти</button>
+  </form>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
+  <script src="/static/tracking.js"></script>
+</body>
+</html>
