@@ -18,11 +18,27 @@ down_revision: Union[str, None] = 'a73d1017756a'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
+class OrderStatus(enum.Enum):
+    new = "new"
+    paid = "paid"
+    shipped = "shipped"
+    cancelled = "cancelled"
+
 
 def upgrade() -> None:
     with op.batch_alter_table("orders") as batch_op:
-        batch_op.add_column(sa.Column("status", sa.String(), nullable=True))
+        batch_op.alter_column(
+            "status",
+            existing_type=sa.String(),  # or sa.VARCHAR()
+            type_=sa.Enum("new", "paid", "shipped", "cancelled", name="orderstatus"),
+            existing_nullable=True,
+        )
 
 def downgrade() -> None:
     with op.batch_alter_table("orders") as batch_op:
-        batch_op.drop_column("status")
+        batch_op.alter_column(
+            "status",
+            existing_type=sa.Enum("new", "paid", "shipped", "cancelled", name="orderstatus"),
+            type_=sa.String(),
+            existing_nullable=True,
+        )
