@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.json
+
+#Virtual environment
+venv/
+env/
+.venv/
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+*.egg
+*.whl
+
+# Logs
+*.log
+
+# System files
+shop.db
+
+#VSCode and PyCharm settings
+.vscode/
+.idea/
+
+# Environment files
+.env
+.env.*
+
+# Test output
+.coverage
+htmlcov/
+.tox/
+pytest_cache/
+.pytest_cache/
+
+# Docker
+*.pid
+*.pid.lock
+*.db
+__docker_volume__/
+
+#Wheel and local packages
+*.whl
+*.pkl
+*.tar.gz
+
+# Custom data
+*.csv
+*.xlsx
+data/

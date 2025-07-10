@@ -7,10 +7,11 @@
   <link rel="stylesheet" href="/static/style.css?v=1.2">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
 </head>
-<body class="head">
+
   {% extends "base.html" %}
 
   {% block content %}
+<div class="head">
     <h1>Добро пожаловать в наш магазин</h1>
     {% if username %}
       <p>Welcome, {{ username }}!</p>
@@ -24,23 +25,11 @@
         <a href="/analytics">Посмотреть статистику</a>
     {% endif %}
 
-  {% endblock %}
+    <div class="buttons-bottom mt-4">
+      <a href="/logout" class="ms-3">Выйти</a>
+    </div>
 
-  <nav>
-    <ul>
-      <li><a href="/catalog" data-action="Catalog Click">Каталог</a></li>
-      <li><a href="/register" data-action="Register Click">Регистрация</a></li>
-      <li><a href="/login" data-action="Login Click">Войти</a></li>
-      <li><a href="/cart" data-action="Cart Click">Корзина</a></li>
-      <li><a href="/contact" data-action="Contact Click">Связаться с нами</a></li>
-    </ul>
-  </nav>
-
-
-  <form action="/logout" method="get">
-      <button type="submit">Выйти</button>
-  </form>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
-  <script src="/static/tracking.js"></script>
-</body>
+{% endblock %}
+</div>
 </html>

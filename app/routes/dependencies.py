@@ -28,10 +28,15 @@ def authenticate_user(db: Session, username: str, password: str):
     print("Authentication failed")
     return None
 
-def current_admin(credentials: HTTPBasicCredentials = Depends(security), db: Session = Depends(get_db)):
-    user = authenticate_user(db, credentials.username, credentials.password)
+def current_admin(request: Request, db: Session = Depends(get_db)) -> User:
+    user_id = request.session.get("user_id")
+    if not user_id:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+
+    user = db.query(User).filter(User.id == user_id).first()
     if not user or not user.is_admin:
-        raise HTTPException(status_code=403, detail="Do not access")
+        raise HTTPException(status_code=403, detail="Not authorized")
+
     return user
 
 def get_current_user_optional(request: Request, db: Session = Depends(get_db)):
@@ -111,7 +116,6 @@ def make_cart_key(
         item_id: int,
         name: Optional[str],
         size: Optional[str],
-        color: Optional[str],
-        quantity: Optional[int]
+        color: Optional[str]
 ) -> str:
-    return f"{item_id}_{name}_{size or 'default'}_{color or 'default'}_{quantity}"
+    return f"{item_id}_{name}_{size or 'default'}_{color or 'default'}"

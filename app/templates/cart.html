@@ -78,7 +78,7 @@
         }
     </style>
 </head>
-<body>
+
 
     {% extends "base.html" %}
     {% block content %}
@@ -86,25 +86,33 @@
     <h2>Корзина</h2>
     {% if cart_items %}
         <form action="/update_cart" method="post">
-            <table>
+            <table id="cart_table">
+              <thead>
                 <tr>
-                    <th>Товар</th><th>Размер</th><th>Цвет</th><th>Цена</th><th>Кол-во</th><th>Итого</th>
+                  <th>Товар</th><th>Размер</th><th>Цвет</th><th>Цена</th><th>Кол-во</th><th>Итого</th>
                 </tr>
+              </thead>
+              <tbody id="cart_items">
                 {% for item in cart_items %}
-                <tr>
+                  <tr data-key="{{ item.key }}">
                     <td>{{ item.name }}</td>
                     <td>{{ item.size if item.size != 'default' else "по умолчанию" }}</td>
                     <td>{{ item.color if item.color != 'default' else "по умолчанию" }}</td>
-                    <td>{{ item.price }}₽</td>
+                    <td class="price">{{ item.price }}</td>
                     <td>
-                        <input type="number" name='quantities[{{ item.key }}]' value="{{ item.quantity }}" min="1">
+                      <input type="number" class="quantity_input" name="quantities[{{ item.key }}]" value="{{ item.quantity }}" min="1">
                     </td>
-                    <td>{{ item.price * item.quantity }}₽</td>
-                </tr>
+                    <td class="item_total">{{ item.price * item.quantity }}</td>
+                  </tr>
                 {% endfor %}
+              </tbody>
             </table>
             <p><strong>Общая сумма: {{ grand_total }}₽</strong></p>
             <button type="submit">Обновить корзину</button>
+        </form>
+
+        <form method="post" action="/clear-cart">
+          <button type="submit">Очистить корзину</button>
         </form>
 
         <form method="post" action="/checkout">
@@ -118,21 +126,23 @@
                     <td><input type="tel" name="phone" required></td>
                 </tr>
             </table>
-          <button type="submit">Оформить заказ</button>
+          <button type="submit">Оформить доставку</button>
         </form>
 
-        <form method="post" action="/clear-cart">
-          <button type="submit">Очистить корзину</button>
-        </form>
 
 
         <button type="button" data-action="purchase_complete">Завершить покупку</button>
     {% else %}
         <p>Корзина пуста.</p>
     {% endif %}
-    {% endblock %}
-    <p><a href="/">Назад на главную</a></p>
+
+
+    <div class="buttons-bottom mt-4">
+      <a href="/">Перейти на главную страницу</a>
+      <a href="/logout" class="ms-3">Выйти</a>
+    </div>
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
-    <script src="/static/tracking.js"></script>
-</body>
+    {% endblock %}
+
 </html>

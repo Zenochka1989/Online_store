@@ -4,15 +4,24 @@ from sqlalchemy import func
 from collections import Counter
 import plotly.express as px
 import plotly.graph_objects as go
-from app.models import TrackingEvent, Product, OrderItem, Order
+from app.routes.schemas import OrderStatusEnum
+from app.models import TrackingEvent, Product, OrderItem, Order, User
 from app.db import SessionLocal
+from app.routes.schemas import TrackingEventCreate
 import dash
+import json
 import json
 import ast
 from dash import dcc, html, Dash
 from urllib.parse import urlparse, parse_qs
 import os
 import sqlite3
+from operator import attrgetter
+from fastapi import FastAPI
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# app = Dash(__name__)
 
 # Инициализация Dash
 dash_app = Dash(__name__, requests_pathname_prefix="/dashboard/")
@@ -41,83 +50,229 @@ def plot_sales_bar(df_sales):
                  labels={'product_name': 'Товар', 'total_quantity': 'Количество проданных единиц'})
     return fig
 
-def get_cart_events(session):
-    # Получаем всех пользователей, которые добавляли товары в корзину
-    add_cart_events = session.query(TrackingEvent).filter(
-        TrackingEvent.event_type == 'add_to_cart'
-    ).all()
 
-    users_with_cart = set()
-    for event in add_cart_events:
-        # Предполагается, что user_id можно получить из event.data, если нет — можно по client_ip, user_agent
-        user_id = event.data.get('user_id')  # если есть, иначе пропустить
-        if user_id:
-            users_with_cart.add(user_id)
+def get_users_with_carts(session):
+    users_with_carts = (
+        session.query(User)
+        .join(Order, User.id == Order.user_id)
+        .join(OrderItem, Order.id == OrderItem.order_id)
+        .group_by(User.id)
+        .having(func.count(OrderItem.id) > 0)
+        .all()
+    )
+    return users_with_carts
 
-    return users_with_cart
 
-def get_users_with_orders(session):
-    # Получаем пользователей, которые оформили хотя бы один заказ
-    users_with_orders = set(
-        user_id for (user_id,) in session.query(Order.user_id).distinct()
+def get_cart_stats(session):
+    stats = (
+        session.query(
+            User.username,
+            func.count(OrderItem.id).label("items_in_cart"),
+            func.sum(Product.price * OrderItem.quantity).label("total_value")
+        )
+        .join(Order, User.id == Order.user_id)
+        .join(OrderItem, Order.id == OrderItem.order_id)
+        .join(Product, Product.id == OrderItem.product_id)
+        .group_by(User.id)
+        .all()
+    )
+    return stats
+
+
+
+def get_users_with_confirmed_orders(session):
+    users_with_orders = (
+        session.query(User)
+        .join(Order, User.id == Order.user_id)
+        .filter(Order.status != OrderStatusEnum.cart.value)
+        .distinct()
+        .all()
     )
     return users_with_orders
 
-def get_abandoned_carts(session):
-    users_with_cart = get_cart_events(session)
-    users_with_orders = get_users_with_orders(session)
 
-    abandoned_users = users_with_cart - users_with_orders
-    return len(abandoned_users), len(users_with_cart)
+def get_abandoned_carts(session):
+    users_with_carts = get_users_with_carts(session)
+    users_with_orders = get_users_with_confirmed_orders(session)
+
+    abandoned_users = list(
+    set([user.id for user in users_with_carts]) - set([user.id for user in users_with_orders])
+    )
+
+    return len(abandoned_users), len(users_with_carts)
 
 
 def plot_abandoned_carts(abandoned_count, total_cart_users):
+    confirmed_count = total_cart_users - abandoned_count
+
+    if abandoned_count == 0 and confirmed_count == 0:
+        print("Нет данных для отображения графика.")
+        return None
+
     fig = go.Figure(go.Pie(
         labels=['Оформили заказ', 'Бросили корзину'],
-        values=[total_cart_users - abandoned_count, abandoned_count],
+        values=[confirmed_count, abandoned_count],
         hole=0.4
     ))
     fig.update_layout(title_text='Статистика брошенных корзин')
     return fig
 
+
+def get_cohort_dataframe(session):
+    orders_df = pd.read_sql("""
+        SELECT o.id AS order_id,
+               o.user_id,
+               o.created_at,
+               oi.quantity,
+               p.price
+        FROM orders o
+        JOIN order_items oi ON o.id = oi.order_id
+        JOIN products p ON p.id = oi.product_id
+    """, session.bind, parse_dates=['created_at'])
+
+    # Когортный месяц — месяц первой покупки юзера
+    orders_df['order_month'] = orders_df['created_at'].dt.to_period('M')
+    orders_df['cohort_month'] = orders_df.groupby('user_id')['created_at'].transform('min').dt.to_period('M')
+    orders_df['cohort_index'] = (orders_df['order_month'] - orders_df['cohort_month']).apply(attrgetter('n'))
+
+    orders_df['revenue'] = orders_df['quantity'] * orders_df['price']
+
+    orders_df['order_month'] = orders_df['order_month'].astype(str)
+    orders_df['cohort_month'] = orders_df['cohort_month'].astype(str)
+
+    return orders_df
+
+
+def plot_monthly_revenue(orders_df):
+    monthly_revenue = orders_df.groupby('order_month')['revenue'].sum().reset_index()
+
+    fig = px.bar(
+        monthly_revenue,
+        x='order_month',
+        y='revenue',
+        title='Общая выручка по месяцам',
+        labels={'order_month': 'Месяц', 'revenue': 'Доход'},
+        color='revenue',
+        color_continuous_scale='Blues'
+    )
+
+    fig.update_layout(xaxis_tickangle=-45)
+
+    return fig
+
+
+def plot_cohort_heatmap(df):
+    cohort_data = (
+        df.groupby(['cohort_month', 'cohort_index'])['user_id']
+        .nunique()
+        .reset_index()
+    )
+    cohort_pivot = cohort_data.pivot(index='cohort_month', columns='cohort_index', values='user_id')
+    cohort_percent = cohort_pivot.divide(cohort_pivot.iloc[:, 0], axis=0)
+
+    cohort_percent_str = cohort_percent.astype(str)
+
+    fig = px.imshow(cohort_percent,
+                    text_auto=True,
+                    labels=dict(x="Месяц с момента регистрации", y="Когорта", color="Retention"),
+                    title="Когортный анализ удержания пользователей")
+    return fig, cohort_percent_str
+
+
+def plot_retention_curve(df):
+    cohort_data = (
+        df.groupby(['cohort_month', 'cohort_index'])['user_id']
+        .nunique()
+        .reset_index()
+    )
+    cohort_pivot = cohort_data.pivot(index='cohort_month', columns='cohort_index', values='user_id')
+    retention = cohort_pivot.divide(cohort_pivot.iloc[:, 0], axis=0)
+    retention_long = retention.reset_index().melt(id_vars='cohort_month', var_name='cohort_index', value_name='retention')
+
+    retention_long['retention'] = retention_long['retention'].astype(str)
+
+    fig = px.line(
+        retention_long,
+        x='cohort_index',
+        y='retention',
+        color='cohort_month',
+        markers=True,
+        title="График Retention по когортам",
+        labels={'cohort_index': 'Месяц', 'retention': 'Retention'}
+    )
+    return fig, retention_long
+
+
+def plot_ltv(df):
+    ltv_data = (
+        df.groupby(['cohort_month', 'cohort_index'])['revenue']
+        .sum()
+        .groupby(level=0).cumsum()
+        .reset_index()
+    )
+
+    ltv_data['revenue'] = ltv_data['revenue'].astype(str)
+    fig = px.line(
+        ltv_data,
+        x='cohort_index',
+        y='revenue',
+        color='cohort_month',
+        markers=True,
+        title='LTV по когортам',
+        labels={'cohort_index': 'Месяц', 'revenue': 'LTV'}
+    )
+    return fig, ltv_data
+
+
+
+
 def safe_parse_data(x):
-    if isinstance(x, dict):
-        return x
-    elif isinstance(x, str):
-        try:
-            return ast.literal_eval(x)
-        except (ValueError, SyntaxError):
-            return None
-    return None
+    if not x:
+        return None
+    try:
+        return json.loads(x)
+    except (json.JSONDecodeError, TypeError):
+        return None
+
+
+def infer_event_type(row):
+    # Примерная логика определения event_type по другим ключам
+    if row['page'] == '/cart':
+        return 'add_to_cart'
+    elif row['page'] == '/success':
+        return 'payment'
+    elif row.get('product_id') is not None:
+        return 'product_view'
+    else:
+        return 'unknown'
+
+
 def load_data():
     df = pd.read_sql("SELECT * FROM tracking_events", con=engine)
-
+    print("До парсинга:", df["data"].iloc[0])
     df["data"] = df["data"].apply(safe_parse_data)
-    print(df["data"].iloc[0])
+    print("После парсинга:", df["data"].iloc[0])
 
-    df["timestamp"] = pd.to_datetime(df["timestamp"])
+    all_keys = set()
+    df["data"].dropna().apply(lambda d: all_keys.update(d.keys()))
+    print(f"All keys: {all_keys}")
+
+    df["timestamp"] = pd.to_datetime(df["timestamp"], format="mixed")
     df["geo"] = df["data"].apply(lambda x: x.get("geo") if x else None)
     df["country"] = df["geo"].apply(lambda x: x.get("country_name") if x else None)
     df["region"] = df["geo"].apply(lambda x: x.get("region") if x else None)
     df["time_spent"] = df["data"].apply(lambda x: x.get("time_spent") if x else None)
-    df["event_type"] = df["data"].apply(lambda x: x.get("event_type") if x else None)
+    df['event_type'] = df.apply(infer_event_type, axis=1)
     df["page"] = df["data"].apply(lambda x: x.get("page") if x else None)
+    df["user_agent"] = df["data"].apply(lambda x: x.get("user_agent") if x else None)
 
     return df
 
 # Загрузка данных
 df = load_data()
+print(df.head(10))
+print(df["country"].value_counts(dropna=False))
 
-time_df = df[["user_agent", "time_spent"]].dropna()
-user_time = time_df.groupby("user_agent").sum().reset_index()
-
-fig_time = px.histogram(
-    user_time,
-    x="time_spent",
-    nbins=30,
-    marginal="box",
-    title="Распределение времени, проведенного на сайте (в секундах)"
-)
 
 # График по времени посещений
 fig1 = px.histogram(df, x="timestamp", title="График посещений по времени", marginal="box", hover_data=df)
@@ -135,75 +290,40 @@ fig2 = px.choropleth(
 )
 
 # Анализ кликов на страницы "download" и "payment"
-filtered_df = df[df["event_type"] == "click"]
+click_types = ['add_to_cart', 'product_view', 'payment']
+filtered_df = df[df["event_type"].isin(click_types)]
 click_counts = (
-    filtered_df[filtered_df["page"].isin(["Каталог", "Корзина", "Оформить заказ", "Оплатить"])]
-    .groupby(["page", pd.Grouper(key="timestamp", freq="D")])
+    filtered_df
+    .groupby(["event_type", pd.Grouper(key="timestamp", freq="D")])
     .size()
     .reset_index(name="count")
 )
 
+print(df["page"].value_counts(dropna=False))
+print(df["event_type"].value_counts(dropna=False))
 
 
-fig3 = px.line(
+fig3 = px.bar(
     click_counts,
     x="timestamp",
     y="count",
-    color="page",
+    color="event_type",
     title="Клики по страницам 'Оплата' по дням"
 )
 
 
+filtered_df_page = df[df["page"].isin(["/catalog", "/cart", "/login", "/register", "/contact", "/checkout", "/order_delivery"])]
 fig4 = px.histogram(
-    filtered_df[filtered_df["page"].isin(["Каталог", "Корзина", "Оформить заказ", "Оплатить"])],
+    filtered_df_page,
     x="page",
     color="page",
     title="Распределение кликов по страницам",
     labels={"page": "Страница", "count": "Количество кликов"},
 )
 
-add_cart_events = session.query(TrackingEvent).filter(
-    TrackingEvent.event_type == "add_to_cart"
-).all()
 
-product_ids = [
-    str(event.data.get("product_id"))
-    for event in add_cart_events
-    if isinstance(event.data, dict) and event.data.get("product_id") is not None
-]
-
-product_counter = Counter(product_ids)
-
-# Можно заменить product_id на имя, если есть
-id_to_name = {str(p.id): p.name for p in session.query(Product).all()}
-
-if product_counter:
-    df_products = pd.DataFrame([
-        {
-            "product_id": pid,
-            "product_name": id_to_name.get(pid, f"Товар {pid}"),
-            "count": count
-        }
-        for pid, count in product_counter.items()
-    ])
-
-    print(df_products.columns)
-    print(df_products.head())
-
-    fig_popular = px.bar(
-        df_products.sort_values("count", ascending=False),
-        x="product_name",
-        y="count",
-        title="Самые популярные товары",
-        labels={"product_name": "Товар", "count": "Количество добавлений в корзину"}
-    )
-else:
-    df_products = pd.DataFrame(columns=["product_id", "product_name", "count"])
-    fig_popular = px.bar(
-        title="Нет данных о добавлениях в корзину",
-    )
 def calculate_conversion(df):
-    users_with_visit = df[df["event_type"] == "visit"]["user_agent"].unique()
+    users_with_visit = df[df["event_type"] == "product_view"]["user_agent"].unique()
     users_with_payment = df[df["event_type"] == "payment"]["user_agent"].unique()
 
     visits = set(users_with_visit)
@@ -242,20 +362,72 @@ fig_orders = px.bar(
 )
 
 
+abandoned_users, users_with_carts = get_abandoned_carts(session)
+if users_with_carts > 0:
+    fig_abandoned = plot_abandoned_carts(abandoned_users, users_with_carts)
+else:
+    print("Нет пользователей с корзинами.")
+
+print(f"Abandoned count: {abandoned_users}")
+print(f"Total cart users: {users_with_carts}")
+
+
+sales_df = get_sales_stats(session)
+fig_sales = plot_sales_bar(sales_df)
+print(sales_df.head())
+
+
+df_cohort = get_cohort_dataframe(session)
+print(f"Cohort_df: {df_cohort}")
+
+fig_cohort, cohort_percent_str = plot_cohort_heatmap(df_cohort)
+fig_retention, retention_str = plot_retention_curve(df_cohort)
+fig_ltv, ltv_str = plot_ltv(df_cohort)
+fig_monthly_revenue = plot_monthly_revenue(df_cohort)
+print(f"Cohort perctnt: {cohort_percent_str.head()}")
+print(f"Retention: {retention_str.head()}")
+print(f"LTV: {ltv_str.head()}")
+
+
+
 
 # Layout Dash
 dash_app.layout = html.Div([
-    html.H1("Аналитика посещений сайта"),
-    dcc.Graph(figure=fig_time),
+    html.H1("Аналитика поведения пользователей"),
     dcc.Graph(figure=fig1),
     dcc.Graph(figure=fig2),
     dcc.Graph(figure=fig3),
     dcc.Graph(figure=fig4),
-    dcc.Graph(figure=fig_popular),
     dcc.Graph(figure=fig_orders),
-
+    dcc.Graph(figure=fig_monthly_revenue),
+    dcc.Graph(figure=fig_ltv),
+    dcc.Graph(figure=fig_cohort),
+    dcc.Graph(figure=fig_retention),
+    dcc.Graph(figure=fig_abandoned),
+    dcc.Graph(figure=fig_sales),
     dcc.Location(id='url', refresh=False),
     html.Div(id='graph-container'),
     conversion_text,
 ])
 
+
+# app.layout = html.Div([
+#     html.H1("Аналитика поведения пользователей"),
+#     dcc.Graph(figure=fig1),
+#     dcc.Graph(figure=fig2),
+#     dcc.Graph(figure=fig3),
+#     dcc.Graph(figure=fig4),
+#     dcc.Graph(figure=fig_popular),
+#     dcc.Graph(figure=fig_orders),
+#     dcc.Graph(figure=fig_ltv),
+#     dcc.Graph(figure=fig_cohort),
+#     dcc.Graph(figure=fig_retention),
+#     dcc.Location(id='url', refresh=False),
+#     html.Div(id='graph-container'),
+#     conversion_text,
+# ])
+
+
+
+# if __name__ == '__main__':
+#     app.run(debug=True)

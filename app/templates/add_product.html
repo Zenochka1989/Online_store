@@ -3,39 +3,55 @@
 <head>
     <meta charset="UTF-8">
     <title>Title</title>
+    <link rel="stylesheet" href="/static/style.css?v=1.8">
 </head>
-<body>
+
   {% extends "base.html" %}
 
   {% block content %}
-  <h2>Добавить товар</h2>
-  <form action="/admin/add-product" method="post" enctype="multipart/form-data">
-      <label>Название:</label><br>
-      <input type="text" name="name" required><br>
-
-      <label>Цена:</label><br>
-      <input type="number" name="price" required><br>
-
-      <label>Изображение:</label><br>
-      <input type="file" name="images" accept="image/*" multiple required><br>
-
-      <label>Описание:</label><br>
-      <textarea name="description"></textarea><br>
-
-      <label>Размер:</label><br>
-      <input type="text" name="size"><br>
-
-      <label>Цвет:</label><br>
-      <input type="text" name="color"><br>
-
-      <label>Количество на складе:</label><br>
-      <input type="number" name="stock" min="0"><br>
-
+  <h2 style="padding-left: 20px;">Добавить товар </h2>
+  <form class="add-product-form" action="/admin/add-product" method="post" enctype="multipart/form-data" style="padding-left: 20px;">
+      <label>Название:
+        <input type="text" name="name" required>
+      </label>
+      <label>Цена:
+        <input type="number" name="price" required>
+      </label>
+      <label>Изображение:
+        <input type="file" name="images" accept="image/*" multiple required>
+      </label>
+      <label>Описание:
+        <textarea name="description"></textarea>
+      </label>
+      <label>Размер:
+        <select name="size" class="large-select" required>
+          <option value="">Выберите размер</option>
+          <option value="S">S</option>
+          <option value="M">M</option>
+          <option value="L">L</option>
+          <option value="XL">XL</option>
+          <option value="XXL">XXL</option>
+        </select>
+      </label>
+      <label>Цвет:
+        <select name="color" class="large-select" required>
+          <option value="">Выберите цвет</option>
+          <option value="Красный">Красный</option>
+          <option value="Синий">Синий</option>
+          <option value="Зелёный">Зелёный</option>
+          <option value="Белый">Белый</option>
+          <option value="Черный">Черный</option>
+          <option value="Фиолетовый">Фиолетовый</option>
+        </select>
+      </label>
+      <label>Количество на складе:
+        <input type="number" name="stock" min="0">
+      </label>
       <button type="submit">Добавить</button>
   </form>
-  {% endblock %}
+
   <p><a href="/">Назад на главную</a></p>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
   <script src="/static/tracking.js"></script>
-</body>
+  {% endblock %}
 </html>
