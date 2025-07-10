@@ -12,14 +12,15 @@
     }
   </style>
 </head>
-<body>
+{% extends "base.html" %}
+{% block content %}
   <h1>Интерактивные графики</h1>
 
   <h2>Распределение событий</h2>
-  {{ event_chart|safe }}
+  <div id="event-chart">
+    {{ event_chart|safe }}
+  </div>
 
-  <h2>Время нахождения на странице</h2>
-  {{ time_chart|safe }}
 
   <h2>Интерактивное Dash-приложение</h2>
   <iframe src="/dashboard/"></iframe>
@@ -27,5 +28,5 @@
   <p><a href="/">← На главную</a></p>
   <script src="/static/tracking.js"></script>
 
-</body>
+{% endblock %}
 </html>

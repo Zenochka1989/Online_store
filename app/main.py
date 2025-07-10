@@ -3,6 +3,8 @@ from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.security import HTTPBasic
 from fastapi.templating import Jinja2Templates
+from fastapi.exceptions import RequestValidationError
+from starlette.status import HTTP_422_UNPROCESSABLE_ENTITY
 from app.routes import shop
 from app.routes.schemas import RegisterForm, TrackingEventCreate
 from app.models import User, Product, Order, OrderItem, TrackingEvent
@@ -23,11 +25,14 @@ from uuid import uuid4
 import stripe
 from sqlalchemy.sql import or_
 import shutil
+from dotenv import load_dotenv
 import os
 from sqlalchemy import asc, desc
 import pandas as pd
 from pydantic import BaseModel, constr, EmailStr, ValidationError
-
+import requests
+import logging
+from operator import attrgetter
 
 
 app = FastAPI()
@@ -36,6 +41,7 @@ app.add_middleware(SessionMiddleware, secret_key="6iul1989")
 templates = Jinja2Templates(directory="app/templates")
 stripe.api_key = "sk_test_51ROZttIZaqmeIZrs7oLyBDGa8IGcChmrb1ChSi7a9PxOCtorW88UKCtoQY9radX3rUsc1J73XC3cASQbpEBi25lX00OGZRXrFd"
 app.include_router(shop.router)
+logger = logging.getLogger(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
@@ -43,9 +49,34 @@ UPLOAD_DIR = BASE_DIR / "static/uploads"
 os.makedirs(STATIC_DIR, exist_ok=True)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 app.mount("/dashboard", WSGIMiddleware(app_dash))
+load_dotenv()
+STRIPE_PUBLIC_KEY = os.getenv("STRIPE_PUBLIC_KEY")
+STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY")
 
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    errors = exc.errors()
 
+    for error in errors:
+        if 'input' in error and isinstance(error['input'], bytes):
+            try:
+                error['input'] = error['input'].decode('utf-8')
+            except Exception:
+                error['input'] = str(error['input'])
 
+    raw_body = await request.body()
+    try:
+        decoded_body = raw_body.decode('utf-8')
+    except Exception:
+        decoded_body = str(raw_body)
+
+    return JSONResponse(
+        status_code=HTTP_422_UNPROCESSABLE_ENTITY,
+        content={
+            "detail": errors,
+            "body": decoded_body
+        },
+    )
 @app.get("/", response_class=HTMLResponse)
 def homepage(
     request: Request,
@@ -93,6 +124,15 @@ async def add_product(
 
     image_urls = ";".join(filenames)
 
+    existing_product = db.query(Product).filter(
+        Product.name == name,
+        Product.color == color,
+        Product.size == size
+    ).first()
+
+    if existing_product:
+        raise HTTPException(status_code=400, detail="Такой товар уже существует в каталоге.")
+
     new_product = Product(
         name=name,
         description=description,
@@ -121,10 +161,17 @@ def catalog_view(
     sort: str = Query("", alias="sort"),
     price_min: float = Query(None),
     price_max: float = Query(None),
-    stock: int = Query(None, alias="stock")
+    stock: Optional[str] = Query(None),
+    search: str = ""
 ):
     skip = (page - 1) * limit
     query_set = db.query(Product)
+
+    if search:
+        query_set = query_set.filter(
+            Product.name.ilike(f"%{search}%") | Product.description.ilike(f"%{search}%")
+        )
+
     if q:
         query_set = query_set.filter(
             or_(
@@ -144,12 +191,10 @@ def catalog_view(
     elif sort == "price_desc":
         query_set = query_set.order_by(desc(Product.price))
     elif sort == "popularity_desc":
-        # предполагаем, что в модели Product есть поле popularity (int)
         query_set = query_set.order_by(desc(Product.popularity))
     else:
-        query_set = query_set.order_by(Product.id)  # сортировка по умолчанию (например, по id)
-
-    all_variants = db.query(Product).all()
+        query_set = query_set.order_by(Product.id)
+    all_variants = query_set.all()
 
     # Фильтрация продуктов по цвету/размеру через ProductVariant
     if color:
@@ -164,17 +209,26 @@ def catalog_view(
         }
         query_set = query_set.filter(Product.id.in_(product_ids_with_size))
 
+    stock_int: Optional[int] = None
     if stock is not None:
+        if stock == "":
+            stock_int = None
+        else:
+            try:
+                stock_int = int(stock)
+            except ValueError:
+                raise HTTPException(status_code=400, detail="stock должен быть целым")
+
+    if stock_int is not None:
         query_set = query_set.filter(Product.stock >= stock)
 
-    # Для фильтров в шаблоне
     all_sizes = sorted(set(v.size for v in all_variants if v.size))
     all_colors = sorted(set(v.color for v in all_variants if v.color))
-    all_variants = db.query(Product).all()
+
 
     total = query_set.count()
     products = query_set.offset(skip).limit(limit).all()
-    pages = (total + limit - 1) // limit  # округление вверх
+    pages = (total + limit - 1) // limit
 
 
 
@@ -197,6 +251,10 @@ def catalog_view(
 
 
 
+
+
+
+
 @app.get("/api/products")
 async def get_products(
     db: Session = Depends(get_db),
@@ -216,7 +274,7 @@ async def get_products(
 @app.get("/logout")
 def logout(request: Request):
     request.session.clear()
-    return RedirectResponse(url="/")
+    return templates.TemplateResponse("login.html", {"request": request})
 
 @app.get("/login", response_class=HTMLResponse)
 async def login_get(request: Request):
@@ -305,7 +363,7 @@ async def post_register(
             country=country,
             phone=phone
         )
-        db.add(new_user)
+
         try:
             db.add(new_user)
             db.commit()
@@ -340,23 +398,95 @@ async def post_register(
 
 
 @app.post("/create-payment-intent")
-async def create_payment_intent():
+async def create_payment_intent(request: Request):
+    cart = request.session.get("cart", {})
+    import pprint
+    pprint.pprint(cart)
+
+    if not cart:
+        return JSONResponse(status_code=400, content={"error": " The cart is empty"})
+
+    total_amount = 0
+
+    for key, item in cart.items():
+        price = item.get("price", 0)  # убедитесь, что цена есть
+        quantity = item.get("quantity", 1)
+        total_amount += price * quantity
+
+    # Stripe принимает сумму в копейках (или центах)
+    total_amount_cents = int(total_amount * 100)
+
     try:
-        payment_intent = stripe.PaymentIntent.create(
-            amount=1000,
-            currency="brb",
+        intent = stripe.PaymentIntent.create(
+            amount=total_amount_cents,
+            currency="rub",
+            payment_method_types=["card"]
         )
 
-        return JSONResponse(
-            content={"client_secret": payment_intent.client_secret}
-        )
+        return {"client_secret": intent.client_secret}
+
     except Exception as e:
-        return JSONResponse(content={"error": str(e)}, status_code=400)
-
-
+        return JSONResponse(status_code=500, content={"error": str(e)})
 
 @app.get("/contact", response_class=HTMLResponse)
 def get_contact(request: Request):
     return templates.TemplateResponse("contact.html", {"request": request})
 
 
+# BOT_TOKEN = "7322787360:AAHw6ap5YMqN8aCQBXUZXhe0AkE_FXJnSgM"
+# CHAT_ID = "7872381406"  # можно узнать через @userinfobot в Telegram
+
+# @app.post("/order_delivery")
+# async def order_delivery(
+#     request: Request,
+#     name: str = Form(...),
+#     address: str = Form(...),
+#     phone: str = Form(...),
+#     price: Optional[int] = None
+# ):
+#     cart = request.session.get("cart", {})
+#
+#     if not cart:
+#         return templates.TemplateResponse("cart.html", {
+#             "request": request,
+#             "error": "The cart is empty. Order is unable"
+#         })
+#
+#     cart_items = []
+#     for item_name, item_data in cart.items():
+#         cart_items.append({
+#             "name": item_name,
+#             "price": item_data["price"],
+#             "quantity": item_data["quantity"]
+#         })
+#
+#
+#
+#     msg = (
+#         f"🚚 Новый заказ доставки!\n\n"
+#         f"🏠 Адрес: {address}\n"
+#         f"📞 Телефон клиента: {phone}"
+#         f"👤 Имя клиента: {name}"
+#     )
+#
+#     send_telegram_notification(msg)
+#
+#     return templates.TemplateResponse("order_success.html", {
+#         "request": request,
+#         "name": name,
+#         "address": address,
+#         "phone": phone,
+#         "price": price,
+#         "cart": cart
+#     })
+#
+#     request.session["cart"] = []
+#
+# def send_telegram_notification(message: str):
+#     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
+#     payload = {
+#         "chat_id": CHAT_ID,
+#         "text": message
+#     }
+#     response = requests.post(url, data=payload)
+#     return response.ok

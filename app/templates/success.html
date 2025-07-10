@@ -1,17 +1,23 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
+    <meta charset="UTF-8">
+    <title>Order status</title>
 </head>
-<body>
-    {% extends "base.html" %}
-    {% block content %}
-    <h2>Спасибо за заказ!</h2>
-    <p>Ваш заказ успешно оформлен.</p>
-    <a href="/">Вернуться в каталог</a>
-    {% endblock %}
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
+{% extends "base.html" %}
+{% block content %}
+  <h2>Спасибо за заказ, {{ name }}!</h2>
+  <p>Ваш заказ на адрес <strong>{{ address }}</strong> принят.</p>
+  <p>Телефон: {{ phone }}</p>
 
-    <script src="/static/tracking.js"></script>
-</body>
+  <h3>Состав заказа:</h3>
+  <ul>
+    {% for item in cart %}
+      <li>{{ item.name }} ({{ item.quantity }} шт.) — {{ item.price * item.quantity }}₽</li>
+    {% endfor %}
+  </ul>
+
+  <p><a href="/">На главную</a></p>
+{% endblock %}
+
 </html>

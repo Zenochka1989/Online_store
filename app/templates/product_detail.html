@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/style.css?v=1.7">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/css/lightbox.min.css" rel="stylesheet" />
+    <title>Description</title>
+</head>
+  {% extends "base.html" %}
+
+
+
+  {% block content %}
+    {% set p = product %}
+    <div class="product-card">
+      <h2>{{ p.name }}</h2>
+      <div class="product-images">
+        {% for img in p.image_urls.split(';') if img %}
+          <img src="{{ url_for('static', path='uploads/' ~ img) }}" style="max-width: 200px;">
+        {% endfor %}
+      </div>
+
+      <h3 class="product-name">{{ p.name }}</h3>
+
+      <p>{{ p.description }}</p>
+      <p><strong>Цена: {{ p.price }} ₽</strong></p>
+
+
+        <input type="hidden" name="product_id" value="{{ p.id }}">
+
+        {% if p.size %}
+          <label>Размер:
+            <select name="size">
+              {% for size in p.size.split(',') %}
+                <option value="{{ size }}">{{ size }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        {% endif %}
+
+        {% if p.color %}
+          <label>Цвет:
+            <select name="color">
+              {% for color in p.color.split(',') %}
+                <option value="{{ color }}">{{ color }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        {% endif %}
+
+        <label>Количество:
+          <input type="number" name="quantity" min="1" value="1">
+        </label>
+
+        <button class="add-to-cart-btn" data-id="{{ p.id }}">🛒 В корзину</button>
+
+      <div class="buttons-bottom mt-4">
+        <a href="/catalog">← Вернуться в каталог</a>
+      </div>
+    </div>
+  {% endblock %}
+</html>

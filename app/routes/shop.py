@@ -2,20 +2,19 @@ from fastapi import APIRouter, Request, Form, Depends, HTTPException, Body
 from fastapi.responses import HTMLResponse, JSONResponse, Response, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
-from app.models import Product, User, Order, OrderItem, TrackingEvent
+from app.models import Product, User, Order, OrderItem, TrackingEvent, OrderStatusEnum
 from app.routes.dependencies import make_cart_key, update_product_popularity, get_current_user_optional, get_db
-from app.routes.schemas import TrackingEventCreate
-import matplotlib as plt
+from app.routes.schemas import TrackingEventCreate, OrderStatusUpdate
 from collections import Counter
 import plotly.express as px
-import io
 import pandas as pd
-from io import BytesIO
 import logging
+import requests
 
 router = APIRouter()
 templates = Jinja2Templates(directory="app/templates")
 logger = logging.getLogger(__name__)
+
 
 
 
@@ -24,21 +23,22 @@ async def add_to_cart(request: Request, product_id: int, db: Session = Depends(g
     try:
         data = await request.json()
     except Exception:
-        raise HTTPException(status_code=400, detail="Invalid JSON payload")
+        form = await request.form()
+        data = dict(form)
 
     product = db.query(Product).filter(Product.id == product_id).first()
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
 
-    name = product.name
-    size = product.size
-    color = product.color
+    name = data.get("name") or product.name
+    size = data.get("size") or "default"
+    color = data.get("color") or "default"
+    price = product.price
     quantity = int(data.get("quantity", 1))
 
-    print(f"Received size: {size!r}, color: {color!r}")
     logging.info(f"Incoming data: {data}")
 
-    key = make_cart_key(product_id, name, size, color, quantity)
+    key = make_cart_key(product_id, name, size, color)
 
     cart = request.session.get("cart", {})
     if not isinstance(cart, dict):
@@ -50,8 +50,9 @@ async def add_to_cart(request: Request, product_id: int, db: Session = Depends(g
         cart[key] = {
             "product_id": product.id,
             "name": name,
-            "size": size or "default",
-            "color": color or "default",
+            "size": size,
+            "color": color,
+            "price": price,
             "quantity": quantity
         }
 
@@ -66,6 +67,7 @@ async def view_cart(
         db: Session = Depends(get_db)):
 
     cart = request.session.get("cart", {})
+    logging.info(f"Cart loaded from session: {cart}")
     print("Full cart content:", cart)
     if not isinstance(cart, dict):
         cart = {}
@@ -78,30 +80,37 @@ async def view_cart(
         print(f"Key: {key}, Item: {item}")
         variant_id_str = key.split('_')[0]
         try:
-            variant_id = int(variant_id_str)
+            product_id = int(variant_id_str)
         except (ValueError):
             continue
 
         product_variant = db.query(Product).filter(
-            Product.id == variant_id
+            Product.id == product_id
         ).first()
 
 
         if not product_variant:
-            continue
+            raise HTTPException(status_code=404, detail="Product not found")
 
-        print("Ключи в корзине:", list(cart.keys()))
+        print("Keys in cart:", list(cart.keys()))
         print("ProductVariant fetched for adding to cart:", product_variant)
 
-        name = product_variant.name
-        size = product_variant.size
-        color = product_variant.color
+        name = item.get("name") if hasattr(product_variant, "name") else "unknown"
+        size = item.get("size") if hasattr(product_variant, "size") else "default"
+        color = item.get("color") if hasattr(product_variant, "color") else "default"
         price = product_variant.price
+
+        print("Incoming cart:", cart)
+        print(f"Using name={name!r}, size={size!r}, color={color!r}")
+
+        print(f"Received size: {size!r}, color: {color!r}")
+
+
         quantity = item.get("quantity")
         if quantity is None:
             print(f"⚠️ Пропущен элемент без quantity: {item}")
             continue
-        total_price = product_variant.price * quantity
+        total_price = price * quantity
         cart_items.append({
             "key": key,
             "product": product_variant,
@@ -114,11 +123,15 @@ async def view_cart(
         })
 
         grand_total += total_price
-
+    print(f"Cart_items: {cart_items}")
     return templates.TemplateResponse("cart.html", {
         "request": request,
         "cart_items": cart_items,
         "grand_total": grand_total
+    }, headers={
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        "Pragma": "no-cache",
+        "Expires": "0"
     })
 
 
@@ -126,51 +139,60 @@ async def view_cart(
 async def update_cart(request: Request):
     form_data = await request.form()
     cart = request.session.get("cart", {})
-    print("Incoming form_data:", form_data)
-    print("Cart before update:", cart)
-    print("Cart keys:", list(cart.keys()))
-    print(f"Form keys: {[key for key in form_data.keys()]}")
+    print("Received keys from form:", list(form_data.keys()))
+    modified = False
 
     for key, quantity_str in form_data.items():
         if key.startswith("quantities[") and key.endswith("]"):
             composite_key = key[len("quantities["):-1]
-            print(f"Trying to update: {composite_key} with quantity {quantity_str}")
-
+            print("Received composite_key:", composite_key)
+            print("Cart keys:", list(cart.keys()))
+            print("Does composite_key match any cart key?", composite_key in cart)
             try:
                 quantity = int(quantity_str)
                 if quantity < 1:
                     print(f"Removing {composite_key} from cart because quantity < 1")
                     if composite_key in cart:
-                        cart.pop(composite_key)  # Удаляем товар из корзины
+                        del cart[composite_key]
+                        modified = True# Удаляем товар из корзины
                 else:
-                    if composite_key in cart:
-                        print(f"Updating {composite_key} quantity from {cart[composite_key]['quantity']} to {quantity}")
+                    if composite_key in cart and cart[composite_key]["quantity"] != quantity:
                         cart[composite_key]["quantity"] = quantity
-                    else:
-                        print(f"Key {composite_key} not found in cart")
+                        modified = True
             except ValueError:
-                print(f"Invalid quantity value for {composite_key}: {quantity_str}")
-                continue
+                    print(f"Invalid quantity value for {composite_key}: {quantity_str}")
+                    continue
+
+    if modified:
+        request.session["cart"] = cart
 
 
-
-    request.session["cart"] = cart
+    logging.info(f"Saving cart to session: {cart}")
+    # return JSONResponse(content={"success": True, "cart": cart})
     return RedirectResponse(url="/cart", status_code=302)
+
 
 
 
 @router.post("/clear-cart")
 def clear_cart(request: Request):
     request.session["cart"] = {}
-    return RedirectResponse(url="/cart", status_code=302)
+    return RedirectResponse(url="/cart", status_code=302, headers={"Location": "/cart"})
 
+
+BOT_TOKEN = "7322787360:AAHw6ap5YMqN8aCQBXUZXhe0AkE_FXJnSgM"
+CHAT_ID = "7872381406"  # можно узнать через @userinfobot в Telegram
 
 
 @router.post("/checkout")
 async def checkout(
         request: Request,
         db: Session = Depends(get_db),
-        user: User = Depends(get_current_user_optional)):
+        user: User = Depends(get_current_user_optional),
+        address: str = Form(...),
+        phone: str = Form(...),
+        name: str = Form(...)
+):
 
     cart = request.session.get("cart", {})
     if not cart:
@@ -184,12 +206,22 @@ async def checkout(
     db.commit()
     db.refresh(order)
 
+    grand_total = request.session.get("grand_total", 0)
+
     for key, item in cart.items():
         try:
             product_id_str, size, color = key.split("_", 2)
             product_id = int(product_id_str)
         except ValueError:
-            continue  # пропускаем некорректные ключи
+            continue
+
+        product = db.query(Product).filter(Product.id == product_id).first()
+        if not product:
+            continue
+
+        price = product.price  # или product.get_price(size, color) если зависит от опций
+        item_total = price * item["quantity"]
+        grand_total += item_total
 
         order_item = OrderItem(
             order_id=order.id,
@@ -200,10 +232,31 @@ async def checkout(
         )
         db.add(order_item)
     db.commit()
+    request.session["grand_total"] = grand_total
+    msg = (
+        f"🚚 Новый заказ доставки!\n\n"
+        f"🏠 Адрес: {address}\n"
+        f"📞 Телефон клиента: {phone}"
+        f"👤 Имя клиента: {name}"
+    )
+
+    send_telegram_notification(msg)
 
     request.session["cart"] = {}
-    return templates.TemplateResponse("checkout.html", {"request": request})
+    return templates.TemplateResponse("checkout.html", {
+        "request": request,
+        "grand_total": grand_total
+    })
 
+def send_telegram_notification(message: str):
+    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
+    payload = {
+        "chat_id": CHAT_ID,
+        "text": message,
+        "parse_mode": "Markdown"
+    }
+    response = requests.post(url, data=payload)
+    return response.ok
 
 
 @router.get("/checkout-success", response_class=HTMLResponse)
@@ -211,23 +264,72 @@ def checkout_success(request: Request):
     return templates.TemplateResponse("checkout.html", {"request": request})
 
 
+@router.put("/orders/{order_id}/confirm")
+def confirm_order(order_id: int, db: Session = Depends(get_db)):
+    order = db.query(Order).filter(Order.id == order_id).first()
+
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    if order.status != "cart":
+        raise HTTPException(status_code=400, detail="Order already confirmed or processed")
+
+    order.status = OrderStatusEnum.confirmed.value
+    db.commit()
+    db.refresh(order)
+
+    return {
+        "message": "Order confirmed",
+        "order_id": order.id,
+        "new_status": order.status
+    }
+
+
+@router.put("/orders/{order_id}/status")
+def update_order_status(order_id: int, status_update: OrderStatusUpdate, db: Session = Depends(get_db)):
+    order = db.query(Order).filter(Order.id == order_id).first()
+
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    # Можно добавить логику проверки допустимости перехода статусов, если нужно
+    # Например:
+    # if not is_valid_status_transition(order.status, status_update.status):
+    #     raise HTTPException(status_code=400, detail="Invalid status transition")
+
+    order.status = status_update.status.value
+    db.commit()
+    db.refresh(order)
+
+    return {
+        "message": "Order status updated",
+        "order_id": order.id,
+        "new_status": order.status
+    }
+
+
 @router.post("/track")
 async def track_event(
-        event: TrackingEventCreate,
         request: Request,
         db: Session = Depends(get_db),
 
 ):
-    raw = await request.body()
-    logger.info(f"Raw request body: {raw}")
+    body_bytes = await request.body()
+    import json
+    try:
+        data = json.loads(body_bytes.decode('utf-8'))
+    except Exception:
+        return {"status": "error", "message": "Invalid JSON"}
 
-    body = await request.json()
-    print(">>> RAW REQUEST:", body)
+    event = TrackingEventCreate(**data)
+    print("✅ Parsed event:", event.dict())
 
     if event.event_type == "purchase_complete":
         return RedirectResponse(url="/", status_code=303)
 
     client_ip = request.client.host
+    geo = event.data.get("geo") if event.data else None
+
     tracking_entry = TrackingEvent(
         event_type=event.event_type,
         timestamp=event.timestamp,
@@ -236,7 +338,10 @@ async def track_event(
         data=event.data,
         page=event.page,
         time_spent=event.time_spent,
-        product_id=event.product_id
+        product_id=event.product_id,
+        country=event.data.get("country_name") if geo else None,
+        region=event.data.get("region") if geo else None,
+        geo=geo
     )
     db.add(tracking_entry)
     db.commit()
@@ -247,14 +352,13 @@ async def track_event(
 
 @router.get("/analytics", response_class=HTMLResponse)
 def analytics_page(request: Request, db: Session = Depends(get_db)):
-    # --- Распределение событий ---
+
     event_types = db.query(TrackingEvent.event_type).all()
     event_counts = Counter([e[0] for e in event_types])
     df_events = pd.DataFrame(event_counts.items(), columns=["event", "count"])
     fig_event = px.bar(df_events, x="event", y="count", title="События по типам")
     event_chart = fig_event.to_html(full_html=False)
 
-    # --- Время нахождения на странице ---
     page_unloads = db.query(TrackingEvent).filter(TrackingEvent.event_type == "page_unload").all()
     times = []
     for ev in page_unloads:
@@ -272,4 +376,17 @@ def analytics_page(request: Request, db: Session = Depends(get_db)):
         "request": request,
         "event_chart": event_chart,
         "time_chart": time_chart
+    })
+
+@router.get("/product/{product_id}")
+def product_detail(request: Request, product_id: int, db: Session = Depends(get_db)):
+    product = db.query(Product).filter(Product.id == product_id).first()
+    if not product:
+        print("❌ Product not found in DB:", product_id)  # добавь
+        raise HTTPException(status_code=404, detail="Товар не найден")
+    print("✅ Product found:", product.name)
+    print("🔥 Маршрут product_detail загружен")
+    return templates.TemplateResponse("product_detail.html", {
+        "request": request,
+        "product": product
     })

@@ -1,17 +1,91 @@
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Open+Sans:wght@400;600&display=swap');
 
+.filters-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  padding: 10px 20px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.filters-wrapper form,
+.sort-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.filters-wrapper form label {
+  margin-right: 5px;
+  color: #5C1A00 !important;
+}
+
+.filters-wrapper input[type="number"],
+.filters-wrapper select {
+  padding: 4px;
+  min-width: 100px;
+}
+
+.filters-wrapper button {
+  padding: 6px 12px;
+  background-color: #bc8f8f;
+  border: none;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.filters-wrapper button:hover {
+  background-color: #a97c7c;
+}
+
+.sort-container {
+  display: flex;
+  flex-direction: column; /* размещение элементов по вертикали */
+  align-items: center;     /* центрирование по горизонтали */
+  margin: 20px 0;
+}
+
+.product-options label {
+    color: #5C1A00 !important;
+}
+
+.product-options label select {
+    color: #000 !important; /* если у тебя сам текст внутри select тоже белый */
+}
+
+#sort-select {
+  width: 250px;       /* задайте нужную ширину */
+  padding: 8px 10px;
+  font-size: 14px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  margin-top: 8px;
+}
+
+.product-options label {
+    color: red;
+}
+
 /* Общие стили */
 .head {
+  display: grid;
   margin: 0;
   padding: 0;
+  gap: 15px;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-image: url('/static/images/bg-luxury.jpeg');
+  /*background-image: url('/static/images/foto1.webp');*/
   background-size: cover;
   background-position: center;
   color: #333;
   min-height: 100vh;
   backdrop-filter: blur(4px);
   background-attachment: fixed;
+  background: linear-gradient(to right, #ffd6e8, #c4f0f0, #bde0fe);
+  animation: gradientShift 15s ease infinite;
 }
 
 /* Заголовок */
@@ -22,6 +96,7 @@
   margin-top: 50px;
   text-align: center;
   text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+  gap: 15px;
 }
 
 /* Приветствие */
@@ -32,17 +107,25 @@
 }
 
 /* Кнопки и ссылки */
-.head a {
+.head a:not(.detail-btn) {
   color: #fff;
-  background: #b68c58;
-  padding: 10px 20px;
+  background: rgba(0, 0, 0, 0.8);
   border-radius: 30px;
   text-decoration: none;
   transition: background 0.3s ease;
+  margin-top: 50px;
+  gap: 15px;
+  background-color: rgba(64, 224, 208, 0.1);
+  backdrop-filter: blur(8px);                /* размываем фон сзади */
+  -webkit-backdrop-filter: blur(8px);
+  border: 0.5px solid #888;
+  text-decoration: none;
+  color: #333;
+  padding: 10px 15px;
 }
 
 .head a:hover {
-  background: #a67c48;
+  background: #40E0D0;
 }
 
 /* Навигация */
@@ -55,7 +138,7 @@
   list-style: none;
   padding: 0;
   display: inline-flex;
-  gap: 15px;
+  gap: 25px;
 }
 
 .head nav li {
@@ -74,62 +157,120 @@
   z-index: -1;
 }
 
+
+.buttons-bottom {
+  margin-top: 5px; /* увеличивает отступ сверху */
+  text-align: center;
+}
+
+.buttons-bottom a {
+  display: inline-block;
+  margin: 0 10px;
+  padding: 10px 20px;
+  background: #b68c58;
+  color: white;
+  border-radius: 30px;
+  text-decoration: none;
+  transition: background 0.3s ease;
+  gap: 15px;
+}
+
+.buttons-bottom a:hover {
+  background: #40E0D0;
+}
+
+
 /*style product*/
 .product-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
+  gap: 10px;
   padding: 20px;
 }
 
 .product-card {
-  border: 1px solid #ccc;
-  padding: 12px;
-  border-radius: 8px;
+  border: 0.5px solid rgba(0,0,0,0.01);
+  padding: 8px;
+  border-radius: 7px;
   text-align: center;
-  background-color: #fff;
-  box-shadow: 0 0 10px #eee;
+  box-shadow: 0 0 5px rgba(0,0,0,0.1);
+  overflow: hidden;
+  background-color: rgba(245, 245, 220, 0.1);
+  backdrop-filter: blur(8px);                /* размываем фон сзади */
+  -webkit-backdrop-filter: blur(8px);
+  color: #333;
 }
+
+
 
 .image-slider {
   position: relative;
-  display: flex;
   align-items: center;
   justify-content: center;
-  width: 300px; /* ширина изображения */
-  height: 300px;
+  width: 100%; /* ширина изображения */
+  height: auto;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
   margin: 0 auto;
 }
 
 .slider-images {
-  display: flex;
   overflow: hidden;
-  width: 300px; /* ширина изображения */
-  height: 300px;
-  position: relative;
+  max-width: 100%; /* ширина изображения */
+  height: auto;
+  position: center;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
 }
 
-
-
-.slide-img {
+.image-slider .slider-images a {
+  background-color: rgba(245, 245, 220, 0.1);
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
-  display: none;
+}
+
+.image-slider .slider-images a img {
+  display: block;
+  width: 90%;
+  height: auto;
   object-fit: contain;
 }
 
-.slide-img.active {
+
+.image-slider .slider-images a.active {
   display: block;
 }
 
-.prev-btn, .next-btn {
-  background-color: #eee;
+
+
+.image-slider button.prev-btn,
+.image-slider button.next-btn {
+  position: absolute;
+  top: 70%;
+  transform: translateY(-100%);
+  z-index: 10;
+  background-color: rgba(255,255,255,0.3);
   border: none;
   cursor: pointer;
-  font-size: 18px;
+  font-size: 0.5rem;
   padding: 5px 10px;
 }
+
+.slide-img {
+    position: relative;
+    display: block;
+    align-items: center;
+    width: 100%;
+    height: auto;
+}
+
+.image-slider button.prev-btn { left: 5px; }
+.image-slider button.next-btn { right: 5px; }
+
 
 
 .pagination {
@@ -252,4 +393,84 @@ border: none;
 padding: 6px 10px;
 cursor: pointer;
 border-radius: 4px;
+}
+
+
+
+/* Стили для самой формы — чтобы задать отступы и ширину */
+form.add-product-form {
+  max-width: 900px;       /* ограничение максимальной ширины */
+  padding: 20px;          /* внутренние отступы */
+  background-color: rgba(245, 245, 220, 0.1);
+  border: 1px solid #ddd; /* рамка */
+  border-radius: 8px;     /* скругление углов */
+  box-shadow: 0 0 8px rgba(0,0,0,0.1); /* легкая тень */
+  gap: 15px;
+}
+
+/* Стили для лейблов */
+form.add-product-form label {
+  display: block;         /* чтобы каждый лейбл был на своей строке */
+  margin-bottom: 6px;     /* отступ снизу */
+  font-weight: 600;       /* чуть жирнее */
+  color: #333;
+  gap: 15px;
+}
+
+/* Стили для инпутов и textarea */
+form.add-product-form input[type="text"],
+form.add-product-form input[type="number"],
+form.add-product-form input[type="file"],
+form.add-product-form textarea {
+  width: 100%;            /* занимают всю ширину формы */
+  padding: 8px 12px;      /* внутренние отступы */
+  font-size: 16px;        /* размер шрифта */
+  border: 1px solid #ccc; /* рамка */
+  border-radius: 4px;     /* скругление */
+  box-sizing: border-box; /* чтобы padding учитывался в ширине */
+  margin-bottom: 30px;    /* отступ снизу между полями */
+  transition: border-color 0.3s ease;
+}
+
+form.add-product-form textarea {
+  width: 100%;        /* ширина по всей доступной области */
+  height: 150px;      /* увеличить высоту, например, до 150px */
+  padding: 10px;      /* внутренние отступы для удобства */
+  font-size: 16px;    /* размер шрифта */
+  border: 2px solid #5c9ded; /* сделать рамку толще и цветную */
+  border-radius: 6px; /* скругление углов */
+  box-sizing: border-box;
+  margin-bottom: 15px;
+}
+
+/* При фокусе (клик в поле) */
+form.add-product-form input[type="text"]:focus,
+form.add-product-form input[type="number"]:focus,
+form.add-product-form textarea:focus {
+  border-color: #5c9ded; /* подсветка рамки */
+  outline: none;         /* убрать стандартный синий контур */
+}
+
+/* Кнопка отправки */
+form.add-product-form button {
+  padding: 10px 20px;
+  background-color: #5c9ded;
+  border: none;
+  color: white;
+  font-size: 16px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+/* При наведении */
+form.add-product-form button:hover {
+  background-color: #3a7bd5;
+}
+
+.large-select {
+  width: 200px;    /* ширина */
+  height: 50px;    /* высота */
+  font-size: 18px; /* размер шрифта внутри */
+  padding: 8px;    /* внутренние отступы */
 }

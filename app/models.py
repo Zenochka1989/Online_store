@@ -1,6 +1,7 @@
-from sqlalchemy import Column, DateTime, ForeignKey, Boolean, Integer, String, JSON
+from sqlalchemy import Column, DateTime, ForeignKey, Boolean, Integer, String, JSON, Enum
 from app.db import Base
 import datetime
+import enum
 from sqlalchemy.orm import relationship
 from typing import Optional
 
@@ -32,11 +33,19 @@ class Product(Base):
     stock = Column(Integer)
 
 
+class OrderStatusEnum(str, enum.Enum):
+    cart = "cart"
+    placed = "placed"
+    paid = "paid"
+    shipped = "shipped"
+
+
 class Order(Base):
     __tablename__ = "orders"
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey("users.id"))
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    status = Column(String, default=OrderStatusEnum.cart.value)
 
 class OrderItem(Base):
     __tablename__ = "order_items"
@@ -60,3 +69,7 @@ class TrackingEvent(Base):
     received_at = Column(DateTime, default=datetime.datetime.utcnow)
     page = Column(String, nullable=False, index=True)
     time_spent = Column(Integer)
+
+    geo = Column(JSON, nullable=True)
+    country = Column(String, nullable=True)
+    region = Column(String, nullable=True)

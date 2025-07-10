@@ -17,12 +17,14 @@
         }
 
         #payment-form {
-            max-width: 400px;
+            max-width: 600px;
             margin: 0 auto;
             background-color: #ffffff;
             padding: 30px;
             border-radius: 10px;
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 100%; /* чтобы форма была адаптивной */
+            box-sizing: border-box;
         }
 
         #card-element {
@@ -31,6 +33,8 @@
             padding: 12px;
             background-color: #fafafa;
             margin-bottom: 20px;
+            width: 100%; /* заполняет всю ширину формы */
+            box-sizing: border-box;
         }
 
         button#submit {
@@ -79,7 +83,12 @@
         }
     </style>
 </head>
-<body>
+{% extends "base.html" %}
+{% block content %}
+
+    <h2>Оплата заказа</h2>
+    <p>Сумма к оплате: <strong>{{ grand_total }} ₽</strong></p>
+
 
     <form action="/create-payment-intent" method="POST" id="payment-form">
         <div id="card-element">
@@ -116,7 +125,7 @@
         messageDiv.textContent = "Обработка оплаты...";
 
         const res = await fetch('/create-payment-intent', {
-            method: 'POST',
+            method: 'POST'
         });
 
         const data = await res.json();
@@ -138,6 +147,13 @@
             messageDiv.textContent = "Ошибка при оплате: " + error.message;
         } else if (paymentIntent.status === 'succeeded') {
             messageDiv.textContent = "✅ Оплата прошла успешно!";
+            await fetch('/clear-cart', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
             setTimeout(() => {
                 window.location.href = "/success";
             }, 1500);
@@ -147,7 +163,5 @@
     });
 </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
-    <script src="/static/tracking.js"></script>
-
-</body>
+    {% endblock %}
 </html>
