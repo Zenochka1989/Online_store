@@ -9,6 +9,7 @@ from sqlalchemy import func, Integer, cast, String
 from apscheduler.schedulers.background import BackgroundScheduler
 import base64
 from typing import Optional
+import json
 
 security = HTTPBasic()
 
@@ -119,3 +120,17 @@ def make_cart_key(
         color: Optional[str]
 ) -> str:
     return f"{item_id}_{name}_{size or 'default'}_{color or 'default'}"
+
+
+SETTINGS_FILE = "app/settings/user_settings.json"
+
+def load_settings():
+    try:
+        with open(SETTINGS_FILE, "r") as f:
+           return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+def save_settings(data):
+    with open(SETTINGS_FILE, "w") as f:
+        json.dump(data, f, indent=4)

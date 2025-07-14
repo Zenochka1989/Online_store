@@ -6,27 +6,240 @@
   <title>{% block title %}Магазин{% endblock %}</title>
   <link rel="stylesheet" href="/static/style.css?v=1.2">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/{{ settings.theme }}.css">
+
 </head>
 
-  {% extends "base.html" %}
+{% extends "base.html" %}
 
-  {% block content %}
-<div class="head">
+{% block content %}
+
     <h1>Добро пожаловать в наш магазин</h1>
     {% if username %}
-      <p>Welcome, {{ username }}!</p>
+      <p style="color: var(--primary-color);">Welcome, {{ username }}!</p>
     {% else %}
       <p>You are not login</p>
       <a href="/register">Register</a>
     {% endif %}
 
     {% if user.is_admin %}
-        <a href="/admin/add-product">Добавить товар</a>
-        <a href="/analytics">Посмотреть статистику</a>
+        <a style="color: var(--primary-color);" href="/admin/add-product">Добавить товар</a>
+        <a style="color: var(--primary-color);" href="/analytics">Посмотреть статистику</a>
     {% endif %}
 
+
+    <div class="product">
+
+          <h1>Каталог товаров</h1>
+
+        <div class="filters-wrapper">
+
+          <form method="get" action="/catalog" class="search-form">
+            <label for="search" style="color: #5C1A00; font-size: 14px;">Поиск по названию и описанию:</label>
+            <input type="text" id="search" name="search" value="{{ search or '' }}" placeholder="Введите текст...">
+            <button type="submit">Искать</button>
+          </form>
+
+
+
+          <form method="get" action="/catalog">
+            <div class="price-filter-container">
+              <label style="color: #5C1A00; font-size: 14px;">Цена от:</label>
+              <input type="number" name="price_min" value="{{ price_min or '' }}" step="0.01">
+
+              <label style="color: #5C1A00; font-size: 14px;">до:</label>
+              <input type="number" name="price_max" value="{{ price_max or '' }}" step="0.01">
+
+              <button type="submit">Применить фильтр по цене</button>
+            </div>
+          </form>
+
+
+          <div class="filter-container">
+                  <form method="get" action="/catalog">
+                      <input type="hidden" name="search" value="{{ search }}">
+                      <input type="hidden" name="sort" value="{{ sort }}">
+
+                      <label for="size-select" style="color: #5C1A00; font-size: 14px;">Размер:</label>
+                      <select name="size" id="size-select">
+                        <option value="">Все</option>
+                        <option value="S" {% if selected_size == 'S' %}selected{% endif %}>S</option>
+                        <option value="M" {% if selected_size == 'M' %}selected{% endif %}>M</option>
+                        <option value="L" {% if selected_size == 'L' %}selected{% endif %}>L</option>
+                        <option value="XL" {% if selected_size == 'XL' %}selected{% endif %}>XL</option>
+                        <option value="XXL" {% if selected_size == 'XXL' %}selected{% endif %}>XXL</option>
+                      </select>
+
+                      <label for="color-select" style="color: #5C1A00; font-size: 14px;">Цвет:</label>
+                      <select name="color" id="color-select">
+                        <option value="">Все</option>
+                        <option value="Красный" {% if selected_color == 'Красный' %}selected{% endif %}>Красный</option>
+                        <option value="Синий" {% if selected_color == 'Синий' %}selected{% endif %}>Синий</option>
+                        <option value="Зелёный" {% if selected_color == 'Зелёный' %}selected{% endif %}>Зелёный</option>
+                        <option value="Белый" {% if selected_color == 'Белый' %}selected{% endif %}>Белый</option>
+                        <option value="Черный" {% if selected_color == 'Черный' %}selected{% endif %}>Черный</option>
+                        <option value="Фиолетовый" {% if selected_color == 'Фиолетовый' %}selected{% endif %}>Фиолетовый</option>
+                      </select>
+
+
+
+                      <form id="filter-form" method="get" action="/catalog">
+                        <!-- другие поля -->
+                        <label style="color: #5C1A00; font-size: 14px;">Количество на складе:</label>
+                        <input type="number" name="stock" id="stock-input" min="0">
+                        <button type="submit">Применить</button>
+                      </form>
+
+                      {% if not products %}
+                        <p><em>Товары по заданным критериям не найдены.</em></p>
+                      {% endif %}
+                  </form>
+          </div>
+        </div>
+
+        <div class="sort-container">
+          <label for="sort-select" style="color: #5C1A00; font-size: 14px; margin-left: 40px">Сортировка:</label>
+          <select id="sort-select" name="sort">
+            <option value="" {% if sort == '' %}selected{% endif %}>По умолчанию</option>
+            <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Цена: по возрастанию</option>
+            <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Цена: по убыванию</option>
+            <option value="popularity_desc" {% if sort == 'popularity_desc' %}selected{% endif %}>Популярность</option>
+          </select>
+        </div>
+
+        <script>
+          document.getElementById('sort-select').addEventListener('change', function () {
+            const selectedSort = this.value;
+            const url = new URL(window.location.href);
+
+            if (selectedSort) {
+              url.searchParams.set('sort', selectedSort);
+            } else {
+              url.searchParams.delete('sort');
+            }
+            url.searchParams.set('page', 1); // сброс страницы на 1 при смене сортировки
+            window.location.href = url.toString();
+          });
+        </script>
+
+          <div id="products" class="product-grid">
+            {% for p in products %}
+              <div class="product-card">
+
+                <div class="image-slider">
+                  <button class="prev-btn">←</button>
+
+                  <div class="slider-images">
+                    {% if p.image_urls %}
+                        {% for img in p.image_urls.split(';') if img %}
+                          <a href="{{ url_for('static', path='uploads/' ~ img) }}"
+                             data-lightbox="product-{{ p.id }}"
+                             class="{% if loop.index0 == 0 %}active{% endif %}">
+                            <img src="{{ url_for('static', path='uploads/' ~ img) }}" class="slide-img">
+                          </a>
+                        {% endfor %}
+                    {% else %}
+                        <p><em>Нет изображений</em></p>
+                    {% endif %}
+                  </div>
+
+                  <button class="next-btn">→</button>
+                </div>
+
+                <h3 style="color: var(--primary-color);">{{ p.name }}</h3>
+                <p style="color: var(--primary-color);">{{ p.description }}</p>
+                <p style="color: var(--primary-color);"><strong>{{ p.price }} ₽</strong></p>
+
+
+                <div class="product-options">
+                  {% if p.sizes %}
+                    <label style="color: #5C1A00;">Размер:
+                      <select class="product-size" name="size">
+                        {% for size in p.sizes.split(',') %}
+                          <option value="{{ size }}">{{ size }}</option>
+                        {% endfor %}
+                      </select>
+                    </label>
+                  {% endif %}
+
+                  {% if p.colors %}
+                    <label style="color: #5C1A00;">Цвет:
+                      <select class="product-color" name="color">
+                        {% for color in p.colors.split(',') %}
+                          <option value="{{ color }}">{{ color }}</option>
+                        {% endfor %}
+                      </select>
+                    </label>
+                  {% endif %}
+                </div>
+
+                <h3 class="product-name">{{ p.name }}</h3>
+
+                <label>Количество:
+                  <input type="number" class="product-quantity" value="1" min="1" />
+                </label>
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 4px;">
+                  <a href="/product/{{ p.id }}" class="details-btn" style="background-color: rgba(64, 224, 208, 0.1); color: rgb(128, 0, 128, 0.5); padding: 4px 30px; border-radius: 4px; margin-top: 4px; display: inline-block;color: var(--primary-color);">Описание</a>
+                  <button class="add-to-cart-btn" data-id="{{ p.id }}">🛒 В корзину</button>
+                </div>
+              </div>
+
+            {% endfor %}
+
+            {% if products %}
+                <h2>Найденные товары:</h2>
+
+                <button id="toggle-products-btn" class="toggle-btn">
+                  <span id="toggle-icon">▶</span> Показать товары ({{ products|length }})
+                </button>
+
+                <!-- скрытый список по умолчанию -->
+                <div id="product-list" class="product-list hidden">
+                  {% for product in products %}
+                    <div class="product-item compact" data-id="{{ product.id }}">
+                      <h4 class="product-name">{{ product.name }}</h4>
+                      <p>Цена: {{ product.price }} ₽</p>
+                      <p>Цвет: {{ product.color }} | Размер: {{ product.size }}</p>
+                      <input type="hidden" class="product-color" value="{{ product.color }}">
+                      <input type="hidden" class="product-size" value="{{ product.size }}">
+                      <input type="hidden" class="product-quantity" value="1">
+                      <button class="add-to-cart-btn" data-id="{{ product.id }}">
+                        🛒 В корзину
+                      </button>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <p><em>Товары по заданным критериям не найдены.</em></p>
+              {% endif %}
+
+          </div>
+
+
+          <div class="pagination">
+
+
+            {% for p in range(1, pages + 1) %}
+              <a style="color: var(--primary-color);" href="/catalog?page={{ p }}
+              {% for s in selected_sizes %}&size={{ s }}{% endfor %}
+              {% for c in selected_colors %}&color={{ c }}{% endfor %}
+              {% if search %}&search={{ search }}{% endif %}
+              {% if sort %}&sort={{ sort }}{% endif %}
+              {% if price_min %}&price_min={{ price_min }}{% endif %}
+              {% if price_max %}&price_max={{ price_max }}{% endif %}"
+                 {% if page == p %}style="font-weight: bold;"{% endif %}>
+                {{ p }}
+              </a>
+
+            {% endfor %}
+          </div>
+    </div>
+
+
+
+
     <div class="buttons-bottom mt-4">
-      <a href="/logout" class="ms-3">Выйти</a>
+      <a style="color: var(--primary-color);" href="/logout" class="ms-3">Выйти</a>
     </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>

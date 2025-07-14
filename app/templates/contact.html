@@ -85,15 +85,15 @@
   {% block content %}
   <div class="container">
     {% set phone_number = "Your-phone" %}
-    <h1>Свяжитесь с нами</h1>
+    <h1 style="color: var(--primary-color);">Свяжитесь с нами</h1>
 
     <div class="contact-info">
-      <div class="contact-item"><strong>Компания:</strong> "Your company"</div>
-      <div class="contact-item"><strong>Телефон:</strong>
-          <a href="tel:{{ phone_number }}">{{ phone_number }}</a>
+      <div class="contact-item" style="color: var(--primary-color);"><strong>Компания:</strong> "Your company"</div>
+      <div class="contact-item" style="color: var(--primary-color);"><strong>Телефон:</strong>
+          <a style="color: var(--primary-color);" href="tel:{{ phone_number }}">{{ phone_number }}</a>
       </div>
-      <div class="contact-item"><strong>Email:</strong> <a href="mailto:info@example.com">info@example.com</a></div>
-      <div class="contact-item"><strong>Адрес:</strong> "Your address" </div>
+      <div class="contact-item" style="color: var(--primary-color);"><strong>Email:</strong> <a style="color: var(--primary-color);" href="mailto:info@example.com">info@example.com</a></div>
+      <div class="contact-item" style="color: var(--primary-color);"><strong>Адрес:</strong> "Your address" </div>
     </div>
 
     <iframe
@@ -105,16 +105,16 @@
     </iframe>
 
     <div class="social-links">
-      <a href="https://instagram.com/your account" target="_blank">Instagram</a>
-      <a href="https://www.youtube.com/your account" target="_blank" class="youtube"><i class="fab fa-youtube"></i> YouTube</a></li>
-      <a href="https://t.me/Your account" target="_blank">Telegram</a>
-      <a href="https://facebook.com/your account" target="_blank">Facebook</a>
+      <a style="color: var(--primary-color);" href="https://instagram.com/your account" target="_blank">Instagram</a>
+      <a style="color: var(--primary-color);" href="https://www.youtube.com/your account" target="_blank" class="youtube"><i class="fab fa-youtube"></i> YouTube</a></li>
+      <a style="color: var(--primary-color);" href="https://t.me/Your account" target="_blank">Telegram</a>
+      <a style="color: var(--primary-color);" href="https://facebook.com/your account" target="_blank">Facebook</a>
     </div>
   </div>
 
   <div class="buttons-bottom mt-4">
-    <a href="/">Перейти на главную страницу</a>
-    <a href="/logout" class="ms-3">Выйти</a>
+    <a style="color: var(--primary-color);" href="/">Перейти на главную страницу</a>
+    <a style="color: var(--primary-color);" href="/logout" class="ms-3">Выйти</a>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>

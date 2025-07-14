@@ -70,17 +70,19 @@
     color: red;
 }
 
-/* Общие стили */
+/* Общие стили
 .head {
   display: grid;
   margin: 0;
   padding: 0;
   gap: 15px;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  /*font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; */
   /*background-image: url('/static/images/foto1.webp');*/
   background-size: cover;
   background-position: center;
-  color: #333;
+ /* color: #333;*/
+  color: var(--text-color) !important;
+  background-color: var(--background-color) !important;
   min-height: 100vh;
   backdrop-filter: blur(4px);
   background-attachment: fixed;
@@ -108,19 +110,19 @@
 
 /* Кнопки и ссылки */
 .head a:not(.detail-btn) {
-  color: #fff;
+ /* color: #fff;*/
   background: rgba(0, 0, 0, 0.8);
   border-radius: 30px;
   text-decoration: none;
   transition: background 0.3s ease;
   margin-top: 50px;
   gap: 15px;
-  background-color: rgba(64, 224, 208, 0.1);
+  background-color: rgba(64, 224, 208, 0.9);
   backdrop-filter: blur(8px);                /* размываем фон сзади */
   -webkit-backdrop-filter: blur(8px);
   border: 0.5px solid #888;
   text-decoration: none;
-  color: #333;
+  /*color: #333;*/
   padding: 10px 15px;
 }
 
@@ -143,6 +145,19 @@
 
 .head nav li {
   display: inline;
+  text-decoration: none;
+  color: #444; /* нейтральный тёмно-серый */
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 4px;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.head nav ul li a:hover,
+.head nav ul li a:focus {
+  background-color: rgba(0, 0, 0, 0.1); /* лёгкая подсветка */
+  color: #000; /* чуть темнее на ховере */
+  outline: none;
 }
 
 /* Для лучшей читаемости на фоне */
@@ -153,7 +168,7 @@
   left: 0;
   height: 100%;
   width: 100%;
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.1);
   z-index: -1;
 }
 

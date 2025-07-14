@@ -1,3 +1,5 @@
+import json
+
 from fastapi import FastAPI, Query, UploadFile, File, Request, Form, Depends, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -8,7 +10,7 @@ from starlette.status import HTTP_422_UNPROCESSABLE_ENTITY
 from app.routes import shop
 from app.routes.schemas import RegisterForm, TrackingEventCreate
 from app.models import User, Product, Order, OrderItem, TrackingEvent
-from app.routes.dependencies import get_db, get_current_user_optional, current_admin
+from app.routes.dependencies import get_db, get_current_user_optional, current_admin, load_settings, save_settings
 from app.security import verify_password, hash_password, create_reset_token, verify_reset_token, send_reset_email
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.wsgi import WSGIMiddleware
@@ -52,6 +54,36 @@ app.mount("/dashboard", WSGIMiddleware(app_dash))
 load_dotenv()
 STRIPE_PUBLIC_KEY = os.getenv("STRIPE_PUBLIC_KEY")
 STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY")
+IMAGE_DIR = "app/static/images"
+
+
+
+
+@app.post("/update-settings")
+async def update_settings(
+        theme: str = Form(...),
+        primary_color: str = Form(...),
+        font: str = Form(...),
+        logo: UploadFile = File(None)
+):
+    settings = load_settings()
+    settings["theme"] = theme
+    settings["primary_color"] = primary_color
+    settings["font"] = font
+
+    if logo and logo.filename:
+        os.makedirs(IMAGE_DIR, exist_ok=True)
+
+        logo_path = os.path.join(IMAGE_DIR, logo.filename)
+        with open(logo_path, "wb") as buffer:
+            buffer.write(await logo.read())
+        settings["logo"] = f"/static/images/{logo.filename}"
+
+    save_settings(settings)
+    return RedirectResponse("/", status_code=303)
+
+
+
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
@@ -81,23 +113,33 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 def homepage(
     request: Request,
     db: Session = Depends(get_db),
-    user: User = Depends(get_current_user_optional)
+    user: User = Depends(get_current_user_optional),
+    page: int = Query(1, ge=1),
+    limit: int = Query(10, ge=1),
 ):
     if not user:
         return RedirectResponse(url="/login", status_code=302)
     products = db.query(Product).filter(Product.is_deleted == False).all()
+    query_set = db.query(Product)
+    total = query_set.count()
+    pages = (total + limit - 1) // limit
     logged_out = request.query_params.get("logged_out")
+    settings = load_settings()
     return templates.TemplateResponse("home.html", {
         "request": request,
         "user": user,
         "username": user.username if user else None,
         "products": products,
-        "logged_out": logged_out
+        "logged_out": logged_out,
+        "settings": settings,
+        "page": page,
+        "pages": pages
     })
 
 @app.get("/admin/add-product")
 def form_add_product(request: Request, user: User = Depends(current_admin)):
-    return templates.TemplateResponse("add_product.html", {"request": request})
+    settings = load_settings()
+    return templates.TemplateResponse("add_product.html", {"request": request, "settings": settings, "user": user})
 
 
 @app.post("/admin/add-product")
@@ -153,6 +195,7 @@ async def add_product(
 def catalog_view(
     request: Request,
     db: Session = Depends(get_db),
+    user: User = Depends(get_current_user_optional),
     q: str = Query("", alias="search"),
     color: str = Query("", alias="color"),
     size: str = Query("", alias="size"),
@@ -164,8 +207,10 @@ def catalog_view(
     stock: Optional[str] = Query(None),
     search: str = ""
 ):
+    settings = load_settings()
     skip = (page - 1) * limit
     query_set = db.query(Product)
+
 
     if search:
         query_set = query_set.filter(
@@ -235,6 +280,7 @@ def catalog_view(
     return templates.TemplateResponse("catalog.html", {
             "request": request,
             "products": products,
+            "user": user,
             "total": total,
             "page": page,
             "pages": pages,
@@ -246,12 +292,9 @@ def catalog_view(
             "price_max": price_max,
             "all_sizes": all_sizes,
             "all_colors": all_colors,
-            "stock": stock
+            "stock": stock,
+            "settings": settings
         })
-
-
-
-
 
 
 
@@ -260,39 +303,48 @@ async def get_products(
     db: Session = Depends(get_db),
     q: str = Query("", alias="search"),
     skip: int = 0,
-    limit: int = Query(10, ge=1)
+    limit: int = Query(10, ge=1),
+    user: User = Depends(get_current_user_optional)
 ):
+    settings = load_settings()
     query = db.query(Product)
     if q:
         query = query.filter(or_(Product.name.contains(q), Product.description.contains(q)))
     products = query.offset(skip).limit(limit).all()
     total = query.count()
-    return {"products": products, "total": total}
+    return {"products": products, "total": total, "user": user, "settings": settings}
 
 
 
 @app.get("/logout")
-def logout(request: Request):
+def logout(request: Request, user: User = Depends(get_current_user_optional)):
+    settings = load_settings()
     request.session.clear()
-    return templates.TemplateResponse("login.html", {"request": request})
+    return templates.TemplateResponse("login.html", {"request": request, "user": user, "settings": settings})
 
 @app.get("/login", response_class=HTMLResponse)
-async def login_get(request: Request):
-    return templates.TemplateResponse("login.html", {"request": request})
-
+async def login_get(request: Request, user: User = Depends(get_current_user_optional)):
+    settings = load_settings()
+    return templates.TemplateResponse("login.html", {
+        "request": request,
+        "settings": settings,
+        "user": user
+    })
 
 @app.post("/login")
 async def login_post(request: Request, username: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
     user = db.query(User).filter(User.username == username).first()
     if not user or not verify_password(password, user.password):
         raise HTTPException(status_code=400, detail="Invalid credentials")
+
     request.session["user_id"] = user.id
     return RedirectResponse(url="/", status_code=303)
 
 
 @app.get("/forgot_password", response_class=HTMLResponse)
-async def forgot_password_get(request: Request):
-    return templates.TemplateResponse("forgot_password.html", {"request": request})
+async def forgot_password_get(request: Request, user: User = Depends(get_current_user_optional)):
+    settings = load_settings()
+    return templates.TemplateResponse("forgot_password.html", {"request": request, "settings": settings, "user": user})
 
 
 @app.post("/forgot_password")
@@ -314,8 +366,9 @@ async def forgot_password_post(
 
 
 @app.get("/reset-password", response_class=HTMLResponse)
-async def reset_password_get(request: Request, token: str):
-    return templates.TemplateResponse("reset_password.html", {"request": request, "token": token})
+async def reset_password_get(request: Request, token: str, user: User = Depends(get_current_user_optional)):
+    settings = load_settings()
+    return templates.TemplateResponse("reset_password.html", {"request": request, "token": token, "settings": settings, "user": user})
 
 
 @app.post("/reset-password")
@@ -330,8 +383,9 @@ async def reset_password_post(token: str = Form(...), new_password: str = Form(.
 
 
 @app.get("/register", response_class=HTMLResponse)
-async def get_register(request: Request):
-    return templates.TemplateResponse("register.html", {"request": request, "errors": None})
+async def get_register(request: Request, user: User = Depends(get_current_user_optional)):
+    settings = load_settings()
+    return templates.TemplateResponse("register.html", {"request": request, "errors": None, "settings": settings, "user": user})
 
 
 @app.post("/register", response_class=HTMLResponse)
@@ -344,6 +398,8 @@ async def post_register(
     phone: str = Form(...),
     db: Session = Depends(get_db)
 ):
+    settings = load_settings()
+    user = db.query(User).filter(User.username == username).first()
     try:
         form = RegisterForm(
             username=username,
@@ -374,7 +430,7 @@ async def post_register(
             return templates.TemplateResponse("register.html", {
                 "request": request,
                 "errors": errors,
-                "form_data": form.dict()
+                "form_data": form.dict(),
             })
 
         request.session["username"] = new_user.id
@@ -393,7 +449,9 @@ async def post_register(
                 "email": email,
                 "country": country,
                 "phone": phone
-            }
+            },
+            "settings": settings,
+            "user": user
         })
 
 
@@ -429,64 +487,8 @@ async def create_payment_intent(request: Request):
         return JSONResponse(status_code=500, content={"error": str(e)})
 
 @app.get("/contact", response_class=HTMLResponse)
-def get_contact(request: Request):
-    return templates.TemplateResponse("contact.html", {"request": request})
+def get_contact(request: Request, user: User = Depends(get_current_user_optional)):
+    settings = load_settings()
+    return templates.TemplateResponse("contact.html", {"request": request, "settings": settings, "user": user})
 
 
-# BOT_TOKEN = "7322787360:AAHw6ap5YMqN8aCQBXUZXhe0AkE_FXJnSgM"
-# CHAT_ID = "7872381406"  # можно узнать через @userinfobot в Telegram
-
-# @app.post("/order_delivery")
-# async def order_delivery(
-#     request: Request,
-#     name: str = Form(...),
-#     address: str = Form(...),
-#     phone: str = Form(...),
-#     price: Optional[int] = None
-# ):
-#     cart = request.session.get("cart", {})
-#
-#     if not cart:
-#         return templates.TemplateResponse("cart.html", {
-#             "request": request,
-#             "error": "The cart is empty. Order is unable"
-#         })
-#
-#     cart_items = []
-#     for item_name, item_data in cart.items():
-#         cart_items.append({
-#             "name": item_name,
-#             "price": item_data["price"],
-#             "quantity": item_data["quantity"]
-#         })
-#
-#
-#
-#     msg = (
-#         f"🚚 Новый заказ доставки!\n\n"
-#         f"🏠 Адрес: {address}\n"
-#         f"📞 Телефон клиента: {phone}"
-#         f"👤 Имя клиента: {name}"
-#     )
-#
-#     send_telegram_notification(msg)
-#
-#     return templates.TemplateResponse("order_success.html", {
-#         "request": request,
-#         "name": name,
-#         "address": address,
-#         "phone": phone,
-#         "price": price,
-#         "cart": cart
-#     })
-#
-#     request.session["cart"] = []
-#
-# def send_telegram_notification(message: str):
-#     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-#     payload = {
-#         "chat_id": CHAT_ID,
-#         "text": message
-#     }
-#     response = requests.post(url, data=payload)
-#     return response.ok
