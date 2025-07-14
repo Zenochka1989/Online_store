@@ -83,7 +83,7 @@
     {% extends "base.html" %}
     {% block content %}
 
-    <h2>Корзина</h2>
+    <h2 style="color: var(--primary-color);">Корзина</h2>
     {% if cart_items %}
         <form action="/update_cart" method="post">
             <table id="cart_table">
@@ -95,19 +95,19 @@
               <tbody id="cart_items">
                 {% for item in cart_items %}
                   <tr data-key="{{ item.key }}">
-                    <td>{{ item.name }}</td>
-                    <td>{{ item.size if item.size != 'default' else "по умолчанию" }}</td>
-                    <td>{{ item.color if item.color != 'default' else "по умолчанию" }}</td>
-                    <td class="price">{{ item.price }}</td>
+                    <td style="color: var(--primary-color);">{{ item.name }}</td>
+                    <td style="color: var(--primary-color);">{{ item.size if item.size != 'default' else "по умолчанию" }}</td>
+                    <td style="color: var(--primary-color);">{{ item.color if item.color != 'default' else "по умолчанию" }}</td>
+                    <td style="color: var(--primary-color);" class="price">{{ item.price }}</td>
                     <td>
                       <input type="number" class="quantity_input" name="quantities[{{ item.key }}]" value="{{ item.quantity }}" min="1">
                     </td>
-                    <td class="item_total">{{ item.price * item.quantity }}</td>
+                    <td style="color: var(--primary-color);" class="item_total">{{ item.price * item.quantity }}</td>
                   </tr>
                 {% endfor %}
               </tbody>
             </table>
-            <p><strong>Общая сумма: {{ grand_total }}₽</strong></p>
+            <p style="color: var(--primary-color);"><strong>Общая сумма: {{ grand_total }}₽</strong></p>
             <button type="submit">Обновить корзину</button>
         </form>
 
@@ -133,13 +133,13 @@
 
         <button type="button" data-action="purchase_complete">Завершить покупку</button>
     {% else %}
-        <p>Корзина пуста.</p>
+        <p style="color: var(--primary-color);" >Корзина пуста.</p>
     {% endif %}
 
 
     <div class="buttons-bottom mt-4">
-      <a href="/">Перейти на главную страницу</a>
-      <a href="/logout" class="ms-3">Выйти</a>
+      <a style="color: var(--primary-color);" href="/">Перейти на главную страницу</a>
+      <a style="color: var(--primary-color);" href="/logout" class="ms-3">Выйти</a>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>

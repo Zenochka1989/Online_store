@@ -128,9 +128,9 @@
           <button class="next-btn">→</button>
         </div>
 
-        <h3>{{ p.name }}</h3>
-        <p>{{ p.description }}</p>
-        <p><strong>{{ p.price }} ₽</strong></p>
+        <h3 style="color: var(--primary-color);">{{ p.name }}</h3>
+        <p style="color: var(--primary-color);">{{ p.description }}</p>
+        <p style="color: var(--primary-color);"><strong>{{ p.price }} ₽</strong></p>
 
 
         <div class="product-options">
@@ -157,11 +157,11 @@
 
         <h3 class="product-name">{{ p.name }}</h3>
 
-        <label>Количество:
+        <label style="color: var(--primary-color);" >Количество:
           <input type="number" class="product-quantity" value="1" min="1" />
         </label>
         <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 4px;">
-          <a href="/product/{{ p.id }}" class="details-btn" style="background-color: rgba(64, 224, 208, 0.1); color: rgb(128, 0, 128, 0.5); padding: 4px 30px; border-radius: 4px; margin-top: 4px; display: inline-block;">Описание</a>
+          <a href="/product/{{ p.id }}" class="details-btn" style="background-color: rgba(64, 224, 208, 0.1); color: rgb(128, 0, 128, 0.5); padding: 4px 30px; border-radius: 4px; margin-top: 4px; display: inline-block; color: var(--primary-color);">Описание</a>
           <button class="add-to-cart-btn" data-id="{{ p.id }}">🛒 В корзину</button>
         </div>
       </div>
@@ -202,7 +202,7 @@
 
 
     {% for p in range(1, pages + 1) %}
-      <a href="/catalog?page={{ p }}
+      <a style="color: var(--primary-color);" href="/catalog?page={{ p }}
       {% for s in selected_sizes %}&size={{ s }}{% endfor %}
       {% for c in selected_colors %}&color={{ c }}{% endfor %}
       {% if search %}&search={{ search }}{% endif %}
@@ -218,8 +218,8 @@
 </div>
 
 <div class="buttons-bottom mt-4">
-  <a href="/">Перейти на главную страницу</a>
-  <a href="/logout" class="ms-3">Выйти</a>
+  <a style="color: var(--primary-color);" href="/">Перейти на главную страницу</a>
+  <a style="color: var(--primary-color);" href="/logout" class="ms-3">Выйти</a>
 </div>
 
 {% endblock %}

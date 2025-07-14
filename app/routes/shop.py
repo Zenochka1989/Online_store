@@ -3,7 +3,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response, RedirectResp
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 from app.models import Product, User, Order, OrderItem, TrackingEvent, OrderStatusEnum
-from app.routes.dependencies import make_cart_key, update_product_popularity, get_current_user_optional, get_db
+from app.routes.dependencies import make_cart_key, update_product_popularity, get_current_user_optional, get_db, load_settings
 from app.routes.schemas import TrackingEventCreate, OrderStatusUpdate
 from collections import Counter
 import plotly.express as px
@@ -14,6 +14,7 @@ import requests
 router = APIRouter()
 templates = Jinja2Templates(directory="app/templates")
 logger = logging.getLogger(__name__)
+SETTINGS_FILE = "app/settings/user_settings.json"
 
 
 
@@ -64,7 +65,8 @@ async def add_to_cart(request: Request, product_id: int, db: Session = Depends(g
 @router.get("/cart", response_class=HTMLResponse)
 async def view_cart(
         request: Request,
-        db: Session = Depends(get_db)):
+        db: Session = Depends(get_db),
+        user: User = Depends(get_current_user_optional),):
 
     cart = request.session.get("cart", {})
     logging.info(f"Cart loaded from session: {cart}")
@@ -72,7 +74,7 @@ async def view_cart(
     if not isinstance(cart, dict):
         cart = {}
     print("Current cart:", cart)
-
+    settings = load_settings()
     cart_items = []
     grand_total = 0
 
@@ -96,8 +98,8 @@ async def view_cart(
         print("ProductVariant fetched for adding to cart:", product_variant)
 
         name = item.get("name") if hasattr(product_variant, "name") else "unknown"
-        size = item.get("size") if hasattr(product_variant, "size") else "default"
-        color = item.get("color") if hasattr(product_variant, "color") else "default"
+        size = product_variant.size
+        color = product_variant.color
         price = product_variant.price
 
         print("Incoming cart:", cart)
@@ -127,7 +129,9 @@ async def view_cart(
     return templates.TemplateResponse("cart.html", {
         "request": request,
         "cart_items": cart_items,
-        "grand_total": grand_total
+        "grand_total": grand_total,
+        "settings": settings,
+        "user": user
     }, headers={
         "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
         "Pragma": "no-cache",
@@ -207,7 +211,7 @@ async def checkout(
     db.refresh(order)
 
     grand_total = request.session.get("grand_total", 0)
-
+    settings = load_settings()
     for key, item in cart.items():
         try:
             product_id_str, size, color = key.split("_", 2)
@@ -245,7 +249,9 @@ async def checkout(
     request.session["cart"] = {}
     return templates.TemplateResponse("checkout.html", {
         "request": request,
-        "grand_total": grand_total
+        "grand_total": grand_total,
+        "settings": settings,
+        "user": user
     })
 
 def send_telegram_notification(message: str):
@@ -260,14 +266,15 @@ def send_telegram_notification(message: str):
 
 
 @router.get("/checkout-success", response_class=HTMLResponse)
-def checkout_success(request: Request):
-    return templates.TemplateResponse("checkout.html", {"request": request})
+def checkout_success(request: Request, user: User = Depends(get_current_user_optional)):
+    settings = load_settings()
+    return templates.TemplateResponse("checkout.html", {"request": request, "user": user, "settings": settings})
 
 
 @router.put("/orders/{order_id}/confirm")
-def confirm_order(order_id: int, db: Session = Depends(get_db)):
+def confirm_order(order_id: int, user: User = Depends(get_current_user_optional), db: Session = Depends(get_db)):
     order = db.query(Order).filter(Order.id == order_id).first()
-
+    settings = load_settings()
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
 
@@ -281,14 +288,16 @@ def confirm_order(order_id: int, db: Session = Depends(get_db)):
     return {
         "message": "Order confirmed",
         "order_id": order.id,
-        "new_status": order.status
+        "new_status": order.status,
+        "user": user,
+        "settings": settings
     }
 
 
 @router.put("/orders/{order_id}/status")
-def update_order_status(order_id: int, status_update: OrderStatusUpdate, db: Session = Depends(get_db)):
+def update_order_status(order_id: int, status_update: OrderStatusUpdate, user: User = Depends(get_current_user_optional), db: Session = Depends(get_db)):
     order = db.query(Order).filter(Order.id == order_id).first()
-
+    settings = load_settings()
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
 
@@ -304,7 +313,9 @@ def update_order_status(order_id: int, status_update: OrderStatusUpdate, db: Ses
     return {
         "message": "Order status updated",
         "order_id": order.id,
-        "new_status": order.status
+        "new_status": order.status,
+        "user": user,
+        "settings": settings
     }
 
 
@@ -351,13 +362,14 @@ async def track_event(
 
 
 @router.get("/analytics", response_class=HTMLResponse)
-def analytics_page(request: Request, db: Session = Depends(get_db)):
+def analytics_page(request: Request, user: User = Depends(get_current_user_optional), db: Session = Depends(get_db)):
 
     event_types = db.query(TrackingEvent.event_type).all()
     event_counts = Counter([e[0] for e in event_types])
     df_events = pd.DataFrame(event_counts.items(), columns=["event", "count"])
     fig_event = px.bar(df_events, x="event", y="count", title="События по типам")
     event_chart = fig_event.to_html(full_html=False)
+    settings = load_settings()
 
     page_unloads = db.query(TrackingEvent).filter(TrackingEvent.event_type == "page_unload").all()
     times = []
@@ -375,18 +387,23 @@ def analytics_page(request: Request, db: Session = Depends(get_db)):
     return templates.TemplateResponse("analytics.html", {
         "request": request,
         "event_chart": event_chart,
-        "time_chart": time_chart
+        "time_chart": time_chart,
+        "settings": settings,
+        "user": user
     })
 
 @router.get("/product/{product_id}")
-def product_detail(request: Request, product_id: int, db: Session = Depends(get_db)):
+def product_detail(request: Request, product_id: int, user: User = Depends(get_current_user_optional), db: Session = Depends(get_db)):
     product = db.query(Product).filter(Product.id == product_id).first()
     if not product:
         print("❌ Product not found in DB:", product_id)  # добавь
         raise HTTPException(status_code=404, detail="Товар не найден")
+    settings = load_settings()
     print("✅ Product found:", product.name)
     print("🔥 Маршрут product_detail загружен")
     return templates.TemplateResponse("product_detail.html", {
         "request": request,
-        "product": product
+        "product": product,
+        "settings": settings,
+        "user": user
     })

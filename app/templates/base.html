@@ -4,19 +4,137 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Магазин{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans&family=Montserrat&family=Rubik&family=Lato&family=PT+Sans&family=Nunito&family=Ubuntu&family=Poppins&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="/static/style.css?v=1.8">
+  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=1.8">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: {{ settings.primary_color }};
+      --font-family: '{{ settings.font }}', sans-serif;
+      {% if settings.theme == "violet" %}
+        --text-color: #eee;          /* светлый текст на тёмном фоне */
+        --background-color: #4b0082; /* пример фона для violet */
+        --nav-link-color: #ccc;
+        --nav-link-hover-bg: rgba(255, 255, 255, 0.15);
+        --nav-link-hover-color: #fff;
+      {% elif settings.theme == "light" %}
+        --text-color: #222;
+        --background-color: #fff;
+        --nav-link-color: #444;
+        --nav-link-hover-bg: rgba(0, 0, 0, 0.1);
+        --nav-link-hover-color: #000;
+      {% else %}
+        /* дефолтные значения */
+        --text-color: #000;
+        --background-color: #fff;
+        --nav-link-color: #444;
+        --nav-link-hover-bg: rgba(0, 0, 0, 0.1);
+        --nav-link-hover-color: #000;
+      {% endif %}
+    }
+    body {
+      font-family: var(--font-family) !important;
+      color: var(--text-color) !important;
+      background-color: var(--background-color) !important;
+    }
+
+    nav ul li a {
+      color: var(--nav-link-color);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    nav ul li a:hover,
+    nav ul li a:focus {
+      background-color: var(--nav-link-hover-bg);
+      color: var(--nav-link-hover-color);
+      outline: none;
+    }
+  </style>
 </head>
 <body class="head">
 
+  {% if user.is_admin %}
+
+   <header style="text-align: center; padding-top: 40px;">
+    <img src="{{ settings.logo }}" alt="Logo" height="100" style="display: block; margin: 0 auto;">
+    <h1 style="color: var(--primary-color);">Добро пожаловать в магазин!</h1>
+  </header>
+
+  <main>
+    <form action="/update-settings" method="post" enctype="multipart/form-data">
+      <label style="color: white;
+      background-color: rgba(0, 0, 0, 0.6); /* полупрозрачный тёмный фон */
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+      text-shadow: 0 0 2px rgba(0,0,0,0.7);">Тема:
+        <select name="theme">
+          <option value="beige" {% if settings.theme == "beige" %}selected{% endif %}>Beige</option>
+          <option value="violet" {% if settings.theme == "violet" %}selected{% endif %}>Violet</option>
+          <option value="pink" {% if settings.theme == "pink" %}selected{% endif %}>Pink</option>
+          <option value="green" {% if settings.theme == "green" %}selected{% endif %}>Green</option>
+          <option value="light" {% if settings.theme == "light" %}selected{% endif %}>Light</option>
+          <option value="dark" {% if settings.theme == "dark" %}selected{% endif %}>Dark</option>
+          <option value="gentle" {% if settings.theme == "gentle" %}selected{% endif %}>Gentle</option>
+        </select>
+      </label>
+
+      <br>
+      <label style="color: white;
+      background-color: rgba(0, 0, 0, 0.6); /* полупрозрачный тёмный фон */
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+      text-shadow: 0 0 2px rgba(0,0,0,0.7);">Цвет:
+        <input type="color" name="primary_color" value="{{ settings.primary_color }}">
+      </label>
+      <br>
+
+      <label style="color: white;
+      background-color: rgba(0, 0, 0, 0.6); /* полупрозрачный тёмный фон */
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+      text-shadow: 0 0 2px rgba(0,0,0,0.7);">Шрифт:
+        <select name="font">
+          <option value="Roboto" {% if settings.font == "Roboto" %}selected{% endif %}>Roboto</option>
+          <option value="Arial" {% if settings.font == "Arial" %}selected{% endif %}>Arial</option>
+          <option value="Georgia" {% if settings.font == "Georgia" %}selected{% endif %}>Georgia</option>
+          <option value="Open Sans" {% if settings.font == "Open Sans" %}selected{% endif %}>Open Sans</option>
+          <option value="Montserrat" {% if settings.font == "Montserrat" %}selected{% endif %}>Montserrat</option>
+          <option value="Rubik" {% if settings.font == "Rubik" %}selected{% endif %}>Rubik</option>
+          <option value="Lato" {% if settings.font == "Lato" %}selected{% endif %}>Lato</option>
+          <option value="PT Sans" {% if settings.font == "PT Sans" %}selected{% endif %}>PT Sans</option>
+          <option value="Nunito" {% if settings.font == "Nunito" %}selected{% endif %}>Nunito</option>
+          <option value="Ubuntu" {% if settings.font == "Ubuntu" %}selected{% endif %}>Ubuntu</option>
+          <option value="Poppins" {% if settings.font == "Poppins" %}selected{% endif %}>Poppins</option>
+        </select>
+      </label>
+      <br>
+
+      <label style="color: white;
+      background-color: rgba(0, 0, 0, 0.6); /* полупрозрачный тёмный фон */
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+      text-shadow: 0 0 2px rgba(0,0,0,0.7);">Логотип:
+        <input type="file" name="logo">
+      </label>
+
+      <br><br>
+      <button type="submit">Сохранить</button>
+    </form>
+  </main>
+  {% endif %}
+
   <nav>
     <ul>
-      <li><a href="/catalog">Каталог</a></li>
-      <li><a href="/register">Регистрация</a></li>
-      <li><a href="/login">Войти</a></li>
-      <li><a href="/cart">Корзина</a></li>
-      <li><a href="/contact">Связаться с нами</a></li>
+      <li ><a style="color: var(--primary-color);" href="/catalog">Каталог</a></li>
+      <li><a style="color: var(--primary-color);" href="/register">Регистрация</a></li>
+      <li><a style="color: var(--primary-color);" href="/login">Войти</a></li>
+      <li><a style="color: var(--primary-color);" href="/cart">Корзина</a></li>
+      <li><a style="color: var(--primary-color);" href="/contact">Связаться с нами</a></li>
     </ul>
   </nav>
 
