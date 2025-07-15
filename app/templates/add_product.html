@@ -9,21 +9,21 @@
   {% extends "base.html" %}
 
   {% block content %}
-  <h2 style="padding-left: 20px;">Добавить товар </h2>
+  <h2 style="padding-left: 20px; color: var(--primary-color);">Добавить товар </h2>
   <form class="add-product-form" action="/admin/add-product" method="post" enctype="multipart/form-data" style="padding-left: 20px;">
-      <label>Название:
+      <label style="color: var(--primary-color);">Название:
         <input type="text" name="name" required>
       </label>
-      <label>Цена:
+      <label style="color: var(--primary-color);">Цена:
         <input type="number" name="price" required>
       </label>
-      <label>Изображение:
+      <label style="color: var(--primary-color);">Изображение:
         <input type="file" name="images" accept="image/*" multiple required>
       </label>
-      <label>Описание:
+      <label style="color: var(--primary-color);">Описание:
         <textarea name="description"></textarea>
       </label>
-      <label>Размер:
+      <label style="color: var(--primary-color);">Размер:
         <select name="size" class="large-select" required>
           <option value="">Выберите размер</option>
           <option value="S">S</option>
@@ -33,7 +33,7 @@
           <option value="XXL">XXL</option>
         </select>
       </label>
-      <label>Цвет:
+      <label style="color: var(--primary-color);">Цвет:
         <select name="color" class="large-select" required>
           <option value="">Выберите цвет</option>
           <option value="Красный">Красный</option>
@@ -44,13 +44,13 @@
           <option value="Фиолетовый">Фиолетовый</option>
         </select>
       </label>
-      <label>Количество на складе:
+      <label style="color: var(--primary-color);">Количество на складе:
         <input type="number" name="stock" min="0">
       </label>
       <button type="submit">Добавить</button>
   </form>
 
-  <p><a href="/">Назад на главную</a></p>
+  <p><a style="color: var(--primary-color);" href="/">Назад на главную</a></p>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
   <script src="/static/tracking.js"></script>
   {% endblock %}

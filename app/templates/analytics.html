@@ -14,18 +14,18 @@
 </head>
 {% extends "base.html" %}
 {% block content %}
-  <h1>Интерактивные графики</h1>
+  <h1 style="color: var(--primary-color);">Интерактивные графики</h1>
 
-  <h2>Распределение событий</h2>
+  <h2 style="color: var(--primary-color);">Распределение событий</h2>
   <div id="event-chart">
     {{ event_chart|safe }}
   </div>
 
 
-  <h2>Интерактивное Dash-приложение</h2>
+  <h2 style="color: var(--primary-color);">Интерактивное Dash-приложение</h2>
   <iframe src="/dashboard/"></iframe>
 
-  <p><a href="/">← На главную</a></p>
+  <p style="color: var(--primary-color);"><a href="/">← На главную</a></p>
   <script src="/static/tracking.js"></script>
 
 {% endblock %}

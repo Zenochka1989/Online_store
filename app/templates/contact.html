@@ -84,16 +84,68 @@
   {% extends "base.html" %}
   {% block content %}
   <div class="container">
-    {% set phone_number = "Your-phone" %}
     <h1 style="color: var(--primary-color);">Свяжитесь с нами</h1>
 
     <div class="contact-info">
-      <div class="contact-item" style="color: var(--primary-color);"><strong>Компания:</strong> "Your company"</div>
-      <div class="contact-item" style="color: var(--primary-color);"><strong>Телефон:</strong>
-          <a style="color: var(--primary-color);" href="tel:{{ phone_number }}">{{ phone_number }}</a>
+      <div class="contact-item" style="color: var(--primary-color); font-size: 20px">
+        <strong>Компания:</strong>
+        <a style="color: var(--primary-color);" href="/">
+        <input type="text" name="company" value="{{ settings.company or '' }}"
+               style="display: flex;
+                      align-items: center;
+                      gap: 10px;
+                      font-size: 25px;
+                      padding: 10px 15px;
+                      border: 2px solid #007bff;
+                      border-radius: 30px;
+                      transition: all 0.3s ease;
+                      background-color: rgba(64, 224, 208, 0.1);">
+        </a>
       </div>
-      <div class="contact-item" style="color: var(--primary-color);"><strong>Email:</strong> <a style="color: var(--primary-color);" href="mailto:info@example.com">info@example.com</a></div>
-      <div class="contact-item" style="color: var(--primary-color);"><strong>Адрес:</strong> "Your address" </div>
+      <div class="contact-item" style="color: var(--primary-color); font-size: 20px">
+        <strong>Телефон:</strong>
+          <a style="color: var(--primary-color);" href="tel:{{ settings.contact_phone }}">
+            <input type="tel" name="contact_phone" value="{{ settings.contact_phone or '' }}"
+            style="display: flex;
+                      align-items: center;
+                      gap: 10px;
+                      font-size: 25px;
+                      padding: 10px 15px;
+                      border: 2px solid #007bff;
+                      border-radius: 30px;
+                      transition: all 0.3s ease;
+                      background-color: rgba(64, 224, 208, 0.1);">
+          </a>
+      </div>
+      <div class="contact-item" style="color: var(--primary-color); font-size: 20px">
+        <strong>Email:</strong>
+        <a style="color: var(--primary-color);
+                  display: flex;
+                  align-items: center;
+                  gap: 10px;
+                  font-size: 25px;
+                  padding: 10px 15px;
+                  border: 2px solid #007bff;
+                  border-radius: 30px;
+                  transition: all 0.3s ease;
+                  background-color: rgba(64, 224, 208, 0.1);"
+           href="mailto:info@example.com">{{ settings.contact_email }}
+        </a>
+      </div>
+      <div class="contact-item" style="color: var(--primary-color); font-size: 20px">
+        <strong>Адрес:</strong>
+        <input type="text" name="contact_address" value="{{ settings.contact_address or '' }}"
+        style="color: var(--primary-color);
+                  display: flex;
+                  align-items: center;
+                  gap: 10px;
+                  font-size: 25px;
+                  padding: 10px 15px;
+                  border: 2px solid #007bff;
+                  border-radius: 30px;
+                  transition: all 0.3s ease;
+                  background-color: rgba(64, 224, 208, 0.1);">
+      </div>
     </div>
 
     <iframe

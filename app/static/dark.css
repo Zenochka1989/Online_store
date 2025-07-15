@@ -8,6 +8,6 @@
   min-height: 100vh;
   backdrop-filter: blur(4px);
   background-attachment: fixed;
-  background: rgba(0, 0, 0, 0.9);
+  background: rgba(0, 0, 0, 0.1) !important;
   animation: gradientShift 15s ease infinite;
 }

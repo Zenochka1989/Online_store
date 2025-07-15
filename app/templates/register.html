@@ -3,105 +3,124 @@
 <head>
     <meta charset="UTF-8">
     <title>Регистрация</title>
-    <link rel="stylesheet" href="/static/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/bootstrap.min.css?v=1.9">
     <script src="https://unpkg.com/inputmask@5.0.8/dist/inputmask.min.js"></script>
+    <style>
+        .card.custom-bg {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff; /* белый текст */
+            backdrop-filter: blur(5px); /* эффект размытия фона */
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        .bg-light {
+            background: rgba(255, 255, 255, 0.1) !important;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
 </head>
 {% extends "base.html" %}
 
-  {% block content %}
+{% block content %}
 <div class="bg-light">
-<div class="container mt-5">
-    <div class="card mx-auto" style="max-width: 500px;">
-        <div class="card-body">
-            <h3 class="card-title text-center mb-4">Регистрация</h3>
+    <div class="container mt-5">
+        <div class="card custom-bg mx-auto" style="max-width: 500px;">
+            <div class="card-body">
+                <h3 class="card-title text-center mb-4" style="color: var(--primary-color);">Регистрация</h3>
 
-            {% if message %}
-                <div class="alert alert-success">{{ message }}</div>
-            {% endif %}
+                {% if message %}
+                    <div class="alert alert-success">{{ message }}</div>
+                {% endif %}
 
-            <form action="/register" method="post" novalidate>
-                <div class="form-floating mb-3">
-                    <input type="text" class="form-control {% if errors and errors.username %}is-invalid{% endif %}" id="username" name="username"
-                           placeholder="Логин" value="{{ form_data.username if form_data else '' }}" required>
-                    <label for="username">Логин</label>
-                    {% if errors and errors.username %}
-                      <div class="invalid-feedback">{{ errors.username }}</div>
-                    {% endif %}
-                </div>
+                <form action="/register" method="post" novalidate>
+                    <div class="form-floating mb-3">
+                        <input type="text" class="form-control {% if errors and errors.username %}is-invalid{% endif %}" id="username" name="username"
+                               placeholder="Логин" value="{{ form_data.username if form_data else '' }}" required>
+                        <label for="username">Логин</label>
+                        {% if errors and errors.username %}
+                          <div class="invalid-feedback">{{ errors.username }}</div>
+                        {% endif %}
+                    </div>
 
-                <div class="form-floating mb-3">
-                    <input type="password" class="form-control {% if errors and errors.password %}is-invalid{% endif %}" id="password" name="password" placeholder="Пароль" required>
-                    <label for="password">Пароль</label>
-                    {% if errors and errors.password %}
-                      <div class="invalid-feedback">{{ errors.password }}</div>
-                    {% endif %}
-                </div>
+                    <div class="form-floating mb-3">
+                        <input type="password" class="form-control {% if errors and errors.password %}is-invalid{% endif %}" id="password" name="password" placeholder="Пароль" required>
+                        <label for="password">Пароль</label>
+                        {% if errors and errors.password %}
+                          <div class="invalid-feedback">{{ errors.password }}</div>
+                        {% endif %}
+                    </div>
 
-                <div class="form-floating mb-3">
-                    <input type="email" class="form-control {% if errors and errors.email %}is-invalid{% endif %}" id="email" name="email"
-                           placeholder="Email" value="{{ form_data.email if form_data else '' }}" required>
-                    <label for="email">Email</label>
-                    {% if errors and errors.email %}
-                      <div class="invalid-feedback">{{ errors.email }}</div>
-                    {% endif %}
-                </div>
+                    <div class="form-floating mb-3">
+                        <input type="email" class="form-control {% if errors and errors.email %}is-invalid{% endif %}" id="email" name="email"
+                               placeholder="Email" value="{{ form_data.email if form_data else '' }}" required>
+                        <label for="email">Email</label>
+                        {% if errors and errors.email %}
+                          <div class="invalid-feedback">{{ errors.email }}</div>
+                        {% endif %}
+                    </div>
 
-                <div class="mb-3">
-                    <label for="country" class="form-label">Страна</label>
-                    <select name="country" id="country" class="form-select" onchange="applyPhoneMask()" required>
-                        <option value="" disabled {% if not form_data or not form_data.country %}selected{% endif %}>Выберите страну</option>
-                        <option value="+7" data-mask="+7 (999) 999-99-99" {% if form_data and form_data.country=='+7' %}selected{% endif %}>🇷🇺 Россия</option>
-                        <option value="+380" data-mask="+380 (99) 999-99-99" {% if form_data and form_data.country=='+380' %}selected{% endif %}>🇺🇦 Украина</option>
-                        <option value="+375" data-mask="+375 (99) 999-99-99" {% if form_data and form_data.country=='+375' %}selected{% endif %}>🇧🇾 Беларусь</option>
-                        <option value="+48" data-mask="+48 999-999-999" {% if form_data and form_data.country=='+48' %}selected{% endif %}>🇵🇱 Польша</option>
-                        <option value="+1" data-mask="+1 (999) 999-9999" {% if form_data and form_data.country=='+1' %}selected{% endif %}>🇺🇸 США</option>
-                        <option value="+44" data-mask="+44 9999 999999" {% if form_data and form_data.country=='+44' %}selected{% endif %}>🇬🇧 Великобритания</option>
-                    </select>
-                </div>
+                    <div class="mb-3">
+                        <label for="country" class="form-label" style="color: var(--primary-color);">Страна</label>
+                        <select name="country" id="country" class="form-select" onchange="applyPhoneMask()" required>
+                            <option value="" disabled {% if not form_data or not form_data.country %}selected{% endif %}>Выберите страну</option>
+                            <option value="+7" data-mask="+7 (999) 999-99-99" {% if form_data and form_data.country=='+7' %}selected{% endif %}>🇷🇺 Россия</option>
+                            <option value="+380" data-mask="+380 (99) 999-99-99" {% if form_data and form_data.country=='+380' %}selected{% endif %}>🇺🇦 Украина</option>
+                            <option value="+375" data-mask="+375 (99) 999-99-99" {% if form_data and form_data.country=='+375' %}selected{% endif %}>🇧🇾 Беларусь</option>
+                            <option value="+48" data-mask="+48 999-999-999" {% if form_data and form_data.country=='+48' %}selected{% endif %}>🇵🇱 Польша</option>
+                            <option value="+1" data-mask="+1 (999) 999-9999" {% if form_data and form_data.country=='+1' %}selected{% endif %}>🇺🇸 США</option>
+                            <option value="+44" data-mask="+44 9999 999999" {% if form_data and form_data.country=='+44' %}selected{% endif %}>🇬🇧 Великобритания</option>
+                        </select>
+                    </div>
 
-                <div class="mb-3">
-                    <label for="phone" class="form-label">Телефон</label>
-                    <input type="tel" name="phone" id="phone"
-                           value="{{ form_data.phone if form_data else '' }}"
-                           class="form-control {% if errors and errors.phone %}is-invalid{% endif %}" placeholder="Выберите страну выше" required>
-                    {% if errors and errors.phone %}
-                        <div class="invalid-feedback">{{ errors.phone }}</div>
-                    {% endif %}
-                </div>
+                    <div class="mb-3">
+                        <label for="phone" class="form-label" style="color: var(--primary-color);">Телефон</label>
+                        <input type="tel" name="phone" id="phone"
+                               value="{{ form_data.phone if form_data else '' }}"
+                               class="form-control {% if errors and errors.phone %}is-invalid{% endif %}" placeholder="Выберите страну выше" required>
+                        {% if errors and errors.phone %}
+                            <div class="invalid-feedback">{{ errors.phone }}</div>
+                        {% endif %}
+                    </div>
 
-                <button type="submit" class="btn btn-primary w-100">Зарегистрироваться</button>
-            </form>
+                    <button type="submit" class="btn btn-primary w-100">Зарегистрироваться</button>
+                </form>
+            </div>
         </div>
     </div>
-</div>
 
-<script>
-    function applyPhoneMask() {
-        const select = document.getElementById('country');
-        const selected = select.options[select.selectedIndex];
-        const mask = selected.getAttribute('data-mask');
-        const phoneInput = document.getElementById('phone');
 
-        Inputmask.remove(phoneInput);
-        if (mask) {
-            const im = new Inputmask(mask, {
-                showMaskOnHover: false,
-                showMaskOnFocus: true,
-                placeholder: "_"
-            });
-            im.mask(phoneInput);
-            phoneInput.focus();
+    <script>
+        function applyPhoneMask() {
+            const select = document.getElementById('country');
+            const selected = select.options[select.selectedIndex];
+            const mask = selected.getAttribute('data-mask');
+            const phoneInput = document.getElementById('phone');
+
+            Inputmask.remove(phoneInput);
+            if (mask) {
+                const im = new Inputmask(mask, {
+                    showMaskOnHover: false,
+                    showMaskOnFocus: true,
+                    placeholder: "_"
+                });
+                im.mask(phoneInput);
+                phoneInput.focus();
+            }
         }
-    }
 
-    // Применить маску при загрузке, если страна уже выбрана
-    window.onload = applyPhoneMask;
-</script>
+        // Применить маску при загрузке, если страна уже выбрана
+        window.onload = applyPhoneMask;
+    </script>
 
-<div class="buttons-bottom mt-4">
-  <a href="/">Перейти на главную страницу</a>
-  <a href="/logout" class="ms-3">Выйти</a>
+    <div class="buttons-bottom mt-4">
+      <a style="color: var(--primary-color);" href="/">Перейти на главную страницу</a>
+      <a style="color: var(--primary-color);" href="/logout" class="ms-3">Выйти</a>
+    </div>
 </div>
 {% endblock %}
-</div>
+
 </html>

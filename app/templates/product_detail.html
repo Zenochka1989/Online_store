@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/static/style.css?v=1.7">
+    <link rel="stylesheet" href="/static/style.css?v=1.9">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/css/lightbox.min.css" rel="stylesheet" />
     <title>Description</title>
 </head>
@@ -14,17 +14,17 @@
   {% block content %}
     {% set p = product %}
     <div class="product-card">
-      <h2>{{ p.name }}</h2>
+      <h2 style="color: var(--primary-color);">{{ p.name }}</h2>
       <div class="product-images">
         {% for img in p.image_urls.split(';') if img %}
           <img src="{{ url_for('static', path='uploads/' ~ img) }}" style="max-width: 200px;">
         {% endfor %}
       </div>
 
-      <h3 class="product-name">{{ p.name }}</h3>
+      <h3 class="product-name" style="color: var(--primary-color);">{{ p.name }}</h3>
 
-      <p>{{ p.description }}</p>
-      <p><strong>Цена: {{ p.price }} ₽</strong></p>
+      <p style="color: var(--primary-color);">{{ p.description }}</p>
+      <p style="color: var(--primary-color);"><strong>Цена: {{ p.price }} ₽</strong></p>
 
 
         <input type="hidden" name="product_id" value="{{ p.id }}">
