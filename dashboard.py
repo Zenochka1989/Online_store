@@ -7,6 +7,7 @@ import plotly.graph_objects as go
 from app.routes.schemas import OrderStatusEnum
 from app.models import TrackingEvent, Product, OrderItem, Order, User
 from app.db import SessionLocal
+from app.routes.dependencies import load_settings
 from app.routes.schemas import TrackingEventCreate
 import dash
 import json
@@ -30,7 +31,7 @@ app_dash = dash_app.server
 SQLALCHEMY_DATABASE_URL = "sqlite:///./app/shop.db"
 engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
 session = SessionLocal()
-
+settings = load_settings()
 
 def get_sales_stats(session):
     # Получаем сумму проданных товаров по продуктам

@@ -70,7 +70,7 @@
     color: red;
 }
 
-/* Общие стили
+/* Общие стили */
 .head {
   display: grid;
   margin: 0;
@@ -110,14 +110,14 @@
 
 /* Кнопки и ссылки */
 .head a:not(.detail-btn) {
- /* color: #fff;*/
+  color: #fff;
   background: rgba(0, 0, 0, 0.8);
   border-radius: 30px;
   text-decoration: none;
   transition: background 0.3s ease;
   margin-top: 50px;
-  gap: 15px;
-  background-color: rgba(64, 224, 208, 0.9);
+  gap: 5px;
+  background-color: rgba(64, 224, 208, 0.1);
   backdrop-filter: blur(8px);                /* размываем фон сзади */
   -webkit-backdrop-filter: blur(8px);
   border: 0.5px solid #888;
@@ -140,7 +140,7 @@
   list-style: none;
   padding: 0;
   display: inline-flex;
-  gap: 25px;
+  gap: 10px;
 }
 
 .head nav li {

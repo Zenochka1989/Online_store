@@ -6,8 +6,8 @@
   <title>{% block title %}Магазин{% endblock %}</title>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans&family=Montserrat&family=Rubik&family=Lato&family=PT+Sans&family=Nunito&family=Ubuntu&family=Poppins&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="/static/style.css?v=1.8">
-  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=1.8">
+  <link rel="stylesheet" href="/static/style.css?v=1.9">
+  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=1.9">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
   <style>
     :root {
@@ -25,6 +25,12 @@
         --nav-link-color: #444;
         --nav-link-hover-bg: rgba(0, 0, 0, 0.1);
         --nav-link-hover-color: #000;
+      {% elif settings.theme == "dark" %}
+        --text-color: #eee;
+        --background-color: #222222;
+        --nav-link-color: #ccc;
+        --nav-link-hover-bg: rgba(255, 255, 255, 0.15);
+        --nav-link-hover-color: #fff;
       {% else %}
         /* дефолтные значения */
         --text-color: #000;
@@ -48,7 +54,6 @@
     nav ul li a:focus {
       background-color: var(--nav-link-hover-bg);
       color: var(--nav-link-hover-color);
-      outline: none;
     }
   </style>
 </head>
@@ -57,7 +62,7 @@
   {% if user.is_admin %}
 
    <header style="text-align: center; padding-top: 40px;">
-    <img src="{{ settings.logo }}" alt="Logo" height="100" style="display: block; margin: 0 auto;">
+    <img src="{{ settings.logo }}" alt="Logo" height="300" style="display: block; margin: 0 auto;">
     <h1 style="color: var(--primary-color);">Добро пожаловать в магазин!</h1>
   </header>
 
@@ -122,6 +127,54 @@
         <input type="file" name="logo">
       </label>
 
+      <label style="color: white; background-color: rgba(0, 0, 0, 0.6); padding: 4px 8px; border-radius: 4px; font-weight: bold; text-shadow: 0 0 2px rgba(0,0,0,0.7);">
+        Email:
+        <input type="email" name="contact_email" value="{{ settings.contact_email or '' }}" required>
+      </label>
+      <br>
+
+      <label style="color: white; background-color: rgba(0, 0, 0, 0.6); padding: 4px 8px; border-radius: 4px; font-weight: bold; text-shadow: 0 0 2px rgba(0,0,0,0.7);">
+        Телефон:
+        <input type="tel" name="contact_phone" value="{{ settings.contact_phone or '' }}">
+      </label>
+      <br>
+
+      <label style="color: white; background-color: rgba(0, 0, 0, 0.6); padding: 4px 8px; border-radius: 4px; font-weight: bold; text-shadow: 0 0 2px rgba(0,0,0,0.7);">
+        Адрес:
+        <input type="text" name="contact_address" value="{{ settings.contact_address or '' }}">
+      </label>
+      <br>
+
+      <label style="color: white; background-color: rgba(0, 0, 0, 0.6); padding: 8px 16px; border-radius: 4px; font-weight: bold; text-shadow: 0 0 2px rgba(0,0,0,0.7);">
+        Company:
+        <input type="text" name="company" value="{{ settings.company or '' }}">
+      </label>
+      <br>
+
+      <label style="color: white; background-color: rgba(0, 0, 0, 0.6); padding: 8px 16px; border-radius: 4px; font-weight: bold; text-shadow: 0 0 2px rgba(0,0,0,0.7);">
+        Instagram:
+        <input type="url" name="instagram_contact" value="{{ settings.instagram_contact or '' }}" placeholder="https://instagram.com/yourpage">
+      </label>
+      <br>
+
+      <label style="color: white; background-color: rgba(0, 0, 0, 0.6); padding: 8px 16px; border-radius: 4px; font-weight: bold; text-shadow: 0 0 2px rgba(0,0,0,0.7);">
+        Youtube:
+        <input type="url" name="youtube_contact" value="{{ settings.youtube_contact or '' }}" placeholder="https://www.youtube.com/yourpage">
+      </label>
+      <br>
+
+      <label style="color: white; background-color: rgba(0, 0, 0, 0.6); padding: 8px 16px; border-radius: 4px; font-weight: bold; text-shadow: 0 0 2px rgba(0,0,0,0.7);">
+        Telegram:
+        <input type="url" name="telegram_contact" value="{{ settings.telegram_contact or '' }}" placeholder="https://t.me/yourpage">
+      </label>
+      <br>
+
+      <label style="color: white; background-color: rgba(0, 0, 0, 0.6); padding: 8px 16px; border-radius: 4px; font-weight: bold; text-shadow: 0 0 2px rgba(0,0,0,0.7);">
+        Facebook:
+        <input type="url" name="facebook_contact" value="{{ settings.facebook_contact or '' }}" placeholder="https://facebook.com/yourpage">
+      </label>
+      <br>
+
       <br><br>
       <button type="submit">Сохранить</button>
     </form>
@@ -130,7 +183,7 @@
 
   <nav>
     <ul>
-      <li ><a style="color: var(--primary-color);" href="/catalog">Каталог</a></li>
+      <li><a style="color: var(--primary-color);" href="/catalog">Каталог</a></li>
       <li><a style="color: var(--primary-color);" href="/register">Регистрация</a></li>
       <li><a style="color: var(--primary-color);" href="/login">Войти</a></li>
       <li><a style="color: var(--primary-color);" href="/cart">Корзина</a></li>

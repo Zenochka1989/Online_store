@@ -14,9 +14,8 @@
 
 {% block content %}
 
-    <h1>Добро пожаловать в наш магазин</h1>
     {% if username %}
-      <p style="color: var(--primary-color);">Welcome, {{ username }}!</p>
+      <p style="color: var(--primary-color); font-size: 40px">Welcome, {{ username }}!</p>
     {% else %}
       <p>You are not login</p>
       <a href="/register">Register</a>
@@ -30,7 +29,7 @@
 
     <div class="product">
 
-          <h1>Каталог товаров</h1>
+          <h1 style="color: var(--primary-color); font-size: 30px">Каталог товаров</h1>
 
         <div class="filters-wrapper">
 
@@ -98,7 +97,7 @@
         </div>
 
         <div class="sort-container">
-          <label for="sort-select" style="color: #5C1A00; font-size: 14px; margin-left: 40px">Сортировка:</label>
+          <label for="sort-select" style="color: var(--primary-color); font-size: 14px; margin-left: 40px">Сортировка:</label>
           <select id="sort-select" name="sort">
             <option value="" {% if sort == '' %}selected{% endif %}>По умолчанию</option>
             <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Цена: по возрастанию</option>

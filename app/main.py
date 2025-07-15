@@ -41,7 +41,6 @@ app = FastAPI()
 security = HTTPBasic()
 app.add_middleware(SessionMiddleware, secret_key="6iul1989")
 templates = Jinja2Templates(directory="app/templates")
-stripe.api_key = "sk_test_51ROZttIZaqmeIZrs7oLyBDGa8IGcChmrb1ChSi7a9PxOCtorW88UKCtoQY9radX3rUsc1J73XC3cASQbpEBi25lX00OGZRXrFd"
 app.include_router(shop.router)
 logger = logging.getLogger(__name__)
 
@@ -55,6 +54,7 @@ load_dotenv()
 STRIPE_PUBLIC_KEY = os.getenv("STRIPE_PUBLIC_KEY")
 STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY")
 IMAGE_DIR = "app/static/images"
+stripe.api_key = STRIPE_SECRET_KEY
 
 
 
@@ -64,7 +64,17 @@ async def update_settings(
         theme: str = Form(...),
         primary_color: str = Form(...),
         font: str = Form(...),
-        logo: UploadFile = File(None)
+        logo: UploadFile = File(None),
+
+        contact_email: str = Form(None),
+        contact_phone: str = Form(None),
+        contact_address: str = Form(None),
+        company: str = Form(None),
+
+        instagram_contact: str = Form(None),
+        youtube_contact: str = Form(None),
+        telegram_contact: str = Form(None),
+        facebook_contact: str = Form(None)
 ):
     settings = load_settings()
     settings["theme"] = theme
@@ -78,6 +88,15 @@ async def update_settings(
         with open(logo_path, "wb") as buffer:
             buffer.write(await logo.read())
         settings["logo"] = f"/static/images/{logo.filename}"
+
+    settings["contact_email"] = contact_email
+    settings["contact_phone"] = contact_phone
+    settings["contact_address"] = contact_address
+    settings["company"] = company
+    settings["instagram_contact"] = instagram_contact
+    settings["youtube_contact"] = youtube_contact
+    settings["telegram_contact"] = telegram_contact
+    settings["facebook_contact"] = facebook_contact
 
     save_settings(settings)
     return RedirectResponse("/", status_code=303)
