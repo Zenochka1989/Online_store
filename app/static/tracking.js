@@ -36,22 +36,7 @@ function sendEvent(eventType, pageName, data = {}, count = 0) {
   }).catch(err => console.warn('Ошибка отправки события:', err));
 }
 
-//window.addEventListener("unload", () => {
-//  fetch("/track", {
-//    method: "POST",
-//    headers: {"Content-Type": "application/json"},
-//    body: JSON.stringify({
-//      event_type: "page_unload",
-//      timestamp: new Date().toISOString(),
-//      data: {},
-//      page: getPageName(),
-//      time_spent: timeSpentCounter,
-//      user_agent: navigator.userAgent,
-//      product_id: currentProductId ? Number(currentProductId) : null
-//    }),
-//    keepalive: true
-//  });
-//});
+
 
 function trackAction(actionName, data = {}) {
   sendEvent(actionName, getPageName(), data);
@@ -68,10 +53,7 @@ window.onload = () => {
     });
 };
 
-//window.addEventListener('beforeunload', () => {
-//  let time_spent = (Date.now() - sessionStart) / 1000;
-//  sendEvent("page_unload", getPageName(), time_spent);
-//});
+
 window.addEventListener('beforeunload', () => {
   const data = JSON.stringify({
     event_type: "page_unload",
@@ -156,7 +138,10 @@ sliders.forEach((slider, idx) => {
 
 
 document.addEventListener("DOMContentLoaded", () => {
-  const cartForm = document.querySelector("form[action='/update_cart']");
+  const cartForm = document.querySelector('.cart_table');
+  if (cartForm) {
+    let cartForm = document.querySelector("form[action='/update_cart']");
+  }
   const quantityInputs = cartForm.querySelectorAll("input.quantity_input");
   const grandTotalElem = document.getElementById("grand_total");
   const cartItemsTbody = document.getElementById("cart_items");
@@ -226,6 +211,89 @@ document.addEventListener("DOMContentLoaded", () => {
 
   attachQuantityListeners();
 });
+
+
+
+//function toggleSidebar() {
+//document.getElementById("sidebar").classList.add("active");
+//document.getElementById("overlay").classList.add("active");
+//}
+//
+//function closeSidebar() {
+//document.getElementById("sidebar").classList.remove("active");
+//document.getElementById("overlay").classList.remove("active");
+//}
+
+
+
+//document.getElementById('sort-select').addEventListener('change', function () {
+//const selectedSort = this.value;
+//const url = new URL(window.location.href);
+//
+//if (selectedSort) {
+//  url.searchParams.set('sort', selectedSort);
+//} else {
+//  url.searchParams.delete('sort');
+//}
+//url.searchParams.set('page', 1); // сброс страницы на 1 при смене сортировки
+//window.location.href = url.toString();
+//});
+
+
+
+
+//document.addEventListener('DOMContentLoaded', function() {
+//  const buttons = document.querySelectorAll(".favorite-btn");
+//  buttons.forEach((btn) => {
+//    btn.addEventListener("click", function () {
+//      const form = btn.closest(".favorite-form");
+//      const icon = btn.querySelector("i");
+//      const productId = form.dataset.productId;
+//      const isFavorite = form.dataset.favorite === "1";
+//
+//      console.log("Click on product", productId);
+//
+//
+//      console.log('🔥 Клик по избранному для продукта:', form.dataset.productId);
+//      console.log('Favorite button clicked');
+//
+//      console.log("dataset.favorite:", form.dataset.favorite);
+//      const url = `/favorites/${productId}`;
+//      const method = isFavorite ? 'DELETE' : 'POST';
+//
+//      try {
+//        const response = await fetch(url, {
+//          method: method,
+//          headers: {
+//            'Accept': 'application/json'
+//          },
+//          credentials: 'same-origin'  // важно для авторизации через cookie
+//        });
+//
+//        if (!response.ok) {
+//          const data = await response.json();
+//          alert(data.detail || 'Ошибка при изменении избранного');
+//          return;
+//        }
+//
+//        // Переключаем визуал и data-favorite
+//        form.dataset.favorite = isFavorite ? '0' : '1';
+//
+//        icon.classList.toggle('fas', !isFavorite);
+//        icon.classList.toggle('far', isFavorite);
+//        icon.classList.toggle('favorite-active', !isFavorite);
+//        icon.classList.toggle('favorite-inactive', isFavorite);
+//
+//      } catch (error) {
+//        console.error(error);
+//        alert('Ошибка при соединении с сервером');
+//      }
+//    });
+//  });
+//});
+
+
+
 
 
 
@@ -325,130 +393,6 @@ document.querySelector("form[action='/update_cart']").addEventListener('submit',
   });
 
 
-//document.addEventListener("DOMContentLoaded", () => {
-//  const toggleBtn = document.getElementById("toggle-products-btn");
-//  const toggleIcon = document.getElementById("toggle-icon");
-//  const productList = document.getElementById("product-list");
-//
-//  // Переключение видимости списка
-//  if (toggleBtn && productList) {
-//    toggleBtn.addEventListener("click", () => {
-//      const isHidden = productList.classList.contains("hidden");
-//      productList.classList.toggle("hidden", !isHidden);
-//      productList.classList.toggle("visible", isHidden);
-//      toggleIcon.textContent = isHidden ? "▼" : "▶";
-//    });
-//  }
-//
-//  // Добавление в корзину
-//  document.body.addEventListener("click", async (event) => {
-//    const btn = event.target.closest(".add-to-cart-btn");
-//    if (!btn) return;
-//
-//    const productId = btn.dataset.id;
-//    const card = btn.closest(".product-item");
-//    const name = card.querySelector(".product-name")?.textContent?.trim() || "unknown";
-//    const size = card.querySelector(".product-size")?.value || "default";
-//    const color = card.querySelector(".product-color")?.value || "default";
-//    const priceElement = card?.querySelector('.product-price');
-//    const price = priceElement?.value ?? priceElement?.textContent?.trim() ?? 'default';
-//    const quantity = parseInt(card.querySelector(".product-quantity")?.value || "1");
-//
-//    try {
-//      const res = await fetch(`/add-to-cart/${productId}`, {
-//        method: 'POST',
-//        headers: { 'Content-Type': 'application/json' },
-//        body: JSON.stringify({ name, size, color, price, quantity }),
-//        credentials: 'include'
-//      });
-//
-//      const data = await res.json();
-//      if (data?.cart) {
-//        window.location.href = "/cart";
-//      } else {
-//        alert("Не удалось добавить товар в корзину");
-//      }
-//    } catch (e) {
-//      console.error("Ошибка запроса:", e);
-//      alert("Ошибка соединения с сервером");
-//    }
-//  });
-//});
-
-
-//document.body.addEventListener('click', async (event) => {
-//  const btn = event.target.closest('[data-action]');
-//  if (!btn) return;
-//
-//  const action = btn.getAttribute('data-action');
-//  const productId = btn.getAttribute('data-id');
-//
-//  console.log('Найден data-action:', action, 'id:', productId);
-//
-//  // Функция обновления UI корзины
-//  function updateCartUI(cart) {
-//    const cartContainer = document.querySelector("#cart_items");
-//    if (!cartContainer) return;
-//    cartContainer.innerHTML = "";
-//
-//    for (const key in cart) {
-//      const item = cart[key];
-//      const li = document.createElement("li");
-//      li.textContent = `${item.name} (${item.size}, ${item.color}, ${item.price}) x${item.quantity}`;
-//      cartContainer.appendChild(li);
-//    }
-//  }
-//
-//  if (action === 'add-to-cart' && productId) {
-//    const card = btn.closest('.product-card');
-//    const size = card?.querySelector('.product-size')?.value || 'default';
-//    const color = card?.querySelector('.product-color')?.value || 'default';
-//    const name = card?.querySelector('.product-name')?.textContent?.trim() || 'unknown';
-//    const priceElement = card?.querySelector('.product-price');
-//    const price = priceElement?.value ?? priceElement?.textContent?.trim() ?? 'default';
-//    const quantity = parseInt(card?.querySelector('.product-quantity')?.value) || 1;
-//
-//    currentProductId = productId;
-//    trackAction('add-to-cart', { product_id: Number(productId) });
-//    console.log("Отправляем на сервер:", { name, size, color, price, quantity });
-//    try {
-//      const res = await fetch(`/add-to-cart/${productId}`, {
-//        method: 'POST',
-//        headers: { 'Content-Type': 'application/json' },
-//        body: JSON.stringify({ name, size, color, price, quantity }),
-//        credentials: "include"
-//      });
-//
-//      if (!res.ok) {
-//        console.warn("Error adding to cart");
-//        throw new Error("Network response was not ok");
-//      }
-//
-//      const data = await res.json();
-//      console.log("Data:", data);
-//
-//
-//      if (data.cart) {
-//        console.log("Cart data from server:", data.cart);
-////        updateCartUI(data.cart);
-//          window.location.href = "/cart";
-//
-//      } else {
-//        console.warn("Cart is not received");
-//        alert("Не удалось получить данные корзины.");
-//      }
-//    } catch (error) {
-//      console.error("Error request:", error);
-//      alert("Ошибка соединения с сервером");
-//    }
-//  }
-//
-//  if (action === 'purchase_complete') {
-//    trackAction('purchase_complete');
-//    window.location.href = "/";
-//  }
-//});
-
 
 document.addEventListener('DOMContentLoaded', function () {
     const form = document.getElementById('filter-form');
@@ -463,3 +407,5 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
   });
+
+

@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Open+Sans:wght@400;600&display=swap');
 
-.filters-wrapper {
+/*.filters-wrapper {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -9,6 +9,7 @@
   background-color: #f9f9f9;
   border-radius: 8px;
   margin-bottom: 10px;
+  justify-content: space-between;
 }
 
 .filters-wrapper form,
@@ -16,6 +17,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  justify-content: space-between;
 }
 
 .filters-wrapper form label {
@@ -40,7 +42,7 @@
 
 .filters-wrapper button:hover {
   background-color: #a97c7c;
-}
+}*/
 
 .sort-container {
   display: flex;
@@ -118,7 +120,7 @@
   margin-top: 50px;
   gap: 5px;
   background-color: rgba(64, 224, 208, 0.1);
-  backdrop-filter: blur(8px);                /* размываем фон сзади */
+  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border: 0.5px solid #888;
   text-decoration: none;
@@ -146,7 +148,7 @@
 .head nav li {
   display: inline;
   text-decoration: none;
-  color: #444; /* нейтральный тёмно-серый */
+  color: #444;
   font-weight: 600;
   padding: 6px 12px;
   border-radius: 4px;
@@ -155,8 +157,8 @@
 
 .head nav ul li a:hover,
 .head nav ul li a:focus {
-  background-color: rgba(0, 0, 0, 0.1); /* лёгкая подсветка */
-  color: #000; /* чуть темнее на ховере */
+  background-color: rgba(0, 0, 0, 0.1);
+  color: #000;
   outline: none;
 }
 
@@ -214,6 +216,7 @@
   backdrop-filter: blur(8px);                /* размываем фон сзади */
   -webkit-backdrop-filter: blur(8px);
   color: #333;
+  position: relative;
 }
 
 
@@ -488,4 +491,78 @@ form.add-product-form button:hover {
   height: 50px;    /* высота */
   font-size: 18px; /* размер шрифта внутри */
   padding: 8px;    /* внутренние отступы */
+}
+
+
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  background-color: #fff;
+  flex-wrap: wrap;
+}
+
+.nav-text-links,
+.nav-icon-links {
+  display: flex;
+  gap: 15px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.nav-text-links li a {
+  color: #333;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 16px;
+}
+
+.nav-icon-links li a {
+  color: #333;
+  font-size: 18px;
+  text-decoration: none;
+  padding: 8px;
+}
+
+.nav-icon-links li a:hover,
+.nav-text-links li a:hover {
+  background-color: #f0f0f0;
+  border-radius: 6px;
+}
+
+/* Адаптация на узких экранах */
+@media (max-width: 768px) {
+  .navbar {
+    align-items: stretch;
+  }
+
+  .nav-text-links,
+  .nav-icon-links {
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+}
+
+
+.favorite-form {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.favorite-btn {
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  color: #ccc;
+  transition: color 0.2s;
+}
+
+.favorite-btn:hover {
+  color: red;
 }
