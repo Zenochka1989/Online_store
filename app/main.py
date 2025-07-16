@@ -9,7 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from starlette.status import HTTP_422_UNPROCESSABLE_ENTITY
 from app.routes import shop
 from app.routes.schemas import RegisterForm, TrackingEventCreate
-from app.models import User, Product, Order, OrderItem, TrackingEvent
+from app.models import User, Product, Favorite, Order, OrderItem, TrackingEvent
 from app.routes.dependencies import get_db, get_current_user_optional, current_admin, load_settings, save_settings
 from app.security import verify_password, hash_password, create_reset_token, verify_reset_token, send_reset_email
 from starlette.middleware.sessions import SessionMiddleware
@@ -136,8 +136,10 @@ def homepage(
     page: int = Query(1, ge=1),
     limit: int = Query(10, ge=1),
 ):
-    if not user:
-        return RedirectResponse(url="/login", status_code=302)
+    user_favorites = set()
+    if user:
+        fav_records = db.query(Favorite).filter(Favorite.user_id == user.id).all()
+        user_favorites = {fav.product_id for fav in fav_records}
     products = db.query(Product).filter(Product.is_deleted == False).all()
     query_set = db.query(Product)
     total = query_set.count()
@@ -152,7 +154,8 @@ def homepage(
         "logged_out": logged_out,
         "settings": settings,
         "page": page,
-        "pages": pages
+        "pages": pages,
+        "user_favorites": user_favorites
     })
 
 @app.get("/admin/add-product")

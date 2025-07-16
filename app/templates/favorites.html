@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Избранные товары</title>
+</head>
+{% extends "base.html" %}
+{% block content %}
+  <h2 style="margin-left: 50px">Избранные товары</h2>
+  <ul>
+    {% for fav in favorites %}
+      <li>{{ fav.product.name }} - {{ fav.product.price }}₽</li>
+    {% endfor %}
+  </ul>
+
+  <div class="buttons-bottom mt-4">
+    <a style="color: var(--primary-color);" href="/">Перейти на главную страницу</a>
+    <a style="color: var(--primary-color);" href="/logout" class="ms-3">Выйти</a>
+  </div>
+
+{% endblock %}
+</html>

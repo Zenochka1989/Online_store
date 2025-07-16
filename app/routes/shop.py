@@ -2,7 +2,7 @@ from fastapi import APIRouter, Request, Form, Depends, HTTPException, Body
 from fastapi.responses import HTMLResponse, JSONResponse, Response, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
-from app.models import Product, User, Order, OrderItem, TrackingEvent, OrderStatusEnum
+from app.models import Product, User, Order, OrderItem, TrackingEvent, OrderStatusEnum, Favorite
 from app.routes.dependencies import make_cart_key, update_product_popularity, get_current_user_optional, get_db, load_settings
 from app.routes.schemas import TrackingEventCreate, OrderStatusUpdate
 from collections import Counter
@@ -398,6 +398,12 @@ def product_detail(request: Request, product_id: int, user: User = Depends(get_c
     if not product:
         print("❌ Product not found in DB:", product_id)  # добавь
         raise HTTPException(status_code=404, detail="Товар не найден")
+    user_favorites = set()
+    if user:
+        # Получаем product_id всех избранных у пользователя
+        fav_records = db.query(Favorite).filter(Favorite.user_id == user.id).all()
+        user_favorites = {fav.product_id for fav in fav_records}
+
     settings = load_settings()
     print("✅ Product found:", product.name)
     print("🔥 Маршрут product_detail загружен")
@@ -405,5 +411,55 @@ def product_detail(request: Request, product_id: int, user: User = Depends(get_c
         "request": request,
         "product": product,
         "settings": settings,
-        "user": user
+        "user": user,
+        "user_favorites": user_favorites
     })
+
+
+@router.get("/favorites", response_class=HTMLResponse)
+def favorites_html(request: Request, db: Session = Depends(get_db), user=Depends(get_current_user_optional)):
+    favorites = db.query(Favorite).filter_by(user_id=user.id).all()
+    settings = load_settings()
+    return templates.TemplateResponse("favorites.html",
+        {
+            "request": request,
+            "favorites": favorites,
+            "settings": settings,
+            "user": user
+        })
+
+
+@router.post("/favorites/{product_id}")
+def add_to_favorites(product_id: int, db: Session = Depends(get_db), user=Depends(get_current_user_optional)):
+    existing = db.query(Favorite).filter_by(user_id=user.id, product_id=product_id).first()
+    settings = load_settings()
+    if existing:
+        raise HTTPException(status_code=400, detail="Уже в избранном")
+    fav = Favorite(user_id=user.id, product_id=product_id)
+    db.add(fav)
+    db.commit()
+    return {
+            "message": "Добавлено в избранное",
+            "settings": settings,
+            "user": user
+           }
+
+@router.delete("/favorites/{product_id}")
+def remove_from_favorites(product_id: int, db: Session = Depends(get_db), user=Depends(get_current_user_optional)):
+    fav = db.query(Favorite).filter_by(user_id=user.id, product_id=product_id).first()
+    settings = load_settings()
+    if not fav:
+        raise HTTPException(status_code=404, detail="Не найдено в избранном")
+    db.delete(fav)
+    db.commit()
+    return {
+            "message": "Удалено из избранного",
+            "user": user,
+            "settings": settings
+           }
+
+@router.get("/favorites")
+def get_favorites(db: Session = Depends(get_db), user=Depends(get_current_user_optional)):
+    favorites = db.query(Favorite).filter_by(user_id=user.id).all()
+    products = [fav.product for fav in favorites]
+    return products

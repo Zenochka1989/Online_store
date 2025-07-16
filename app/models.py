@@ -17,6 +17,9 @@ class User(Base):
     phone = Column(String, nullable=False)
     is_admin = Column(Boolean, default=False)
 
+    favorites = relationship("Favorite", back_populates="user")
+
+
 class Product(Base):
     __tablename__ = "products"
 
@@ -32,6 +35,7 @@ class Product(Base):
     color = Column(String)
     stock = Column(Integer)
 
+    favorited_by = relationship("Favorite", back_populates="product")
 
 class OrderStatusEnum(str, enum.Enum):
     cart = "cart"
@@ -73,3 +77,14 @@ class TrackingEvent(Base):
     geo = Column(JSON, nullable=True)
     country = Column(String, nullable=True)
     region = Column(String, nullable=True)
+
+
+class Favorite(Base):
+    __tablename__ = "favorites"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    product_id = Column(Integer, ForeignKey("products.id"))
+
+    user = relationship("User", back_populates="favorites")
+    product = relationship("Product", back_populates="favorited_by")
