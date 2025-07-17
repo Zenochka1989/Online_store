@@ -236,7 +236,7 @@
   overflow: hidden;
   max-width: 100%; /* ширина изображения */
   height: auto;
-  position: center;
+/*  position: relative;*/
   aspect-ratio: 1 / 1;
   margin: 0 auto;
 }
