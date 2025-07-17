@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" xmlns="http://www.w3.org/1999/html" xmlns="http://www.w3.org/1999/html"
+      xmlns="http://www.w3.org/1999/html" xmlns="http://www.w3.org/1999/html">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport", content="width=device-width, initial-scale=1.0">
@@ -91,9 +92,7 @@
     }
 
     .favorite-form {
-      position: absolute;
-      top: 10px;
-      right: 10px;
+      position: relative;
     }
 
     .favorite-btn {
@@ -104,6 +103,7 @@
       top: 10px;
       right: 10px;
       font-size: 20px;
+      z-index: 10;
     }
 
     .favorite-active {
@@ -112,6 +112,23 @@
 
     .favorite-inactive {
       color: gray;
+    }
+
+    .favorite-global-count {
+      background: red;
+      color: white;
+      font-size: 14px;
+      font-weight: bold;
+      padding: 2px 7px;
+      border-radius: 50%;
+      position: fixed; /* закрепить на экране */
+      top: 15px;
+      right: 15px;
+      pointer-events: none; /* чтобы не мешал кликам */
+      z-index: 1000;
+      user-select: none;
+      display: none; /* по умолчанию скрыт */
+      box-shadow: 0 0 5px rgba(0,0,0,0.3);
     }
   </style>
 </head>
@@ -186,8 +203,9 @@
                               </form>
                           </form>
               </div>
-      <!-- другие формы: цена, размер, цвет, склад и т.д. -->
+     </div>
     </aside>
+
     <script>
         function toggleSidebar() {
         document.getElementById("sidebar").classList.add("active");
@@ -199,7 +217,7 @@
         document.getElementById("overlay").classList.remove("active");
         }
     </script>
-  <div class="product">
+   <div class="product">
 
     <h1 style="color: var(--primary-color); font-size: 30px">Каталог товаров</h1>
                   <main class="main-content">
@@ -208,8 +226,37 @@
                       {% endif %}
 
                       <nav>
-                          <ul class="nav-icon-links">
-                          <li><a href="/favorites"><i class="fas fa-heart"></i></a></li>
+                          <ul class="nav-icon-links" style="display: flex; gap: 20px; align-items: center; padding: 0; margin: 0; list-style: none;">
+                          <li style="position: relative;">
+                            <a href="/favorites" style="position: relative;">
+                              <i class="fas fa-heart" style="font-size: 20px; vertical-align: middle;"></i>
+                            <!-- Счётчик избранных -->
+                              <button
+                                id="global-favorite-count"
+                                class="favorite-global-count"
+                                style="
+                                    display:none;
+                                    position: absolute;
+                                    top: -5px;
+                                    right: -10px;
+                                    background: red;
+                                    color: white;
+                                    border-radius: 50%;
+                                    width: 18px;
+                                    height: 18px;
+                                    font-size: 12px;
+                                    border: none;
+                                    pointer-events: none;
+                                    padding: 0;
+                                    line-height: 18px;
+                                    text-align: center;
+                                    font-weight: bold;
+                                "
+                                aria-label="Количество избранных товаров"
+                                disabled
+                              ></button>
+                            </a>
+                          </li>
                           <li><a href="/cart"><i class="fas fa-shopping-cart"></i></a></li>
                           <li><a href="/contact"><i class="fas fa-envelope"></i></a></li>
                           <li><a href="/profile"><i class="fas fa-user"></i></a></li>
@@ -248,66 +295,14 @@
                           <div id="products" class="product-grid">
                             {% for p in products %}
                               <div class="product-card">
+
                                 <form  data-product-id="{{ p.id }}"
                                        data-favorite="{{ 1 if p.id in user_favorites else 0 }}"
                                        class="favorite-form">
-                                  <button type="button" class="favorite-btn" onclick="favorite" aria-label="Избранное">
+                                  <button type="button" class="favorite-btn" aria-label="Избранное">
                                     <i class="{% if p.id in user_favorites %}fas fa-heart favorite-active{% else %}far fa-heart favorite-inactive{% endif %}"></i>
                                   </button>
                                 </form>
-
-                                <script>
-                                    document.addEventListener('DOMContentLoaded', function() {
-                                      const buttons = document.querySelectorAll(".favorite-btn");
-                                      buttons.forEach((btn) => {
-                                        btn.addEventListener("click", function () {
-                                          const form = btn.closest(".favorite-form");
-                                          const icon = btn.querySelector("i");
-                                          const productId = form.dataset.productId;
-                                          const isFavorite = form.dataset.favorite === "1";
-
-                                          console.log("Click on product", productId);
-
-
-                                          console.log('🔥 Клик по избранному для продукта:', form.dataset.productId);
-                                          console.log('Favorite button clicked');
-
-                                          console.log("dataset.favorite:", form.dataset.favorite);
-                                          const url = `/favorites/${productId}`;
-                                          const method = isFavorite ? 'DELETE' : 'POST';
-
-                                          try {
-                                            const response = await fetch(url, {
-                                              method: method,
-                                              headers: {
-                                                'Accept': 'application/json'
-                                              },
-                                              credentials: 'same-origin'  // важно для авторизации через cookie
-                                            });
-
-                                            if (!response.ok) {
-                                              const data = await response.json();
-                                              alert(data.detail || 'Ошибка при изменении избранного');
-                                              return;
-                                            }
-
-                                            // Переключаем визуал и data-favorite
-                                            form.dataset.favorite = isFavorite ? '0' : '1';
-
-                                            icon.classList.toggle('fas', !isFavorite);
-                                            icon.classList.toggle('far', isFavorite);
-                                            icon.classList.toggle('favorite-active', !isFavorite);
-                                            icon.classList.toggle('favorite-inactive', isFavorite);
-
-                                          } catch (error) {
-                                            console.error(error);
-                                            alert('Ошибка при соединении с сервером');
-                                          }
-                                        });
-                                      });
-                                    });
-                                </script>
-
 
                                 <div class="image-slider">
                                   <button class="prev-btn">←</button>
@@ -396,10 +391,128 @@
                               {% else %}
                                 <p><em>Товары по заданным критериям не найдены.</em></p>
                               {% endif %}
+                            <script>
+                              console.log('🔥 Прямой скрипт работает');
+                            </script>
+                            <script>
+                                function updateFavoriteCount() {
+                                      // Считаем все активные избранные (с классом favorite-active)
+                                      const activeFavoritesCount = document.querySelectorAll('.favorite-btn .favorite-active').length;
+
+                                      const globalCounter = document.getElementById('global-favorite-count');
+                                      if (!globalCounter) return;
+
+                                      if (activeFavoritesCount > 0) {
+                                        globalCounter.textContent = activeFavoritesCount;
+                                        globalCounter.style.display = 'inline-block';
+                                      } else {
+                                        globalCounter.style.display = 'none';
+                                      }
+                                    }
+                                  });
+                                });
+                            </script>
+                            <script>
+                              document.addEventListener("DOMContentLoaded", () => {
+                                  console.log("Скрипт загружен ✅");
+
+                                  const globalCounter = document.getElementById('global-favorite-count');
+
+                                  function updateFavoriteCount() {
+                                    // Считаем все активные избранные (с классом favorite-active)
+                                    const activeFavoritesCount = document.querySelectorAll('.favorite-btn .favorite-active').length;
+
+                                    if (!globalCounter) return;
+
+                                    if (activeFavoritesCount > 0) {
+                                      globalCounter.textContent = activeFavoritesCount;
+                                      globalCounter.style.display = 'inline-block';
+                                    } else {
+                                      globalCounter.style.display = 'none';
+                                    }
+                                  }
+
+                                  updateFavoriteCount();
+
+                                  const productsBlock = document.getElementById("products");
+                                  if (!productsBlock) {
+                                    console.warn("❌ Блок #products не найден");
+                                    return;
+                                  }
+
+                                  console.log("🔁 Навешиваем обработчик на #products");
+
+                                  productsBlock.addEventListener("click", async (event) => {
+                                    console.log('event.target:', event.target, 'classList:', event.target.classList.toString());
+                                    const favoriteBtn = event.target.closest('.favorite-btn');
+                                    if (!favoriteBtn) {
+                                      console.log('⛔ Клик был не по .favorite-btn');
+                                      return;
+                                    }
+                                    console.log('✅ Клик по кнопке или иконке внутри нее');
+                                    event.preventDefault(); // предотвращаем возможный submit формы
+                                    console.log('✅ Клик по кнопке избранного:', favoriteBtn);
+                                    const form = favoriteBtn.closest(".favorite-form");
+                                    if (!form) {
+                                      console.warn("❌ Не найдена .favorite-form");
+                                      return;
+                                    }
+
+                                    const productId = form.dataset.productId;
+                                    if (!productId) {
+                                      console.warn("❌ Отсутствует data-product-id у формы");
+                                      return;
+                                    }
+
+                                    let isFavorite = form.getAttribute("data-favorite") === "1";
+
+                                    console.log(`🔘 Клик по продукту ID=${productId}, избранное=${isFavorite}`);
+
+                                    const url = `/favorites/${productId}`;
+                                    const method = isFavorite ? "DELETE" : "POST";
+
+                                    try {
+                                      const response = await fetch(url, {
+                                        method,
+                                        headers: {
+                                          "Content-Type": "application/json"
+                                        }
+                                      });
+
+                                      console.log("📡 Запрос отправлен", method, url);
+
+                                      if (!response.ok) {
+
+                                        console.error("❌ Сервер вернул ошибку:", errorData);
+                                        alert("Ошибка при изменении избранного");
+                                        return;
+                                      }
+
+                                      isFavorite = !isFavorite;
+                                      form.setAttribute("data-favorite", isFavorite ? "1" : "0");
+
+                                      const icon = favoriteBtn.querySelector("i");
+                                      if (icon) {
+                                        icon.classList.toggle("fas", isFavorite);
+                                        icon.classList.toggle("far", !isFavorite);
+                                        icon.classList.toggle("favorite-active", isFavorite);
+                                        icon.classList.toggle("favorite-inactive", !isFavorite);
+                                      }
+
+                                      console.log(`✅ Обновлен статус: ${isFavorite ? "добавлено в избранное" : "удалено из избранного"}`);
+
+                                      updateFavoriteCount();
+                                    } catch (error) {
+                                      console.error("❌ Ошибка запроса:", error);
+                                      alert(error.message || "Произошла ошибка");
+                                    }
+                                });
+                              });
+                            </script>
 
                           </div>
-                  </main>
-        </div>
+              </main>
+    </div>
 
           <div class="pagination">
 
@@ -420,7 +533,7 @@
           </div>
     </div>
 
-
+  </div>
 
 
     <div class="buttons-bottom mt-4">
@@ -428,6 +541,8 @@
     </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
+
+
 {% endblock %}
-</div>
+
 </html>
