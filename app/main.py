@@ -8,9 +8,10 @@ from fastapi.templating import Jinja2Templates
 from fastapi.exceptions import RequestValidationError
 from starlette.status import HTTP_422_UNPROCESSABLE_ENTITY
 from app.routes import shop
+from app.db import SessionLocal
 from app.routes.schemas import RegisterForm, TrackingEventCreate
-from app.models import User, Product, Favorite, Order, OrderItem, TrackingEvent
-from app.routes.dependencies import get_db, get_current_user_optional, current_admin, load_settings, save_settings
+from app.models import User, Product, Favorite, Subtype, ProductSubtype, Order, OrderItem, TrackingEvent
+from app.routes.dependencies import get_db, get_current_user_optional, current_admin, load_settings, save_settings, sync_subtypes_from_config
 from app.security import verify_password, hash_password, create_reset_token, verify_reset_token, send_reset_email
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.wsgi import WSGIMiddleware
@@ -35,6 +36,7 @@ from pydantic import BaseModel, constr, EmailStr, ValidationError
 import requests
 import logging
 from operator import attrgetter
+from urllib.parse import urlencode
 
 
 app = FastAPI()
@@ -55,16 +57,57 @@ STRIPE_PUBLIC_KEY = os.getenv("STRIPE_PUBLIC_KEY")
 STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY")
 IMAGE_DIR = "app/static/images"
 stripe.api_key = STRIPE_SECRET_KEY
+MAX_SIZE = 300
+
+def url_with_filters(request: Request, new_filters: dict):
+    # Копируем текущие query параметры
+    query_params = dict(request.query_params)
+    # Обновляем новыми фильтрами
+    query_params.update(new_filters)
+    # Формируем новую строку параметров
+    query_params = {k: v for k, v in query_params.items() if v}
+    # Формируем строку запроса
+    query_string = urlencode(query_params)
+    return f"/catalog?{query_string}" if query_string else "/catalog"
+
+templates.env.globals['url_with_filters'] = url_with_filters
 
 
+async def save_and_resize(file: UploadFile, filename: str) -> str:
+    os.makedirs(IMAGE_DIR, exist_ok=True)
+    path = os.path.join(IMAGE_DIR, filename)
 
+    # Сначала сохраните загруженный файл во временный буфер
+    contents = await file.read()
+    with open(path, "wb") as buffer:
+        buffer.write(contents)
+
+    # Открываем изображение из сохранённого файла
+    with Image.open(path) as img:
+        width, height = img.size
+        print(f"Original size: {width}x{height}")
+        if width > MAX_SIZE or height > MAX_SIZE:
+            scaling_factor = min(MAX_SIZE / width, MAX_SIZE / height)
+            new_size = (int(width * scaling_factor), int(height * scaling_factor))
+            print(f"Resizing to: {new_size}")
+            # Используем правильный метод ресэмплинга для вашей версии Pillow
+            if hasattr(Image, "Resampling"):
+                RESAMPLE = Image.Resampling.LANCZOS
+            else:
+                RESAMPLE = Image.LANCZOS
+            img = img.resize(new_size, RESAMPLE)
+            img.save(path)
+    return f"/static/images/{filename}"
 
 @app.post("/update-settings")
 async def update_settings(
         theme: str = Form(...),
+        product_style: str = Form(...),
         primary_color: str = Form(...),
         font: str = Form(...),
         logo: UploadFile = File(None),
+        banner_image: UploadFile = File(None),
+        fon_image: UploadFile = File(None),
 
         contact_email: str = Form(None),
         contact_phone: str = Form(None),
@@ -74,10 +117,13 @@ async def update_settings(
         instagram_contact: str = Form(None),
         youtube_contact: str = Form(None),
         telegram_contact: str = Form(None),
-        facebook_contact: str = Form(None)
+        facebook_contact: str = Form(None),
+
+        product_subtypes_raw: str = Form("")
 ):
     settings = load_settings()
     settings["theme"] = theme
+    settings["product_style"] = product_style
     settings["primary_color"] = primary_color
     settings["font"] = font
 
@@ -89,6 +135,17 @@ async def update_settings(
             buffer.write(await logo.read())
         settings["logo"] = f"/static/images/{logo.filename}"
 
+    if banner_image and banner_image.filename:
+        os.makedirs(IMAGE_DIR, exist_ok=True)
+
+        banner_path = os.path.join(IMAGE_DIR, banner_image.filename)
+        with open(banner_path, "wb") as buffer:
+            buffer.write(await banner_image.read())
+        settings["banner_image"] = f"/static/images/{banner_image.filename}"
+
+    if fon_image and fon_image.filename:
+        settings["fon_image"] = await save_and_resize(fon_image, fon_image.filename)
+
     settings["contact_email"] = contact_email
     settings["contact_phone"] = contact_phone
     settings["contact_address"] = contact_address
@@ -97,12 +154,19 @@ async def update_settings(
     settings["youtube_contact"] = youtube_contact
     settings["telegram_contact"] = telegram_contact
     settings["facebook_contact"] = facebook_contact
+    product_subtypes = [line.strip() for line in product_subtypes_raw.splitlines() if line.strip()]
+    settings["product_subtypes"] = product_subtypes
 
     save_settings(settings)
     return RedirectResponse("/", status_code=303)
 
 
-
+@app.on_event("startup")
+def startup_event():
+    db = SessionLocal()
+    config_path = Path(__file__).parent.parent / "app" / "settings" / "user_settings.json"
+    sync_subtypes_from_config(db, config_path=str(config_path))
+    db.close()
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
@@ -159,9 +223,10 @@ def homepage(
     })
 
 @app.get("/admin/add-product")
-def form_add_product(request: Request, user: User = Depends(current_admin)):
+def form_add_product(request: Request, db: Session = Depends(get_db), user: User = Depends(current_admin)):
+    subtypes = db.query(ProductSubtype).all()
     settings = load_settings()
-    return templates.TemplateResponse("add_product.html", {"request": request, "settings": settings, "user": user})
+    return templates.TemplateResponse("add_product.html", {"request": request, "settings": settings, "user": user, "subtypes": subtypes})
 
 
 @app.post("/admin/add-product")
@@ -174,6 +239,7 @@ async def add_product(
     description: str = Form(...),
     images: List[UploadFile] = File(...),
     db: Session = Depends(get_db),
+    subtype_id: int = Form(...),
     user: User = Depends(current_admin)
 ):
     filenames = []
@@ -191,11 +257,15 @@ async def add_product(
     existing_product = db.query(Product).filter(
         Product.name == name,
         Product.color == color,
-        Product.size == size
+        Product.size == size,
     ).first()
 
     if existing_product:
         raise HTTPException(status_code=400, detail="Такой товар уже существует в каталоге.")
+
+    subtype = db.query(ProductSubtype).filter_by(id=subtype_id).first()
+    if not subtype:
+        raise HTTPException(status_code=404, detail="Подтип не найден.")
 
     new_product = Product(
         name=name,
@@ -205,6 +275,7 @@ async def add_product(
         size=size,
         color=color,
         stock=stock,
+        product_subtype=subtype,
         is_deleted=False
     )
     db.add(new_product)
@@ -227,12 +298,18 @@ def catalog_view(
     price_min: float = Query(None),
     price_max: float = Query(None),
     stock: Optional[str] = Query(None),
-    search: str = ""
+    search: str = "",
+    subtype: str = ""
 ):
     settings = load_settings()
     skip = (page - 1) * limit
     query_set = db.query(Product)
 
+
+    if subtype:
+        query_set = query_set.join(Product.product_subtype).filter(ProductSubtype.name == subtype)
+
+    selected_subtype = subtype
 
     if search:
         query_set = query_set.filter(
@@ -261,7 +338,9 @@ def catalog_view(
         query_set = query_set.order_by(desc(Product.popularity))
     else:
         query_set = query_set.order_by(Product.id)
-    all_variants = query_set.all()
+
+    base_query = query_set
+    all_variants = base_query.all()
 
     # Фильтрация продуктов по цвету/размеру через ProductVariant
     if color:
@@ -315,7 +394,8 @@ def catalog_view(
             "all_sizes": all_sizes,
             "all_colors": all_colors,
             "stock": stock,
-            "settings": settings
+            "settings": settings,
+            "selected_subtype": selected_subtype
         })
 
 

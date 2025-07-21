@@ -1,0 +1,14 @@
+.head {
+  display: grid;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 20px;
+  gap: 20px;
+  background-size: cover;
+  background-position: center;
+  min-height: 100vh;
+  backdrop-filter: blur(4px);
+  background-attachment: fixed;
+  background: linear-gradient(to right, #001f4d, #004080, #3399ff);
+  animation: gradientShift 15s ease infinite;
+}

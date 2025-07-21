@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Request, Form, Depends, HTTPException, Body
+from fastapi import APIRouter, Request, Form, Depends, Query, HTTPException, Body
 from fastapi.responses import HTMLResponse, JSONResponse, Response, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
-from app.models import Product, User, Order, OrderItem, TrackingEvent, OrderStatusEnum, Favorite
+from app.models import Product, User, Order, Subtype, OrderItem, TrackingEvent, OrderStatusEnum, Favorite
 from app.routes.dependencies import make_cart_key, update_product_popularity, get_current_user_optional, get_db, load_settings
 from app.routes.schemas import TrackingEventCreate, OrderStatusUpdate
 from collections import Counter
@@ -463,3 +463,12 @@ def get_favorites(db: Session = Depends(get_db), user=Depends(get_current_user_o
     favorites = db.query(Favorite).filter_by(user_id=user.id).all()
     products = [fav.product for fav in favorites]
     return products
+
+
+@router.get("/api/subtypes")
+def get_subtypes(category: str = Query(None), db: Session = Depends(get_db)):
+    query = db.query(Subtype)
+    if category:
+        query = query.filter(Subtype.category == category)
+    subtypes = query.all()
+    return JSONResponse(content={"subtypes": [s.name for s in subtypes]})

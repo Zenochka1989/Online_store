@@ -9,77 +9,101 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="/static/style.css?v=1.9">
   <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=1.9">
+  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=1.9">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
   <style>
     :root {
       --primary-color: {{ settings.primary_color }};
       --font-family: '{{ settings.font }}', sans-serif;
-      {% if settings.theme == "violet" %}
-        --text-color: #eee;          /* светлый текст на тёмном фоне */
-        --background-color: #4b0082; /* пример фона для violet */
-        --nav-link-color: #ccc;
-        --nav-link-hover-bg: rgba(255, 255, 255, 0.15);
-        --nav-link-hover-color: #fff;
-      {% elif settings.theme == "light" %}
-        --text-color: #222;
-        --background-color: #fff;
-        --nav-link-color: #444;
-        --nav-link-hover-bg: rgba(0, 0, 0, 0.1);
-        --nav-link-hover-color: #000;
-      {% elif settings.theme == "dark" %}
-        --text-color: #eee;
-        --background-color: #222222;
-        --nav-link-color: #ccc;
-        --nav-link-hover-bg: rgba(255, 255, 255, 0.15);
-        --nav-link-hover-color: #fff;
-      {% else %}
-        /* дефолтные значения */
-        --text-color: #000;
-        --background-color: #fff;
-        --nav-link-color: #444;
-        --nav-link-hover-bg: rgba(0, 0, 0, 0.1);
-        --nav-link-hover-color: #000;
-      {% endif %}
     }
+
     body {
       font-family: var(--font-family) !important;
       color: var(--text-color) !important;
-      background-color: var(--background-color) !important;
     }
+
+    body::before {
+      content: "";
+      position: fixed; /* или absolute, если нужно */
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image: url('{{ settings.fon_image }}');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.3; /* уровень прозрачности */
+      z-index: -1; /* чтобы быть позади контента */
+    }
+
 
     nav ul li a {
       color: var(--nav-link-color);
       transition: background-color 0.3s ease, color 0.3s ease;
+      display: flex;
+      flex-wrap: wrap;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      gap: 15px;
     }
     nav ul li a:hover,
     nav ul li a:focus {
       background-color: var(--nav-link-hover-bg);
       color: var(--nav-link-hover-color);
     }
+
+    .banner-section {
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .banner-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+    }
   </style>
 </head>
 <body class="head">
 
-  {% if user.is_admin %}
 
+  {% if user.is_admin %}
+  <a style="color: var(--primary-color); margin-left: 20px;" href="/admin/add-product">Добавить товар</a>
+  <a style="color: var(--primary-color); margin-left: 20px;" href="/analytics">Посмотреть статистику</a>
   <main>
-    <form action="/update-settings" method="post" enctype="multipart/form-data">
+    <form action="/update-settings" method="post" enctype="multipart/form-data" style="margin-left: 20px;">
+
       <label style="color: white;
       background-color: rgba(0, 0, 0, 0.6); /* полупрозрачный тёмный фон */
       padding: 4px 8px;
       border-radius: 4px;
       font-weight: bold;
       text-shadow: 0 0 2px rgba(0,0,0,0.7);">Тема:
-        <select name="theme">
+        <select name="theme" onchange="changeTheme(this.value)">
           <option value="beige" {% if settings.theme == "beige" %}selected{% endif %}>Beige</option>
           <option value="violet" {% if settings.theme == "violet" %}selected{% endif %}>Violet</option>
+          <option value="dark" {% if settings.theme == "dark" %}selected{% endif %}>Dark</option>
           <option value="pink" {% if settings.theme == "pink" %}selected{% endif %}>Pink</option>
           <option value="green" {% if settings.theme == "green" %}selected{% endif %}>Green</option>
           <option value="light" {% if settings.theme == "light" %}selected{% endif %}>Light</option>
-          <option value="dark" {% if settings.theme == "dark" %}selected{% endif %}>Dark</option>
           <option value="gentle" {% if settings.theme == "gentle" %}selected{% endif %}>Gentle</option>
+          <option value="blue" {% if settings.theme == "blue" %}selected{% endif %}>Blue</option>
         </select>
       </label>
+
+
+      <label style="color: white;
+      background-color: rgba(0, 0, 0, 0.6); /* полупрозрачный тёмный фон */
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+      text-shadow: 0 0 2px rgba(0,0,0,0.7);">Style:
+        <select name="product_style">
+          <option value="line" {% if settings.product_style == "line" %}selected{% endif %}>Line</option>
+          <option value="block" {% if settings.theme == "block" %}selected{% endif %}>Block</option>
+          <option value="grid" {% if settings.theme == "grid" %}selected{% endif %}>Grid</option>
+        </select>
+      </label>
+
 
       <br>
       <label style="color: white;
@@ -122,6 +146,26 @@
         text-shadow: 0 0 2px rgba(0,0,0,0.7);">Логотип:
           <input type="file" name="logo">
       </label>
+
+      <label style="color: white;
+        background-color: rgba(0, 0, 0, 0.6);
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-weight: bold;
+        text-shadow: 0 0 2px rgba(0,0,0,0.7);">Баннер:
+        <input type="file" name="banner_image">
+      </label>
+      <br>
+
+      <label style="color: white;
+        background-color: rgba(0, 0, 0, 0.6);
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-weight: bold;
+        text-shadow: 0 0 2px rgba(0,0,0,0.7);">Fon:
+        <input type="file" name="fon_image">
+      </label>
+      <br>
 
       <label style="color: white; background-color: rgba(0, 0, 0, 0.6); padding: 4px 8px; border-radius: 4px; font-weight: bold; text-shadow: 0 0 2px rgba(0,0,0,0.7);">
         Email:
@@ -171,17 +215,43 @@
       </label>
       <br>
 
+      <label style="color: white; background-color: rgba(0, 0, 0, 0.6); padding: 8px 16px; border-radius: 4px; font-weight: bold; text-shadow: 0 0 2px rgba(0,0,0,0.7);">
+        Подтипы товаров (вводи через Enter):</label>
+        <textarea name="product_subtypes_raw" rows="10" cols="30" placeholder="Например:
+          Платья
+          Куртки
+          Футболки">
+        </textarea>
+
+      <br>
+
+
       <br><br>
       <button type="submit">Сохранить</button>
     </form>
   </main>
+
   {% endif %}
 
-   <header style="text-align: center; padding-top: 40px;">
-    <img src="{{ settings.logo }}" alt="Logo" height="300" style="display: block; margin: 0 auto;">
-    <h1 style="color: var(--primary-color);">Добро пожаловать в магазин!</h1>
+  <header style="text-align: center;">
+    <img src="{{ settings.banner_image }}" alt="Banner" style="max-width: 100%; height: auto; display: inline-block;">
   </header>
 
+   <header style="display: flex; align-items: center; justify-content: space-between; padding: 40px;">
+    <!-- Логотип слева -->
+    <div style="flex: 1;">
+      <img src="{{ settings.logo }}" alt="Logo" height="100" style="display: block;">
+    </div>
+
+    <!-- Заголовок по центру -->
+    <div style="flex: 2; text-align: center;">
+      <h1 style="color: var(--primary-color); margin: 0;">{{ settings.company }}</h1>
+    </div>
+
+    <!-- Пустой блок, чтобы сбалансировать структуру -->
+    <div style="flex: 1;"></div>
+  </header>
+  
   <nav>
     <ul>
       <li><a style="color: var(--primary-color);" href="/catalog">Каталог</a></li>
@@ -190,13 +260,6 @@
       <li><a style="color: var(--primary-color);" href="/register">Регистрация</a></li>
       <li><a style="color: var(--primary-color);" href="/login">Войти</a></li>
     </ul>
-
-<!--    <ul class="nav-icon-links">-->
-<!--      <li><a href="/favorites"><i class="fas fa-heart"></i></a></li>-->
-<!--      <li><a href="/cart"><i class="fas fa-shopping-cart"></i></a></li>-->
-<!--      <li><a href="/contact"><i class="fas fa-envelope"></i></a></li>-->
-<!--      <li><a href="/profile"><i class="fas fa-user"></i></a></li>-->
-<!--    </ul>-->
   </nav>
 
   {% block content %}{% endblock %}

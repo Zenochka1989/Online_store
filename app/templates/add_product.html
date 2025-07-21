@@ -44,6 +44,15 @@
           <option value="Фиолетовый">Фиолетовый</option>
         </select>
       </label>
+
+        <label style="color: var(--primary-color);">Подтип:
+          <select name="subtype_id" required>
+            {% for subtype in subtypes %}
+              <option value="{{ subtype.id }}">{{ subtype.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
       <label style="color: var(--primary-color);">Количество на складе:
         <input type="number" name="stock" min="0">
       </label>
