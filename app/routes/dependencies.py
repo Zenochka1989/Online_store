@@ -1,4 +1,4 @@
-from app.models import User, Product, OrderItem, TrackingEvent
+from app.models import User, Product, ProductSubtype, OrderItem, TrackingEvent
 from sqlalchemy.orm import Session
 from passlib.hash import bcrypt
 from fastapi.security import HTTPBasicCredentials, HTTPBasic
@@ -134,3 +134,15 @@ def load_settings():
 def save_settings(data):
     with open(SETTINGS_FILE, "w") as f:
         json.dump(data, f, indent=4)
+
+
+def sync_subtypes_from_config(db: Session, config_path="user_settings.json"):
+    with open(config_path, "r", encoding="utf-8") as f:
+        config = json.load(f)
+    subtypes = config.get("product_subtypes", [])
+
+    for subtype_name in subtypes:
+        exists = db.query(ProductSubtype).filter_by(name=subtype_name).first()
+        if not exists:
+            db.add(ProductSubtype(name=subtype_name))
+    db.commit()

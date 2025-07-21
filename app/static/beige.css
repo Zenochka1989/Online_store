@@ -1,14 +1,15 @@
 .head {
   display: grid;
+  flex-wrap: wrap;
   margin: 0;
-  padding: 0;
-  gap: 5px;
-  background-size: cover;
-  background-position: center;
+  padding: 20px;
+  gap: 20px;
   min-height: 100vh;
   backdrop-filter: blur(4px);
   background-attachment: fixed;
   background: linear-gradient(to right, #f5f5dc, #fbe7c6, #f0e5d8);
+  background-size: cover;
+  background-position: center;
   animation: gradientShift 15s ease infinite;
 }
 

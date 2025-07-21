@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Open+Sans:wght@400;600&display=swap');
 
-/*.filters-wrapper {
+.filters-wrapper {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -42,55 +42,32 @@
 
 .filters-wrapper button:hover {
   background-color: #a97c7c;
-}*/
-
-.sort-container {
-  display: flex;
-  flex-direction: column; /* размещение элементов по вертикали */
-  align-items: center;     /* центрирование по горизонтали */
-  margin: 20px 0;
 }
 
-.product-options label {
-    color: #5C1A00 !important;
-}
+
+
 
 .product-options label select {
     color: #000 !important; /* если у тебя сам текст внутри select тоже белый */
 }
 
-#sort-select {
-  width: 250px;       /* задайте нужную ширину */
-  padding: 8px 10px;
-  font-size: 14px;
-  border-radius: 4px;
-  border: 1px solid #ccc;
-  margin-top: 8px;
-}
-
-.product-options label {
-    color: red;
-}
 
 /* Общие стили */
-.head {
+/*.head {
   display: grid;
   margin: 0;
   padding: 0;
   gap: 15px;
-  /*font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; */
-  /*background-image: url('/static/images/foto1.webp');*/
   background-size: cover;
   background-position: center;
- /* color: #333;*/
   color: var(--text-color) !important;
-  background-color: var(--background-color) !important;
-  min-height: 100vh;
+  /*background-color: var(--background-color) !important;*/
+ /* min-height: 100vh;
   backdrop-filter: blur(4px);
   background-attachment: fixed;
-  background: linear-gradient(to right, #ffd6e8, #c4f0f0, #bde0fe);
-  animation: gradientShift 15s ease infinite;
-}
+  /*background: linear-gradient(to right, #ffd6e8, #c4f0f0, #bde0fe);*/
+  /*animation: gradientShift 15s ease infinite;
+}*/
 
 /* Заголовок */
 .head h1 {
@@ -134,24 +111,27 @@
 
 /* Навигация */
 .head nav {
-  margin-top: 30px;
-  text-align: center;
+  padding: 10px 20px;
 }
 
 .head nav ul {
   list-style: none;
   padding: 0;
-  display: inline-flex;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
 .head nav li {
   display: inline;
   text-decoration: none;
+  white-space: nowrap;
   color: #444;
   font-weight: 600;
   padding: 6px 12px;
   border-radius: 4px;
+  border-collapse: collapse;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
@@ -163,14 +143,14 @@
 }
 
 /* Для лучшей читаемости на фоне */
-.head body::before {
+body::before {
   content: "";
   position: fixed;
   top: 0;
   left: 0;
   height: 100%;
   width: 100%;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.3);
   z-index: -1;
 }
 

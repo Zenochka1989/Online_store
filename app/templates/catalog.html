@@ -3,218 +3,393 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="/static/style.css?v=1.7">
+  <link rel="stylesheet" href="/static/style.css?v=1.9">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/css/lightbox.min.css" rel="stylesheet" />
   <title>Каталог</title>
+  <style>
+      .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.4);
+      display: none;
+      transition: opacity 0.3s ease-in-out;
+      z-index: 999;
+    }
+
+    /* Показать затемнение */
+    .overlay.active {
+      display: block;
+    }
+
+    /* Сайдбар (фильтры) */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      right: -320px; /* скрыто */
+      width: 200px;
+      height: 100%;
+      background-color: #fff;
+      box-shadow: -2px 0 5px rgba(0,0,0,0.2);
+      padding: 20px;
+      transition: right 0.3s ease;
+      z-index: 1000;
+      overflow-y: auto;
+    }
+
+    /* Показать сайдбар */
+    .sidebar.active {
+      right: 0;
+    }
+
+    /* Кнопка закрытия */
+    .close-btn {
+      position: flex;
+      top: 10px;
+      right: 5px;
+      font-size: 24px;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .open-sidebar-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1001; /* выше overlay и sidebar */
+      padding: 5px 10px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .open-sidebar-btn:hover {
+      background-color: #0056b3;
+    }
+
+    .sidebar form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sidebar input,
+    .sidebar select,
+    .sidebar button {
+      width: 100%;
+      padding: 8px;
+      font-size: 12px;
+      box-sizing: border-box;
+    }
+
+
+    .favorite-form {
+      position: relative;
+    }
+
+    .favorite-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 20px;
+      z-index: 10;
+    }
+
+    .favorite-active {
+      color: red;
+    }
+
+    .favorite-inactive {
+      color: gray;
+    }
+
+    .favorite-global-count {
+      background: red;
+      color: white;
+      font-size: 14px;
+      font-weight: bold;
+      padding: 2px 7px;
+      border-radius: 50%;
+      position: fixed; /* закрепить на экране */
+      top: 15px;
+      right: 15px;
+      pointer-events: none; /* чтобы не мешал кликам */
+      z-index: 1000;
+      user-select: none;
+      display: none; /* по умолчанию скрыт */
+      box-shadow: 0 0 5px rgba(0,0,0,0.3);
+    }
+
+    .subtype-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px !important;
+    }
+
+    .subtype-list li a {
+      padding: 2px 4px !important;
+      background-color: transparent !important;
+      border: none !important;
+      outline: none !important;
+      text-decoration: none !important;
+      border-radius: 0 !important;
+      color: #5C1A00 !important;              /* Сделать текст видимым */
+      font-size: 14px !important;
+      transition: color 0.2s ease !important;
+    }
+
+    .subtype-list li a:hover {
+      color: #aa7942 !important;
+    }
+
+    .subtype-list li a.active {
+      color: #aa7942 !important;
+      font-weight: bold !important;
+    }
+  </style>
 </head>
 {% extends "base.html" %}
 
 {% block content %}
+<button class="open-sidebar-btn" onclick="toggleSidebar()">Фильтры</button>
+
+    <!-- Затемнение фона -->
+    <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+    <!-- Всплывающее меню -->
+    <aside class="sidebar" id="sidebar">
+      <button class="close-btn" onclick="closeSidebar()">×</button>
+
+              <div class="filters-wrapper">
+
+                  <form method="get" action="/catalog">
+                    <div class="subtype-products">
+                      <label style="color: #5C1A00; font-size: 14px;">Подтип товара:</label>
+                      <ul class="subtype-list">
+                        <li>
+                          <a href="{{ url_with_filters(request, {'subtype': ''}) }}" class="{% if not selected_subtype %}active{% endif %}">Все</a>
+                        </li>
+                        {% for subtype in settings.product_subtypes %}
+                          <li>
+                            <a href="{{ url_with_filters(request, {'subtype': subtype}) }}" class="{% if selected_subtype == subtype %}active{% endif %}">
+                              {{ subtype }}
+                            </a>
+                          </li>
+                        {% endfor %}
+                      </ul>
+                    </div>
+
+                    <div class="sort-container">
+                      <label for="sort-select" style="color: #5C1A00; font-size: 14px; margin-left: 40px">Сортировка:</label>
+                      <select id="sort-select" name="sort">
+                        <option value="" {% if sort == '' %}selected{% endif %}>По умолчанию</option>
+                        <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Цена: по возрастанию</option>
+                        <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Цена: по убыванию</option>
+                        <option value="popularity_desc" {% if sort == 'popularity_desc' %}selected{% endif %}>Популярность</option>
+                      </select>
+                    </div>
+
+                    <script>
+                      document.getElementById('sort-select').addEventListener('change', function () {
+                        const selectedSort = this.value;
+                        const url = new URL(window.location.href);
+
+                        if (selectedSort) {
+                          url.searchParams.set('sort', selectedSort);
+                        } else {
+                          url.searchParams.delete('sort');
+                        }
+                        url.searchParams.set('page', 1); // сброс страницы на 1 при смене сортировки
+                        window.location.href = url.toString();
+                      });
+                    </script>
+
+
+                    <div class="price-filter-container">
+                      <label style="color: #5C1A00; font-size: 14px;">Цена от:</label>
+                      <input type="number" name="price_min" value="{{ price_min or '' }}" step="0.01">
+
+                      <label style="color: #5C1A00; font-size: 14px;">до:</label>
+                      <input type="number" name="price_max" value="{{ price_max or '' }}" step="0.01">
+
+                      <button type="submit">Применить фильтр по цене</button>
+                    </div>
+
+
+
+                  <div class="filter-container">
+                      <input type="hidden" name="search" value="{{ search }}">
+                      <input type="hidden" name="sort" value="{{ sort }}">
+
+                      <label for="size-select" style="color: #5C1A00; font-size: 14px;">Размер:</label>
+                      <select name="size" id="size-select">
+                        <option value="">Все</option>
+                        <option value="S" {% if selected_size == 'S' %}selected{% endif %}>S</option>
+                        <option value="M" {% if selected_size == 'M' %}selected{% endif %}>M</option>
+                        <option value="L" {% if selected_size == 'L' %}selected{% endif %}>L</option>
+                        <option value="XL" {% if selected_size == 'XL' %}selected{% endif %}>XL</option>
+                        <option value="XXL" {% if selected_size == 'XXL' %}selected{% endif %}>XXL</option>
+                      </select>
+
+
+                      <label for="color-select" style="color: #5C1A00; font-size: 14px;">Цвет:</label>
+                      <select name="color" id="color-select">
+                        <option value="">Все</option>
+                        <option value="Красный" {% if selected_color == 'Красный' %}selected{% endif %}>Красный</option>
+                        <option value="Синий" {% if selected_color == 'Синий' %}selected{% endif %}>Синий</option>
+                        <option value="Зелёный" {% if selected_color == 'Зелёный' %}selected{% endif %}>Зелёный</option>
+                        <option value="Белый" {% if selected_color == 'Белый' %}selected{% endif %}>Белый</option>
+                        <option value="Черный" {% if selected_color == 'Черный' %}selected{% endif %}>Черный</option>
+                        <option value="Фиолетовый" {% if selected_color == 'Фиолетовый' %}selected{% endif %}>Фиолетовый</option>
+                      </select>
+
+
+                        <label style="color: #5C1A00; font-size: 14px;">Количество на складе:</label>
+                        <input type="number" name="stock" id="stock-input" min="0">
+                        <button type="submit">Применить</button>
+                  </div>
+                  </form>
+              </div>
+     </div>
+    </aside>
+
+    <script>
+        function toggleSidebar() {
+        document.getElementById("sidebar").classList.add("active");
+        document.getElementById("overlay").classList.add("active");
+        }
+
+        function closeSidebar() {
+        document.getElementById("sidebar").classList.remove("active");
+        document.getElementById("overlay").classList.remove("active");
+        }
+    </script>
 <div class="product">
 
   <h1>Каталог товаров</h1>
 
-<div class="filters-wrapper">
+      <div id="products" class="product-grid">
+        {% for p in products %}
 
-  <form method="get" action="/catalog" class="search-form">
-    <label for="search" style="color: #5C1A00; font-size: 14px;">Поиск по названию и описанию:</label>
-    <input type="text" id="search" name="search" value="{{ search or '' }}" placeholder="Введите текст...">
-    <button type="submit">Искать</button>
-  </form>
+          <div class="product-card">
 
+            <div class="image-slider">
+              <button class="prev-btn">←</button>
 
+              <div class="slider-images">
+                {% if p.image_urls %}
+                    {% for img in p.image_urls.split(';') if img %}
+                      <a href="{{ url_for('static', path='uploads/' ~ img) }}"
+                         data-lightbox="product-{{ p.id }}"
+                         class="{% if loop.index0 == 0 %}active{% endif %}">
+                        <img src="{{ url_for('static', path='uploads/' ~ img) }}" class="slide-img">
+                      </a>
+                    {% endfor %}
+                {% else %}
+                    <p><em>Нет изображений</em></p>
+                {% endif %}
+              </div>
 
-  <form method="get" action="/catalog">
-    <div class="price-filter-container">
-      <label style="color: #5C1A00; font-size: 14px;">Цена от:</label>
-      <input type="number" name="price_min" value="{{ price_min or '' }}" step="0.01">
+              <button class="next-btn">→</button>
+            </div>
 
-      <label style="color: #5C1A00; font-size: 14px;">до:</label>
-      <input type="number" name="price_max" value="{{ price_max or '' }}" step="0.01">
-
-      <button type="submit">Применить фильтр по цене</button>
-    </div>
-  </form>
-
-
-  <div class="filter-container">
-          <form method="get" action="/catalog">
-              <input type="hidden" name="search" value="{{ search }}">
-              <input type="hidden" name="sort" value="{{ sort }}">
-
-              <label for="size-select" style="color: #5C1A00; font-size: 14px;">Размер:</label>
-              <select name="size" id="size-select">
-                <option value="">Все</option>
-                <option value="S" {% if selected_size == 'S' %}selected{% endif %}>S</option>
-                <option value="M" {% if selected_size == 'M' %}selected{% endif %}>M</option>
-                <option value="L" {% if selected_size == 'L' %}selected{% endif %}>L</option>
-                <option value="XL" {% if selected_size == 'XL' %}selected{% endif %}>XL</option>
-                <option value="XXL" {% if selected_size == 'XXL' %}selected{% endif %}>XXL</option>
-              </select>
-
-              <label for="color-select" style="color: #5C1A00; font-size: 14px;">Цвет:</label>
-              <select name="color" id="color-select">
-                <option value="">Все</option>
-                <option value="Красный" {% if selected_color == 'Красный' %}selected{% endif %}>Красный</option>
-                <option value="Синий" {% if selected_color == 'Синий' %}selected{% endif %}>Синий</option>
-                <option value="Зелёный" {% if selected_color == 'Зелёный' %}selected{% endif %}>Зелёный</option>
-                <option value="Белый" {% if selected_color == 'Белый' %}selected{% endif %}>Белый</option>
-                <option value="Черный" {% if selected_color == 'Черный' %}selected{% endif %}>Черный</option>
-                <option value="Фиолетовый" {% if selected_color == 'Фиолетовый' %}selected{% endif %}>Фиолетовый</option>
-              </select>
+            <h3 style="color: var(--primary-color);">{{ p.name }}</h3>
+            <p style="color: var(--primary-color);">{{ p.description }}</p>
+            <p style="color: var(--primary-color);"><strong>{{ p.price }} ₽</strong></p>
 
 
-
-              <form id="filter-form" method="get" action="/catalog">
-                <!-- другие поля -->
-                <label style="color: #5C1A00; font-size: 14px;">Количество на складе:</label>
-                <input type="number" name="stock" id="stock-input" min="0">
-                <button type="submit">Применить</button>
-              </form>
-
-              {% if not products %}
-                <p><em>Товары по заданным критериям не найдены.</em></p>
+            <div class="product-options">
+              {% if p.sizes %}
+                <label style="color: #5C1A00;">Размер:
+                  <select class="product-size" name="size">
+                    {% for size in p.sizes.split(',') %}
+                      <option value="{{ size }}">{{ size }}</option>
+                    {% endfor %}
+                  </select>
+                </label>
               {% endif %}
-          </form>
-  </div>
-</div>
 
-<div class="sort-container">
-  <label for="sort-select" style="color: #5C1A00; font-size: 14px; margin-left: 40px">Сортировка:</label>
-  <select id="sort-select" name="sort">
-    <option value="" {% if sort == '' %}selected{% endif %}>По умолчанию</option>
-    <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Цена: по возрастанию</option>
-    <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Цена: по убыванию</option>
-    <option value="popularity_desc" {% if sort == 'popularity_desc' %}selected{% endif %}>Популярность</option>
-  </select>
-</div>
+              {% if p.colors %}
+                <label style="color: #5C1A00;">Цвет:
+                  <select class="product-color" name="color">
+                    {% for color in p.colors.split(',') %}
+                      <option value="{{ color }}">{{ color }}</option>
+                    {% endfor %}
+                  </select>
+                </label>
+              {% endif %}
+            </div>
 
-<script>
-  document.getElementById('sort-select').addEventListener('change', function () {
-    const selectedSort = this.value;
-    const url = new URL(window.location.href);
+            <h3 class="product-name">{{ p.name }}</h3>
 
-    if (selectedSort) {
-      url.searchParams.set('sort', selectedSort);
-    } else {
-      url.searchParams.delete('sort');
-    }
-    url.searchParams.set('page', 1); // сброс страницы на 1 при смене сортировки
-    window.location.href = url.toString();
-  });
-</script>
-
-  <div id="products" class="product-grid">
-    {% for p in products %}
-      <div class="product-card">
-
-        <div class="image-slider">
-          <button class="prev-btn">←</button>
-
-          <div class="slider-images">
-            {% if p.image_urls %}
-                {% for img in p.image_urls.split(';') if img %}
-                  <a href="{{ url_for('static', path='uploads/' ~ img) }}"
-                     data-lightbox="product-{{ p.id }}"
-                     class="{% if loop.index0 == 0 %}active{% endif %}">
-                    <img src="{{ url_for('static', path='uploads/' ~ img) }}" class="slide-img">
-                  </a>
-                {% endfor %}
-            {% else %}
-                <p><em>Нет изображений</em></p>
-            {% endif %}
+            <label style="color: var(--primary-color);" >Количество:
+              <input type="number" class="product-quantity" value="1" min="1" />
+            </label>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 4px;">
+              <a href="/product/{{ p.id }}" class="details-btn" style="background-color: rgba(64, 224, 208, 0.1); color: rgb(128, 0, 128, 0.5); padding: 4px 30px; border-radius: 4px; margin-top: 4px; display: inline-block; color: var(--primary-color);">Описание</a>
+              <button class="add-to-cart-btn" data-id="{{ p.id }}">🛒 В корзину</button>
+            </div>
           </div>
 
-          <button class="next-btn">→</button>
-        </div>
+        {% endfor %}
 
-        <h3 style="color: var(--primary-color);">{{ p.name }}</h3>
-        <p style="color: var(--primary-color);">{{ p.description }}</p>
-        <p style="color: var(--primary-color);"><strong>{{ p.price }} ₽</strong></p>
+        {% if products %}
+            <h2>Найденные товары:</h2>
 
+            <button id="toggle-products-btn" class="toggle-btn">
+              <span id="toggle-icon">▶</span> Показать товары ({{ products|length }})
+            </button>
 
-        <div class="product-options">
-          {% if p.sizes %}
-            <label style="color: #5C1A00;">Размер:
-              <select class="product-size" name="size">
-                {% for size in p.sizes.split(',') %}
-                  <option value="{{ size }}">{{ size }}</option>
-                {% endfor %}
-              </select>
-            </label>
+            <!-- скрытый список по умолчанию -->
+            <div id="product-list" class="product-list hidden">
+              {% for product in products %}
+                <div class="product-item compact" data-id="{{ product.id }}">
+                  <h4 class="product-name">{{ product.name }}</h4>
+                  <p>Цена: {{ product.price }} ₽</p>
+                  <p>Цвет: {{ product.color }} | Размер: {{ product.size }}</p>
+                  <input type="hidden" class="product-color" value="{{ product.color }}">
+                  <input type="hidden" class="product-size" value="{{ product.size }}">
+                  <input type="hidden" class="product-quantity" value="1">
+                  <button class="add-to-cart-btn" data-id="{{ product.id }}">
+                    🛒 В корзину
+                  </button>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p><em>Товары по заданным критериям не найдены.</em></p>
           {% endif %}
 
-          {% if p.colors %}
-            <label style="color: #5C1A00;">Цвет:
-              <select class="product-color" name="color">
-                {% for color in p.colors.split(',') %}
-                  <option value="{{ color }}">{{ color }}</option>
-                {% endfor %}
-              </select>
-            </label>
-          {% endif %}
-        </div>
-
-        <h3 class="product-name">{{ p.name }}</h3>
-
-        <label style="color: var(--primary-color);" >Количество:
-          <input type="number" class="product-quantity" value="1" min="1" />
-        </label>
-        <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 4px;">
-          <a href="/product/{{ p.id }}" class="details-btn" style="background-color: rgba(64, 224, 208, 0.1); color: rgb(128, 0, 128, 0.5); padding: 4px 30px; border-radius: 4px; margin-top: 4px; display: inline-block; color: var(--primary-color);">Описание</a>
-          <button class="add-to-cart-btn" data-id="{{ p.id }}">🛒 В корзину</button>
-        </div>
       </div>
 
-    {% endfor %}
 
-    {% if products %}
-        <h2>Найденные товары:</h2>
-
-        <button id="toggle-products-btn" class="toggle-btn">
-          <span id="toggle-icon">▶</span> Показать товары ({{ products|length }})
-        </button>
-
-        <!-- скрытый список по умолчанию -->
-        <div id="product-list" class="product-list hidden">
-          {% for product in products %}
-            <div class="product-item compact" data-id="{{ product.id }}">
-              <h4 class="product-name">{{ product.name }}</h4>
-              <p>Цена: {{ product.price }} ₽</p>
-              <p>Цвет: {{ product.color }} | Размер: {{ product.size }}</p>
-              <input type="hidden" class="product-color" value="{{ product.color }}">
-              <input type="hidden" class="product-size" value="{{ product.size }}">
-              <input type="hidden" class="product-quantity" value="1">
-              <button class="add-to-cart-btn" data-id="{{ product.id }}">
-                🛒 В корзину
-              </button>
-            </div>
-          {% endfor %}
-        </div>
-      {% else %}
-        <p><em>Товары по заданным критериям не найдены.</em></p>
-      {% endif %}
-
-  </div>
+      <div class="pagination">
 
 
-  <div class="pagination">
+        {% for p in range(1, pages + 1) %}
+          <a style="color: var(--primary-color);" href="/catalog?page={{ p }}
+          {% for s in selected_sizes %}&size={{ s }}{% endfor %}
+          {% for c in selected_colors %}&color={{ c }}{% endfor %}
+          {% if search %}&search={{ search }}{% endif %}
+          {% if sort %}&sort={{ sort }}{% endif %}
+          {% if price_min %}&price_min={{ price_min }}{% endif %}
+          {% if price_max %}&price_max={{ price_max }}{% endif %}"
+             {% if page == p %}style="font-weight: bold;"{% endif %}>
+            {{ p }}
+          </a>
 
-
-    {% for p in range(1, pages + 1) %}
-      <a style="color: var(--primary-color);" href="/catalog?page={{ p }}
-      {% for s in selected_sizes %}&size={{ s }}{% endfor %}
-      {% for c in selected_colors %}&color={{ c }}{% endfor %}
-      {% if search %}&search={{ search }}{% endif %}
-      {% if sort %}&sort={{ sort }}{% endif %}
-      {% if price_min %}&price_min={{ price_min }}{% endif %}
-      {% if price_max %}&price_max={{ price_max }}{% endif %}"
-         {% if page == p %}style="font-weight: bold;"{% endif %}>
-        {{ p }}
-      </a>
-
-    {% endfor %}
-  </div>
+      {% endfor %}
+      </div>
 </div>
 
 <div class="buttons-bottom mt-4">

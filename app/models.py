@@ -34,7 +34,11 @@ class Product(Base):
     size = Column(String)
     color = Column(String)
     stock = Column(Integer)
+    product_subtype_id = Column(Integer, ForeignKey("product_subtypes.id"))
+    subtype_id = Column(Integer, ForeignKey("subtypes.id"))  # внешний ключ
 
+    subtype = relationship("Subtype", back_populates="products")
+    product_subtype = relationship("ProductSubtype", back_populates="products")
     favorited_by = relationship("Favorite", back_populates="product")
 
 class OrderStatusEnum(str, enum.Enum):
@@ -88,3 +92,21 @@ class Favorite(Base):
 
     user = relationship("User", back_populates="favorites")
     product = relationship("Product", back_populates="favorited_by")
+
+
+class Subtype(Base):
+    __tablename__ = "subtypes"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False)
+    category = Column(String, nullable=True)
+
+    products = relationship("Product", back_populates="subtype")
+
+class ProductSubtype(Base):
+    __tablename__ = "product_subtypes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, unique=True, nullable=False)
+
+    products = relationship("Product", back_populates="product_subtype")
+
