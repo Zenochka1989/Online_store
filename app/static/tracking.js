@@ -138,16 +138,15 @@ sliders.forEach((slider, idx) => {
 
 
 document.addEventListener("DOMContentLoaded", () => {
-  const cartForm = document.querySelector('.cart_table');
-  if (cartForm) {
-    let cartForm = document.querySelector("form[action='/update_cart']");
-  }
+  const cartForm = document.querySelector("form[action='/update_cart']");
   const quantityInputs = cartForm.querySelectorAll("input.quantity_input");
   const grandTotalElem = document.getElementById("grand_total");
   const cartItemsTbody = document.getElementById("cart_items");
 
   async function updateCart() {
+    const cartForm = document.querySelector("form[action='/update_cart']");
     const formData = new FormData(cartForm);
+    console.log("Отправляем данные:", [...formData.entries()]);
 
     try {
       const response = await fetch("/update_cart", {
@@ -201,6 +200,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function attachQuantityListeners() {
+    const cartForm = document.querySelector("form[action='/update_cart']");
     const inputs = cartForm.querySelectorAll("input.quantity_input");
     inputs.forEach(input => {
       input.addEventListener("change", () => {
