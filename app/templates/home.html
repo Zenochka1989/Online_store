@@ -5,13 +5,14 @@
   <meta charset="UTF-8">
   <meta name="viewport", content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Магазин{% endblock %}</title>
-  <link rel="stylesheet" href="/static/style.css?v=1.9">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="/static/style.css?v=2">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
   <link rel="stylesheet" href="/static/{{ settings.theme }}.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
   <style>
-      .overlay {
+    .overlay {
       position: fixed;
       top: 0;
       left: 0;
@@ -23,19 +24,17 @@
       z-index: 999;
     }
 
-    /* Показать затемнение */
     .overlay.active {
       display: block;
     }
 
-    /* Сайдбар (фильтры) */
     .sidebar {
       position: fixed;
       top: 0;
       right: -320px; /* скрыто */
-      width: 200px;
+      width: 300px;
       height: 100%;
-      background-color: #fff;
+      background-color: rgba(245, 245, 220, 0.1);
       box-shadow: -2px 0 5px rgba(0,0,0,0.2);
       padding: 20px;
       transition: right 0.3s ease;
@@ -43,12 +42,17 @@
       overflow-y: auto;
     }
 
-    /* Показать сайдбар */
     .sidebar.active {
       right: 0;
     }
 
-    /* Кнопка закрытия */
+    .open-sidebar-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1000;
+    }
+
     .close-btn {
       position: flex;
       top: 10px;
@@ -59,29 +63,10 @@
       cursor: pointer;
     }
 
-    .open-sidebar-btn {
-      position: fixed;
-      top: 20px;
-      left: 20px;
-      z-index: 1001; /* выше overlay и sidebar */
-      padding: 5px 10px;
-      background-color: #007bff;
-      color: white;
-      border: none;
-      border-radius: 10px;
-      font-size: 12px;
-      cursor: pointer;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-    }
-
-    .open-sidebar-btn:hover {
-      background-color: #0056b3;
-    }
-
     .sidebar form {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 20px;
     }
 
     .sidebar input,
@@ -162,10 +147,15 @@
     }
 
     .sort-select {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding-left: 20px;
-    padding-right: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+
+    .social-links a:hover {
+      color: var(--accent-color); /* Например, #ff4d4f или что-то яркое */
+      transition: color 0.3s ease;
     }
   </style>
 </head>
@@ -174,32 +164,23 @@
 
 {% block content %}
 
-    {% if username %}
-      <p style="color: var(--primary-color); font-size: 40px">Welcome, {{ username }}!</p>
-    {% endif %}
-
-
-  <button class="open-sidebar-btn" onclick="toggleSidebar()">Фильтры</button>
-
-    <!-- Затемнение фона -->
+  <button class="open-sidebar-btn" onclick="toggleSidebar()">&#128269;</button>
     <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
 
-    <!-- Всплывающее меню -->
     <aside class="sidebar" id="sidebar">
       <button class="close-btn" onclick="closeSidebar()">×</button>
 
               <div class="filters-wrapper">
-
                   <form method="get" action="/catalog">
                     <div class="subtype-products">
-                      <label style="color: #5C1A00; font-size: 14px;">Подтип товара:</label>
+                      <label style="color: var(--primary-color); font-size: 14px;">{{ translations.product_subtype }}:</label>
                       <ul class="subtype-list">
                         <li>
-                          <a href="{{ url_with_filters(request, {'subtype': ''}) }}" class="{% if not selected_subtype %}active{% endif %}">Все</a>
+                          <a href="{{ url_with_filters(request, {'subtype': ''}) }}" class="{% if not selected_subtype %}active{% endif %}">{{ translations.all_products }}</a>
                         </li>
                         {% for subtype in settings.product_subtypes %}
                           <li>
-                            <a href="{{ url_with_filters(request, {'subtype': subtype}) }}" class="{% if selected_subtype == subtype %}active{% endif %}">
+                            <a style="color: var(--primary-color);" href="{{ url_with_filters(request, {'subtype': subtype}) }}" class="{% if selected_subtype == subtype %}active{% endif %}">
                               {{ subtype }}
                             </a>
                           </li>
@@ -208,12 +189,12 @@
                     </div>
 
                     <div class="sort-container">
-                      <label for="sort-select" style="color: var(--primary-color); font-size: 14px; margin-left: 40px">Сортировка:</label>
+                      <label for="sort-select" style="color: var(--primary-color); font-size: 14px; margin-left: 10px">{{ translations.sort }}:</label>
                       <select id="sort-select" name="sort">
-                        <option value="" {% if sort == '' %}selected{% endif %}>По умолчанию</option>
-                        <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Цена: по возрастанию</option>
-                        <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Цена: по убыванию</option>
-                        <option value="popularity_desc" {% if sort == 'popularity_desc' %}selected{% endif %}>Популярность</option>
+                        <option value="" {% if sort == '' %}selected{% endif %}>{{ translations.default }}</option>
+                        <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>{{ translations.price }}: {{ translations.ascending }}</option>
+                        <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>{{ translations.price }}: {{ translations.descending }}</option>
+                        <option value="popularity_desc" {% if sort == 'popularity_desc' %}selected{% endif %}>{{ translations.popularity }}</option>
                       </select>
                     </div>
                       <script>
@@ -226,20 +207,20 @@
                             } else {
                               url.searchParams.delete('sort');
                             }
-                            url.searchParams.set('page', 1); // сброс страницы на 1 при смене сортировки
+                            url.searchParams.set('page', 1);
                             window.location.href = url.toString();
                             });
                       </script>
 
 
                     <div class="price-filter-container">
-                      <label style="color: #5C1A00; font-size: 14px;">Цена от:</label>
+                      <label style="color: var(--primary-color); font-size: 14px;">{{ translations.price_from }}:</label>
                       <input type="number" name="price_min" value="{{ price_min or '' }}" step="0.01">
 
-                      <label style="color: #5C1A00; font-size: 14px;">до:</label>
+                      <label style="color: var(--primary-color); font-size: 14px;">{{ translations.price_to }}:</label>
                       <input type="number" name="price_max" value="{{ price_max or '' }}" step="0.01">
 
-                      <button type="submit">Применить фильтр по цене</button>
+                      <button type="submit">{{ translations.apply_price_filter }}</button>
                     </div>
 
 
@@ -248,9 +229,9 @@
                       <input type="hidden" name="search" value="{{ search }}">
 
 
-                      <label for="size-select" style="color: #5C1A00; font-size: 14px;">Размер:</label>
+                      <label for="size-select" style="color: var(--primary-color); font-size: 14px;">{{ translations.size }}:</label>
                       <select name="size" id="size-select">
-                        <option value="">Все</option>
+                        <option value="">{{ translations.all_products }}</option>
                         <option value="S" {% if selected_size == 'S' %}selected{% endif %}>S</option>
                         <option value="M" {% if selected_size == 'M' %}selected{% endif %}>M</option>
                         <option value="L" {% if selected_size == 'L' %}selected{% endif %}>L</option>
@@ -259,21 +240,24 @@
                       </select>
 
 
-                      <label for="color-select" style="color: #5C1A00; font-size: 14px;">Цвет:</label>
+                      <label for="color-select" style="color: var(--primary-color); font-size: 14px;">{{ translations.color }}:</label>
                       <select name="color" id="color-select">
-                        <option value="">Все</option>
-                        <option value="Красный" {% if selected_color == 'Красный' %}selected{% endif %}>Красный</option>
-                        <option value="Синий" {% if selected_color == 'Синий' %}selected{% endif %}>Синий</option>
-                        <option value="Зелёный" {% if selected_color == 'Зелёный' %}selected{% endif %}>Зелёный</option>
-                        <option value="Белый" {% if selected_color == 'Белый' %}selected{% endif %}>Белый</option>
-                        <option value="Черный" {% if selected_color == 'Черный' %}selected{% endif %}>Черный</option>
-                        <option value="Фиолетовый" {% if selected_color == 'Фиолетовый' %}selected{% endif %}>Фиолетовый</option>
+                        <option value="">{{ translations.all_products }}</option>
+                        <option value="{{ translations.red }}" {% if selected_color == '{{ translations.red }}' %}selected{% endif %}>{{ translations.red }}</option>
+                        <option value="{{ translations.blue }}" {% if selected_color == '{{ translations.blue }}' %}selected{% endif %}>{{ translations.blue }}</option>
+                        <option value="{{ translations.green }}" {% if selected_color == '{{ translations.green }}' %}selected{% endif %}>{{ translations.green }}</option>
+                        <option value="{{ translations.white }}" {% if selected_color == '{{ translations.white }}' %}selected{% endif %}>{{ translations.white }}</option>
+                        <option value="{{ translations.black }}" {% if selected_color == '{{ translations.black }}' %}selected{% endif %}>{{ translations.black }}</option>
+                        <option value="{{ translations.purple }}" {% if selected_color == '{{ translations.purple }}' %}selected{% endif %}>{{ translations.purple }}</option>
+                        <option value="{{ translations.brown }}" {% if selected_color == '{{ translations.brown }}' %}selected{% endif %}>{{ translations.brown }}</option>
+                        <option value="{{ translations.orange }}" {% if selected_color == '{{ translations.orange }}' %}selected{% endif %}>{{ translations.orange }}</option>
+                        <option value="{{ translations.yellow }}" {% if selected_color == '{{ translations.yellow }}' %}selected{% endif %}>{{ translations.yellow }}</option>
                       </select>
 
 
-                        <label style="color: #5C1A00; font-size: 14px;">Количество на складе:</label>
+                        <label style="color: var(--primary-color); font-size: 14px;">{{ translations.stock_quantity }}:</label>
                         <input type="number" name="stock" id="stock-input" min="0">
-                        <button type="submit">Применить</button>
+                        <button type="submit">{{ translations.apply }}</button>
                   </div>
                   </form>
               </div>
@@ -292,11 +276,15 @@
         }
     </script>
    <div class="product">
-
-    <h1 style="color: var(--primary-color); font-size: 30px">Каталог товаров</h1>
                   <main class="main-content">
+
+                      <header style="text-align: center;">
+                        <img src="{{ settings.banner_image }}" alt="Banner" style="max-width: 100%; height: auto; display: inline-block;">
+                      </header>
+
+
                       {% if not products %}
-                        <p><em>Товары по заданным критериям не найдены.</em></p>
+                        <p><em>{{ translations.no_products_found }}.</em></p>
                       {% endif %}
 
                       <nav>
@@ -304,7 +292,6 @@
                           <li style="position: relative;">
                             <a href="/favorites" style="position: relative;">
                               <i class="fas fa-heart" style="font-size: 20px; vertical-align: middle;"></i>
-                            <!-- Счётчик избранных -->
                               <button
                                 id="global-favorite-count"
                                 class="favorite-global-count"
@@ -326,16 +313,58 @@
                                     text-align: center;
                                     font-weight: bold;
                                 "
-                                aria-label="Количество избранных товаров"
+                                aria-label="Number of selected products"
                                 disabled
                               ></button>
                             </a>
                           </li>
-                          <li><a href="/cart"><i class="fas fa-shopping-cart"></i></a></li>
+                          <li style="position: relative;">
+                              <a href="/cart" style="position: relative;">
+                                  <i class="fas fa-shopping-cart" style="font-size: 20px; vertical-align: middle;"></i>
+                                    <button
+                                      id="global-cart-count"
+                                      class="cart-global-count"
+                                      style="
+                                          display: none;
+                                          position: absolute;
+                                          top: -5px;
+                                          right: -10px;
+                                          background: red;
+                                          color: white;
+                                          border-radius: 50%;
+                                          width: 18px;
+                                          height: 18px;
+                                          font-size: 12px;
+                                          border: none;
+                                          pointer-events: none;
+                                          padding: 0;
+                                          line-height: 18px;
+                                          text-align: center;
+                                          font-weight: bold;
+                                      "
+                                      aria-label="Number of items in cart"
+                                      disabled
+                                    ></button>
+                              </a>
+                          </li>
                           <li><a href="/contact"><i class="fas fa-envelope"></i></a></li>
                           <li><a href="/profile"><i class="fas fa-user"></i></a></li>
                         </ul>
                       </nav>
+
+                        <form class="search-form" action="/catalog" method="get">
+                          <div class="search-input-wrapper">
+                            <input
+                              type="text"
+                              name="search"
+                              placeholder="{{ translations.search_by_name_and_description }}..."
+                              value="{{ search if search }}"
+                            >
+                            <button type="submit" class="search-btn" aria-label="Search">
+                              <i class="fas fa-search"></i>
+                            </button>
+                          </div>
+                        </form>
 
                           <div id="products" class="product-grid">
                             {% for p in products %}
@@ -344,7 +373,7 @@
                                 <form  data-product-id="{{ p.id }}"
                                        data-favorite="{{ 1 if p.id in user_favorites else 0 }}"
                                        class="favorite-form">
-                                  <button type="button" class="favorite-btn" aria-label="Избранное">
+                                  <button type="button" class="favorite-btn" aria-label="Favorite">
                                     <i class="{% if p.id in user_favorites %}fas fa-heart favorite-active{% else %}far fa-heart favorite-inactive{% endif %}"></i>
                                   </button>
                                 </form>
@@ -362,21 +391,21 @@
                                           </a>
                                         {% endfor %}
                                     {% else %}
-                                        <p><em>Нет изображений</em></p>
+                                        <p><em>{{ translations.no_images }}</em></p>
                                     {% endif %}
                                   </div>
 
                                   <button class="next-btn">→</button>
                                 </div>
 
-                                <h3 style="color: var(--primary-color);">{{ p.name }}</h3>
-                                <p style="color: var(--primary-color);">{{ p.description }}</p>
+                                <h3 class="product-name" style="color: var(--primary-color);">{{ p.name }}</h3>
+<!--                                <p style="color: var(&#45;&#45;primary-color);">{{ p.description }}</p>-->
                                 <p style="color: var(--primary-color);"><strong>{{ p.price }} ₽</strong></p>
 
 
                                 <div class="product-options">
                                   {% if p.sizes %}
-                                    <label style="color: #5C1A00;">Размер:
+                                    <label style="color: #5C1A00;">{{ translations.size }}:
                                       <select class="product-size" name="size">
                                         {% for size in p.sizes.split(',') %}
                                           <option value="{{ size }}">{{ size }}</option>
@@ -386,7 +415,7 @@
                                   {% endif %}
 
                                   {% if p.colors %}
-                                    <label style="color: #5C1A00;">Цвет:
+                                    <label style="color: #5C1A00;">{{ translations.color }}:
                                       <select class="product-color" name="color">
                                         {% for color in p.colors.split(',') %}
                                           <option value="{{ color }}">{{ color }}</option>
@@ -396,14 +425,13 @@
                                   {% endif %}
                                 </div>
 
-                                <h3 class="product-name">{{ p.name }}</h3>
 
-                                <label>Количество:
-                                  <input type="number" class="product-quantity" value="1" min="1" />
-                                </label>
+<!--                                <label>{{ translations.quantity }}:-->
+<!--                                  <input type="number" class="product-quantity" value="1" min="1" />-->
+<!--                                </label>-->
                                 <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 4px;">
-                                  <a href="/product/{{ p.id }}" class="details-btn" style="background-color: rgba(64, 224, 208, 0.1); color: rgb(128, 0, 128, 0.5); padding: 4px 30px; border-radius: 4px; margin-top: 4px; display: inline-block;color: var(--primary-color);">Описание</a>
-                                  <button class="add-to-cart-btn" data-id="{{ p.id }}">🛒 В корзину</button>
+                                  <a href="/product/{{ p.id }}" class="details-btn" style="background-color: rgba(64, 224, 208, 0.1); color: rgb(128, 0, 128, 0.5); padding: 4px 30px; border-radius: 4px; margin-top: 4px; display: inline-block;color: var(--primary-color);">{{ translations.description }}</a>
+                                  <button class="add-to-cart-btn" data-id="{{ p.id }}">🛒 {{ translations.add_to_cart }}</button>
                                 </div>
                               </div>
 
@@ -411,149 +439,31 @@
 
 
                             {% if products %}
-                                <h2>Найденные товары:</h2>
+                                <h2>{{ translations.found_products }}:</h2>
 
                                 <button id="toggle-products-btn" class="toggle-btn">
-                                  <span id="toggle-icon">▶</span> Показать товары ({{ products|length }})
+                                  <span id="toggle-icon">▶</span> {{ translations.show_products}} ({{ products|length }})
                                 </button>
 
-                                <!-- скрытый список по умолчанию -->
                                 <div id="product-list" class="product-list hidden">
                                   {% for product in products %}
                                     <div class="product-item compact" data-id="{{ product.id }}">
                                       <h4 class="product-name">{{ product.name }}</h4>
-                                      <p>Цена: {{ product.price }} ₽</p>
-                                      <p>Цвет: {{ product.color }} | Размер: {{ product.size }}</p>
+                                      <p>{{ translations.price }}: {{ product.price }} ₽</p>
+                                      <p>{{ translations.color }}: {{ product.color }} | {{ translations.size }}: {{ product.size }}</p>
                                       <input type="hidden" class="product-color" value="{{ product.color }}">
                                       <input type="hidden" class="product-size" value="{{ product.size }}">
                                       <input type="hidden" class="product-quantity" value="1">
                                       <button class="add-to-cart-btn" data-id="{{ product.id }}">
-                                        🛒 В корзину
+                                        🛒 {{ translations.add_to_cart }}
                                       </button>
                                     </div>
                                   {% endfor %}
                                 </div>
                               {% else %}
-                                <p><em>Товары по заданным критериям не найдены.</em></p>
+                                <p><em>{{ translations.no_products_found }}.</em></p>
                               {% endif %}
-                            <script>
-                              console.log('🔥 Прямой скрипт работает');
-                            </script>
-                            <script>
-                                function updateFavoriteCount() {
-                                      // Считаем все активные избранные (с классом favorite-active)
-                                      const activeFavoritesCount = document.querySelectorAll('.favorite-btn .favorite-active').length;
 
-                                      const globalCounter = document.getElementById('global-favorite-count');
-                                      if (!globalCounter) return;
-
-                                      if (activeFavoritesCount > 0) {
-                                        globalCounter.textContent = activeFavoritesCount;
-                                        globalCounter.style.display = 'inline-block';
-                                      } else {
-                                        globalCounter.style.display = 'none';
-                                      }
-                                    }
-                                  });
-                                });
-                            </script>
-                            <script>
-                              document.addEventListener("DOMContentLoaded", () => {
-                                  console.log("Скрипт загружен ✅");
-
-                                  const globalCounter = document.getElementById('global-favorite-count');
-
-                                  function updateFavoriteCount() {
-                                    // Считаем все активные избранные (с классом favorite-active)
-                                    const activeFavoritesCount = document.querySelectorAll('.favorite-btn .favorite-active').length;
-
-                                    if (!globalCounter) return;
-
-                                    if (activeFavoritesCount > 0) {
-                                      globalCounter.textContent = activeFavoritesCount;
-                                      globalCounter.style.display = 'inline-block';
-                                    } else {
-                                      globalCounter.style.display = 'none';
-                                    }
-                                  }
-
-                                  updateFavoriteCount();
-
-                                  const productsBlock = document.getElementById("products");
-                                  if (!productsBlock) {
-                                    console.warn("❌ Блок #products не найден");
-                                    return;
-                                  }
-
-                                  console.log("🔁 Навешиваем обработчик на #products");
-
-                                  productsBlock.addEventListener("click", async (event) => {
-                                    console.log('event.target:', event.target, 'classList:', event.target.classList.toString());
-                                    const favoriteBtn = event.target.closest('.favorite-btn');
-                                    if (!favoriteBtn) {
-                                      console.log('⛔ Клик был не по .favorite-btn');
-                                      return;
-                                    }
-                                    console.log('✅ Клик по кнопке или иконке внутри нее');
-                                    event.preventDefault(); // предотвращаем возможный submit формы
-                                    console.log('✅ Клик по кнопке избранного:', favoriteBtn);
-                                    const form = favoriteBtn.closest(".favorite-form");
-                                    if (!form) {
-                                      console.warn("❌ Не найдена .favorite-form");
-                                      return;
-                                    }
-
-                                    const productId = form.dataset.productId;
-                                    if (!productId) {
-                                      console.warn("❌ Отсутствует data-product-id у формы");
-                                      return;
-                                    }
-
-                                    let isFavorite = form.getAttribute("data-favorite") === "1";
-
-                                    console.log(`🔘 Клик по продукту ID=${productId}, избранное=${isFavorite}`);
-
-                                    const url = `/favorites/${productId}`;
-                                    const method = isFavorite ? "DELETE" : "POST";
-
-                                    try {
-                                      const response = await fetch(url, {
-                                        method,
-                                        headers: {
-                                          "Content-Type": "application/json"
-                                        }
-                                      });
-
-                                      console.log("📡 Запрос отправлен", method, url);
-
-                                      if (!response.ok) {
-
-                                        console.error("❌ Сервер вернул ошибку:", errorData);
-                                        alert("Ошибка при изменении избранного");
-                                        return;
-                                      }
-
-                                      isFavorite = !isFavorite;
-                                      form.setAttribute("data-favorite", isFavorite ? "1" : "0");
-
-                                      const icon = favoriteBtn.querySelector("i");
-                                      if (icon) {
-                                        icon.classList.toggle("fas", isFavorite);
-                                        icon.classList.toggle("far", !isFavorite);
-                                        icon.classList.toggle("favorite-active", isFavorite);
-                                        icon.classList.toggle("favorite-inactive", !isFavorite);
-                                      }
-
-                                      console.log(`✅ Обновлен статус: ${isFavorite ? "добавлено в избранное" : "удалено из избранного"}`);
-
-                                      updateFavoriteCount();
-                                    } catch (error) {
-                                      console.error("❌ Ошибка запроса:", error);
-                                      alert(error.message || "Произошла ошибка");
-                                    }
-                                });
-                              });
-                            </script>
 
                           </div>
               </main>
@@ -580,9 +490,19 @@
 
   </div>
 
+      <footer>
+        <div class="social-links">
+          <a style="color: var(--primary-color); text-align: center; margin-left: 30px;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
+          <a style="color: var(--primary-color); text-align: center; margin-left: 10px;" href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
+          <a style="color: var(--primary-color); text-align: center; margin-left: 10px;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
+          <a style="color: var(--primary-color); text-align: center; margin-left: 10px;" href="https://facebook.com/your_account" target="_blank"><i class="fab fa-facebook fa-lg"></i></a>
+        </div>
+      </footer>
 
-    <div class="buttons-bottom mt-4">
-      <a style="color: var(--primary-color);" href="/logout" class="ms-3">Выйти</a>
+    <div class="buttons-bottom mt-4 justify-content-center" style="display: flex; margin-bottom: 40px; justify-content: center;">
+      <a href="/logout" class="ms-3" title="{{ translations.logout }}" class="btn btn-outline-secondary">
+        <i class="fas fa-sign-out-alt"></i>
+      </a>
     </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>

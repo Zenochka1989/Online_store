@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Request, Form, Depends, Query, HTTPException, Body
+from fastapi import APIRouter, Request, Form, Depends, Query, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse, Response, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 from app.models import Product, User, Order, Subtype, OrderItem, TrackingEvent, OrderStatusEnum, Favorite
-from app.routes.dependencies import make_cart_key, update_product_popularity, get_current_user_optional, get_db, load_settings
+from app.routes.dependencies import make_cart_key, get_translations, update_product_popularity, get_current_user_optional, get_db, load_settings
 from app.routes.schemas import TrackingEventCreate, OrderStatusUpdate
 from collections import Counter
 import plotly.express as px
@@ -75,6 +75,9 @@ async def view_cart(
         cart = {}
     print("Current cart:", cart)
     settings = load_settings()
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
+
     cart_items = []
     grand_total = 0
 
@@ -131,6 +134,7 @@ async def view_cart(
         "cart_items": cart_items,
         "grand_total": grand_total,
         "settings": settings,
+        "translations": translations,
         "user": user
     }, headers={
         "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
@@ -212,6 +216,8 @@ async def checkout(
 
     grand_total = request.session.get("grand_total", 0)
     settings = load_settings()
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
     for key, item in cart.items():
         try:
             product_id_str, size, color = key.split("_", 2)
@@ -251,7 +257,8 @@ async def checkout(
         "request": request,
         "grand_total": grand_total,
         "settings": settings,
-        "user": user
+        "user": user,
+        "translations": translations
     })
 
 def send_telegram_notification(message: str):
@@ -268,13 +275,22 @@ def send_telegram_notification(message: str):
 @router.get("/checkout-success", response_class=HTMLResponse)
 def checkout_success(request: Request, user: User = Depends(get_current_user_optional)):
     settings = load_settings()
-    return templates.TemplateResponse("checkout.html", {"request": request, "user": user, "settings": settings})
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
+    return templates.TemplateResponse("checkout.html", {
+        "request": request,
+        "user": user,
+        "settings": settings,
+        "translations": translations
+    })
 
 
 @router.put("/orders/{order_id}/confirm")
 def confirm_order(order_id: int, user: User = Depends(get_current_user_optional), db: Session = Depends(get_db)):
     order = db.query(Order).filter(Order.id == order_id).first()
     settings = load_settings()
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
 
@@ -290,7 +306,8 @@ def confirm_order(order_id: int, user: User = Depends(get_current_user_optional)
         "order_id": order.id,
         "new_status": order.status,
         "user": user,
-        "settings": settings
+        "settings": settings,
+        "translations": translations
     }
 
 
@@ -298,13 +315,10 @@ def confirm_order(order_id: int, user: User = Depends(get_current_user_optional)
 def update_order_status(order_id: int, status_update: OrderStatusUpdate, user: User = Depends(get_current_user_optional), db: Session = Depends(get_db)):
     order = db.query(Order).filter(Order.id == order_id).first()
     settings = load_settings()
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
-
-    # Можно добавить логику проверки допустимости перехода статусов, если нужно
-    # Например:
-    # if not is_valid_status_transition(order.status, status_update.status):
-    #     raise HTTPException(status_code=400, detail="Invalid status transition")
 
     order.status = status_update.status.value
     db.commit()
@@ -315,7 +329,8 @@ def update_order_status(order_id: int, status_update: OrderStatusUpdate, user: U
         "order_id": order.id,
         "new_status": order.status,
         "user": user,
-        "settings": settings
+        "settings": settings,
+        "translations": translations
     }
 
 
@@ -370,6 +385,8 @@ def analytics_page(request: Request, user: User = Depends(get_current_user_optio
     fig_event = px.bar(df_events, x="event", y="count", title="События по типам")
     event_chart = fig_event.to_html(full_html=False)
     settings = load_settings()
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
 
     page_unloads = db.query(TrackingEvent).filter(TrackingEvent.event_type == "page_unload").all()
     times = []
@@ -389,7 +406,8 @@ def analytics_page(request: Request, user: User = Depends(get_current_user_optio
         "event_chart": event_chart,
         "time_chart": time_chart,
         "settings": settings,
-        "user": user
+        "user": user,
+        "translations": translations
     })
 
 @router.get("/product/{product_id}")
@@ -405,6 +423,8 @@ def product_detail(request: Request, product_id: int, user: User = Depends(get_c
         user_favorites = {fav.product_id for fav in fav_records}
 
     settings = load_settings()
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
     print("✅ Product found:", product.name)
     print("🔥 Маршрут product_detail загружен")
     return templates.TemplateResponse("product_detail.html", {
@@ -412,7 +432,8 @@ def product_detail(request: Request, product_id: int, user: User = Depends(get_c
         "product": product,
         "settings": settings,
         "user": user,
-        "user_favorites": user_favorites
+        "user_favorites": user_favorites,
+        "translations": translations
     })
 
 
@@ -420,12 +441,15 @@ def product_detail(request: Request, product_id: int, user: User = Depends(get_c
 def favorites_html(request: Request, db: Session = Depends(get_db), user=Depends(get_current_user_optional)):
     favorites = db.query(Favorite).filter_by(user_id=user.id).all()
     settings = load_settings()
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
     return templates.TemplateResponse("favorites.html",
         {
             "request": request,
             "favorites": favorites,
             "settings": settings,
-            "user": user
+            "user": user,
+            "translations": translations
         })
 
 
@@ -433,6 +457,8 @@ def favorites_html(request: Request, db: Session = Depends(get_db), user=Depends
 def add_to_favorites(product_id: int, db: Session = Depends(get_db), user=Depends(get_current_user_optional)):
     existing = db.query(Favorite).filter_by(user_id=user.id, product_id=product_id).first()
     settings = load_settings()
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
     if existing:
         raise HTTPException(status_code=400, detail="Уже в избранном")
     fav = Favorite(user_id=user.id, product_id=product_id)
@@ -441,13 +467,16 @@ def add_to_favorites(product_id: int, db: Session = Depends(get_db), user=Depend
     return {
             "message": "Добавлено в избранное",
             "settings": settings,
-            "user": user
+            "user": user,
+            "translations": translations
            }
 
 @router.delete("/favorites/{product_id}")
 def remove_from_favorites(product_id: int, db: Session = Depends(get_db), user=Depends(get_current_user_optional)):
     fav = db.query(Favorite).filter_by(user_id=user.id, product_id=product_id).first()
     settings = load_settings()
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
     if not fav:
         raise HTTPException(status_code=404, detail="Не найдено в избранном")
     db.delete(fav)
@@ -455,7 +484,8 @@ def remove_from_favorites(product_id: int, db: Session = Depends(get_db), user=D
     return {
             "message": "Удалено из избранного",
             "user": user,
-            "settings": settings
+            "settings": settings,
+            "translations": translations
            }
 
 @router.get("/favorites")
@@ -472,3 +502,14 @@ def get_subtypes(category: str = Query(None), db: Session = Depends(get_db)):
         query = query.filter(Subtype.category == category)
     subtypes = query.all()
     return JSONResponse(content={"subtypes": [s.name for s in subtypes]})
+
+
+
+@router.get("/cart/count")
+async def cart_count(request: Request):
+    cart = request.session.get("cart", {})
+    if not isinstance(cart, dict):
+        cart = {}
+
+    total_quantity = sum(item.get("quantity", 0) for item in cart.values())
+    return {"count": total_quantity}

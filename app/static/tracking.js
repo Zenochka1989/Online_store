@@ -1,6 +1,27 @@
-console.log("✅ tracking.js загружен");
+console.log("✅ tracking.js loaded");
 const sessionStart = Date.now();
 let currentProductId = null;
+let currentLang = localStorage.getItem("language") || "ru";
+let translations = {};
+
+async function loadTranslations(lang) {
+  const response = await fetch('/app/translations/translations.json');
+  const allTranslations = await response.json();
+  translations = allTranslations[lang] || allTranslations["ru"];
+  currentLang = lang;
+}
+
+function t(key) {
+  return translations[key] || key;
+}
+
+async function initTranslations(lang) {
+  await loadTranslations(lang);
+  updateUI(lang);
+}
+
+
+
 
 function getPageName() {
   return window.location.pathname;
@@ -18,7 +39,7 @@ function sendEvent(eventType, pageName, data = {}, count = 0) {
     product_id: data.product_id ? Number(data.product_id) : (currentProductId ? Number(currentProductId) : null)
   };
 
-  console.log("📡 Отправка события:", payload); // <-- для отладки
+  console.log("📡 Send event:", payload);
 
 
   fetch("/track", {
@@ -33,7 +54,7 @@ function sendEvent(eventType, pageName, data = {}, count = 0) {
       time_spent: typeof count === "number" ? count : 0,
       product_id: data.product_id ? Number(data.product_id) : (currentProductId ? Number(currentProductId) : null)
     })
-  }).catch(err => console.warn('Ошибка отправки события:', err));
+  }).catch(err => console.warn(t('event_send_error')), err)
 }
 
 
@@ -87,8 +108,8 @@ function trackProductView(productId) {
             timestamp: new Date().toISOString(),
             product_id: Number(productId),
             page: window.location.pathname,
-            user_agent: navigator.userAgent,  // строка (если нужно)
-            time_spent: 0,                    // число (если нужно)
+            user_agent: navigator.userAgent,
+            time_spent: 0,
             data: {}
           })
     });
@@ -96,18 +117,19 @@ function trackProductView(productId) {
 
 
 document.addEventListener("DOMContentLoaded", () => {
+
 const sliders = document.querySelectorAll('.image-slider');
-console.log("Найдено слайдеров:", sliders.length);
+console.log("Sliders found:", sliders.length);
 sliders.forEach((slider, idx) => {
-  console.log(`Инициализация слайдера #${idx}`);
+  console.log(`Slider initialization #${idx}`);
   const imagesLinks = slider.querySelectorAll('.slider-images a');
-  console.log("  картинок:", imagesLinks.length);
+  console.log("  Images:", imagesLinks.length);
   const prevBtn = slider.querySelector('.prev-btn');
   const nextBtn = slider.querySelector('.next-btn');
   let currentIndex = 0;
 
   if (imagesLinks.length === 0) {
-    console.warn("  Нет изображений в слайдере, пропуск");
+    console.warn(t("no_images_in_slider"));
     return;
   }
 
@@ -116,20 +138,20 @@ sliders.forEach((slider, idx) => {
       link.classList.toggle('active', i === currentIndex);
     });
   }
-  // Показать первый при старте
+
   updateSlider();
 
   if (prevBtn) {
     prevBtn.addEventListener('click', () => {
       currentIndex = (currentIndex - 1 + imagesLinks.length) % imagesLinks.length;
-      console.log("  prev clicked, новый индекс:", currentIndex);
+      console.log("  prev clicked, new index:", currentIndex);
       updateSlider();
     });
   }
   if (nextBtn) {
     nextBtn.addEventListener('click', () => {
       currentIndex = (currentIndex + 1) % imagesLinks.length;
-      console.log("  next clicked, новый индекс:", currentIndex);
+      console.log("  next clicked, new index:", currentIndex);
       updateSlider();
     });
   }
@@ -138,6 +160,7 @@ sliders.forEach((slider, idx) => {
 
 
 document.addEventListener("DOMContentLoaded", () => {
+
   const cartForm = document.querySelector("form[action='/update_cart']");
   const quantityInputs = cartForm.querySelectorAll("input.quantity_input");
   const grandTotalElem = document.getElementById("grand_total");
@@ -146,7 +169,7 @@ document.addEventListener("DOMContentLoaded", () => {
   async function updateCart() {
     const cartForm = document.querySelector("form[action='/update_cart']");
     const formData = new FormData(cartForm);
-    console.log("Отправляем данные:", [...formData.entries()]);
+    console.log("Sending data:", [...formData.entries()]);
 
     try {
       const response = await fetch("/update_cart", {
@@ -159,11 +182,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const data = await response.json();
       if (data.success) {
-        // Обновим UI по новым данным из data.cart
+
         updateCartUI(data.cart);
       }
     } catch (error) {
-      console.error("Ошибка обновления корзины:", error);
+      console.error(t("cart_update_error")), error;
     }
   }
 
@@ -181,8 +204,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       tr.innerHTML = `
         <td>${item.name}</td>
-        <td>${item.size === "default" ? "по умолчанию" : item.size}</td>
-        <td>${item.color === "default" ? "по умолчанию" : item.color}</td>
+        <td>${item.size === "default" ? (t("default")) : item.size}</td>
+        <td>${item.color === "default" ? (t("default")) : item.color}</td>
         <td class="price">${item.price}</td>
         <td>
           <input type="number" class="quantity_input" name="quantities[${key}]" value="${item.quantity}" min="1">
@@ -195,7 +218,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     grandTotalElem.textContent = grandTotal.toFixed(2);
 
-    // Повесим обработчики снова, т.к. элементы перерисованы
+
     attachQuantityListeners();
   }
 
@@ -214,83 +237,142 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
-//function toggleSidebar() {
-//document.getElementById("sidebar").classList.add("active");
-//document.getElementById("overlay").classList.add("active");
-//}
-//
-//function closeSidebar() {
-//document.getElementById("sidebar").classList.remove("active");
-//document.getElementById("overlay").classList.remove("active");
-//}
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('filter-form');
+    if (!form) {
+    console.warn(t("form_not_found_error"));
+    return;
+    }
+    form.addEventListener('submit', function(e) {
+      const stockInput = document.getElementById('stock-input');
+      if (!stockInput.value) {
+        stockInput.disabled = true;
+      }
+      if (stockInput.value === "") {
+        input.removeAttribute("name");
+      }
+    });
+  });
 
 
 
-//document.getElementById('sort-select').addEventListener('change', function () {
-//const selectedSort = this.value;
-//const url = new URL(window.location.href);
-//
-//if (selectedSort) {
-//  url.searchParams.set('sort', selectedSort);
-//} else {
-//  url.searchParams.delete('sort');
-//}
-//url.searchParams.set('page', 1); // сброс страницы на 1 при смене сортировки
-//window.location.href = url.toString();
-//});
+async function updateCartCount() {
+try {
+  const response = await fetch("/cart/count");
+  const data = await response.json();
+  const el = document.getElementById("global-cart-count");
+  if (data.count > 0) {
+    el.textContent = data.count;
+    el.style.display = 'inline-block';
+  } else {
+    el.style.display = 'none';
+  }
+} catch (err) {
+  console.error(t("cart_quantity_error")), err;
+}
+}
+
+
+document.addEventListener("DOMContentLoaded", updateCartCount);
 
 
 
+document.addEventListener("DOMContentLoaded", () => {
+  console.log("Script loaded ✅");
 
-//document.addEventListener('DOMContentLoaded', function() {
-//  const buttons = document.querySelectorAll(".favorite-btn");
-//  buttons.forEach((btn) => {
-//    btn.addEventListener("click", function () {
-//      const form = btn.closest(".favorite-form");
-//      const icon = btn.querySelector("i");
-//      const productId = form.dataset.productId;
-//      const isFavorite = form.dataset.favorite === "1";
-//
-//      console.log("Click on product", productId);
-//
-//
-//      console.log('🔥 Клик по избранному для продукта:', form.dataset.productId);
-//      console.log('Favorite button clicked');
-//
-//      console.log("dataset.favorite:", form.dataset.favorite);
-//      const url = `/favorites/${productId}`;
-//      const method = isFavorite ? 'DELETE' : 'POST';
-//
-//      try {
-//        const response = await fetch(url, {
-//          method: method,
-//          headers: {
-//            'Accept': 'application/json'
-//          },
-//          credentials: 'same-origin'  // важно для авторизации через cookie
-//        });
-//
-//        if (!response.ok) {
-//          const data = await response.json();
-//          alert(data.detail || 'Ошибка при изменении избранного');
-//          return;
-//        }
-//
-//        // Переключаем визуал и data-favorite
-//        form.dataset.favorite = isFavorite ? '0' : '1';
-//
-//        icon.classList.toggle('fas', !isFavorite);
-//        icon.classList.toggle('far', isFavorite);
-//        icon.classList.toggle('favorite-active', !isFavorite);
-//        icon.classList.toggle('favorite-inactive', isFavorite);
-//
-//      } catch (error) {
-//        console.error(error);
-//        alert('Ошибка при соединении с сервером');
-//      }
-//    });
-//  });
-//});
+  const globalCounter = document.getElementById('global-favorite-count');
+
+  function updateFavoriteCount() {
+
+    const activeFavoritesCount = document.querySelectorAll('.favorite-btn i.favorite-active').length;
+
+    if (!globalCounter) return;
+
+    if (activeFavoritesCount > 0) {
+      globalCounter.textContent = activeFavoritesCount;
+      globalCounter.style.display = 'inline-block';
+    } else {
+      globalCounter.style.display = 'none';
+    }
+  }
+
+  updateFavoriteCount();
+  updateCartCount()
+
+  const productsBlock = document.getElementById("products");
+  if (!productsBlock) {
+    console.warn("❌ Block #products not found");
+    return;
+  }
+
+  console.log("🔁 Attache a handler to #products");
+
+  productsBlock.addEventListener("click", async (event) => {
+    console.log('event.target:', event.target, 'classList:', event.target.classList.toString());
+    const favoriteBtn = event.target.closest('.favorite-btn');
+    if (!favoriteBtn) {
+      console.log("⛔ The click wasn't on .favorite-btn");
+      return;
+    }
+    console.log('✅ Click on a button or icon inside it');
+    event.preventDefault();
+    console.log('✅ Сlick on the favorites button:', favoriteBtn);
+    const form = favoriteBtn.closest(".favorite-form");
+    if (!form) {
+      console.warn("❌ Not found .favorite-form");
+      return;
+    }
+
+    const productId = form.dataset.productId;
+    if (!productId) {
+      console.warn("❌ data-product-id is missing from the form");
+      return;
+    }
+
+    let isFavorite = form.getAttribute("data-favorite") === "1";
+
+    console.log(`🔘 Сlick on product ID=${productId}, favorite=${isFavorite}`);
+
+    const url = `/favorites/${productId}`;
+    const method = isFavorite ? "DELETE" : "POST";
+
+    try {
+      const response = await fetch(url, {
+        method,
+        headers: {
+          "Content-Type": "application/json"
+        }
+      });
+
+      console.log("📡 Request sent", method, url);
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        console.error("❌ The server returned an error:", errorData);
+        alert("Error when changing favorites");
+        return;
+      }
+
+      isFavorite = !isFavorite;
+      form.setAttribute("data-favorite", isFavorite ? "1" : "0");
+
+      const icon = favoriteBtn.querySelector("i");
+      if (icon) {
+        icon.classList.toggle("fas", isFavorite);
+        icon.classList.toggle("far", !isFavorite);
+        icon.classList.toggle("favorite-active", isFavorite);
+        icon.classList.toggle("favorite-inactive", !isFavorite);
+      }
+
+      console.log(`✅ Status updated: ${isFavorite ? "Added to favorites" : "Removed from favorites"}`);
+
+      updateFavoriteCount();
+    } catch (error) {
+      console.error("❌ Request Error:", error);
+      alert(error.message || "An error has occurred");
+    }
+});
+});
 
 
 
@@ -314,14 +396,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
     btn.addEventListener('click', async event => {
-    console.log("Клик пойман:", event.target);
+    console.log("Click caught:", event.target);
 
-    // Универсальный контейнер карточки товара
     const card = btn.closest(".product-card") || btn.closest(".product-item");
-    console.log("card найден:", card);
+    console.log("card found:", card);
 
     if (!card) {
-        alert("Ошибка: не найдена карточка товара");
+        alert(t("product_card_not_found_error"));
         return;
       }
 
@@ -333,25 +414,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     if (!productId) {
-        alert("Ошибка: не найден идентификатор товара");
+        alert(t("product_id_not_found_error"));
         return;
     }
     if (!name) {
-      alert("Ошибка: не найдено название товара");
+      alert(t("product_name_not_found_error"));
       return;
     }
     if (!quantity || isNaN(quantity) || Number(quantity) <= 0) {
-      alert("Ошибка: неверное количество товара");
+      alert(t("invalid_product_quantity_error"));
       return;
     }
 
     const payload = { name, size, color, quantity };
-    console.log("Данные для добавления в корзину:", payload);
+    console.log("Data to add to the cart:", payload);
 
     const action = btn.getAttribute("data-action") || "add-to-cart";
 
     if (action === "add-to-cart") {
-      console.log("Добавление в корзину:", { name, size, color, quantity });
+      console.log("Adding to the cart:", { name, size, color, quantity });
 
       try {
         const res = await fetch(`/add-to-cart/${productId}`, {
@@ -363,17 +444,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const data = await res.json();
         if (data?.cart) {
-          alert("Товар добавлен в корзину!");
+          Swal.fire({
+              html: '<span style="font-size:24px;">🛒</span> ',
+              icon: 'success',
+              showConfirmButton: false,
+              timer: 1000,  // Увеличь до нужного времени (в мс)
+              timerProgressBar: true
+            });
           if (typeof updateCartUI === "function") {
               updateCartUI(data.cart);
           }
-          window.location.href = "/cart";
-        } else {
-          alert("Не удалось добавить товар в корзину");
+
+          setTimeout(() => {
+            window.location.href = "/cart";
+          }, 1000);
+
+          } else {
+          alert(t("product_add_to_cart_failed"));
         }
       } catch (err) {
-        console.error("Ошибка запроса:", err);
-        alert("Ошибка соединения с сервером");
+        console.error(t("request_error")), err;
+        alert(t("server_connection_error"));
       }
     }
 
@@ -394,18 +485,5 @@ document.querySelector("form[action='/update_cart']").addEventListener('submit',
 
 
 
-document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('filter-form');
-    if (!form) {
-    console.warn('Форма с id="filter-form" не найдена');
-    return;
-    }
-    form.addEventListener('submit', function(e) {
-      const stockInput = document.getElementById('stock-input');
-      if (!stockInput.value) {
-        stockInput.disabled = true;
-      }
-    });
-  });
 
 

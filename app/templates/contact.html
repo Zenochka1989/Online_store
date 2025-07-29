@@ -4,16 +4,10 @@
   <meta charset="UTF-8">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Контакты</title>
+  <link rel="stylesheet" href="/static/style.css?v=2">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/css/lightbox.min.css" rel="stylesheet" />
+  <title>Contact us</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      padding: 0;
-      background-color: #f9f9f9;
-      color: #333;
-    }
-
     .container {
       max-width: 1000px;
       margin: 40px auto;
@@ -85,11 +79,11 @@
   {% extends "base.html" %}
   {% block content %}
   <div class="container">
-    <h1 style="color: var(--primary-color);">Свяжитесь с нами</h1>
+    <h1 style="color: var(--primary-color);">{{ translations.contact_us }}</h1>
 
     <div class="contact-info">
       <div class="contact-item" style="color: var(--primary-color); font-size: 20px">
-        <strong>Компания:</strong>
+        <strong>{{ translations.company }}:</strong>
         <a style="color: var(--primary-color);" href="/">
         <input type="text" name="company" value="{{ settings.company or '' }}"
                style="display: flex;
@@ -104,7 +98,7 @@
         </a>
       </div>
       <div class="contact-item" style="color: var(--primary-color); font-size: 20px">
-        <strong>Телефон:</strong>
+        <strong>{{ translations.phone }}:</strong>
           <a style="color: var(--primary-color);" href="tel:{{ settings.contact_phone }}">
             <input type="tel" name="contact_phone" value="{{ settings.contact_phone or '' }}"
             style="display: flex;
@@ -119,7 +113,7 @@
           </a>
       </div>
       <div class="contact-item" style="color: var(--primary-color); font-size: 20px">
-        <strong>Email:</strong>
+        <strong>{{ translations.email }}:</strong>
         <a style="color: var(--primary-color);
                   display: flex;
                   align-items: center;
@@ -134,7 +128,7 @@
         </a>
       </div>
       <div class="contact-item" style="color: var(--primary-color); font-size: 20px">
-        <strong>Адрес:</strong>
+        <strong>{{ translations.company_address }}:</strong>
         <input type="text" name="contact_address" value="{{ settings.contact_address or '' }}"
         style="color: var(--primary-color);
                   display: flex;
@@ -165,9 +159,13 @@
     </div>
   </div>
 
-  <div class="buttons-bottom mt-4">
-    <a style="color: var(--primary-color);" href="/">Перейти на главную страницу</a>
-    <a style="color: var(--primary-color);" href="/logout" class="ms-3">Выйти</a>
+  <div class="buttons-bottom mt-4" style="display: flex; margin-bottom: 40px; justify-content: center; gap: 10px">
+    <a href="/" title="{{ translations.home }}">
+      <i class="fas fa-house"></i>
+    </a>
+    <a href="/logout" class="ms-3" title="{{ translations.logout }}">
+      <i class="fas fa-sign-out-alt"></i>
+    </a>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>

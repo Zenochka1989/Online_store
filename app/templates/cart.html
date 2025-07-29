@@ -3,14 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <title>Корзина</title>
+    <script src="/static/tracking.js?v=20250720" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans&family=Montserrat&family=Rubik&family=Lato&family=PT+Sans&family=Nunito&family=Ubuntu&family=Poppins&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/style.css?v=1.9">
+  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=1.9">
+  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=1.9">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 40px;
-            background-color: #f9f9f9;
-            color: #333;
-        }
-
         h2 {
             color: #444;
             text-align: center;
@@ -76,73 +77,162 @@
         a:hover {
             text-decoration: underline;
         }
+
+        .total-summary {
+          width: fit-content;
+          margin: 20px auto;
+          background-color: #fffbe6;
+          color: #333;
+          padding: 15px 25px;
+          border: 2px solid #ffd666;
+          border-radius: 10px;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          font-size: 20px;
+        }
+
+        .total-summary i {
+          color: #faad14;
+          font-size: 24px;
+        }
+
+        .cart-container {
+          background: rgba(245, 245, 220, 0.1);
+          border: 1px solid #ddd;
+          border-radius: 12px;
+          padding: 30px;
+          width: 90%;
+          max-width: 900px;
+          margin: 0 auto 40px;
+          box-shadow: 0 0 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .delivery-form {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          width: 90%;
+          max-width: 500px;
+          margin: 30px auto;
+          padding: 20px;
+          background-color: rgba(245, 245, 220, 0.1);
+          border-radius: 12px;
+          box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        .delivery-form label {
+          font-weight: bold;
+          margin-bottom: 5px;
+        }
+
+        .delivery-form input,
+        .delivery-form textarea {
+          padding: 10px;
+          font-size: 16px;
+          border: 1px solid #ccc;
+          border-radius: 6px;
+          resize: vertical;
+        }
+
+        .delivery-form button {
+          background-color: var(--primary-color, #4CAF50);
+          color: white;
+          padding: 12px;
+          border: none;
+          border-radius: 6px;
+          cursor: pointer;
+          font-size: 16px;
+        }
+
+        .delivery-form button:hover {
+          background-color: #45a049;
+        }
     </style>
+
 </head>
 
+{% extends "base.html" %}
+{% block content %}
 
-    {% extends "base.html" %}
-    {% block content %}
-
-    <h2 style="color: var(--primary-color);">Корзина</h2>
+    <h2 style="color: var(--primary-color);">{{ translations.cart }}</h2>
     {% if cart_items %}
+      <div class="cart-container">
         <form action="/update_cart" method="post">
             <table id="cart_table">
               <thead>
                 <tr>
-                  <th>Товар</th><th>Размер</th><th>Цвет</th><th>Цена</th><th>Кол-во</th><th>Итого</th>
+                  <th>{{ translations.product }}</th>
+                  <th>{{ translations.size }}</th>
+                  <th>{{ translations.color }}</th>
+                  <th>{{ translations.price }}</th>
+                  <th>{{ translations.quantity }}</th>
+                  <th>{{ translations.total }}</th>
                 </tr>
               </thead>
               <tbody id="cart_items">
                 {% for item in cart_items %}
                   <tr data-key="{{ item.key }}">
-                    <td style="color: var(--primary-color);">{{ item.name }}</td>
-                    <td style="color: var(--primary-color);">{{ item.size if item.size != 'default' else "по умолчанию" }}</td>
-                    <td style="color: var(--primary-color);">{{ item.color if item.color != 'default' else "по умолчанию" }}</td>
-                    <td style="color: var(--primary-color);" class="price">{{ item.price }}</td>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.size if item.size != 'default' else translations.default }}</td>
+                    <td>{{ item.color if item.color != 'default' else translations.default }}</td>
+                    <td class="price">{{ item.price }}</td>
                     <td>
                       <input type="number" class="quantity_input" name="quantities[{{ item.key }}]" value="{{ item.quantity }}" min="1">
                     </td>
-                    <td style="color: var(--primary-color);" class="item_total">{{ item.price * item.quantity }}</td>
+                    <td class="item_total">{{ item.price * item.quantity }}</td>
                   </tr>
                 {% endfor %}
               </tbody>
             </table>
-            <p style="color: var(--primary-color);"><strong>Общая сумма: {{ grand_total }}₽</strong></p>
-            <button type="submit">Обновить корзину</button>
+            <div class="total-summary">
+              <i class="fas fa-wallet"></i>
+              <span><strong>{{ translations.total }}: {{ grand_total }}₽</strong></span>
+            </div>
+            <button type="submit">{{ translations.update_cart }}</button>
         </form>
+      </div>
 
-        <form method="post" action="/clear-cart">
-          <button type="submit">Очистить корзину</button>
-        </form>
+      <form method="post" action="/clear-cart">
+        <button type="submit">{{ translations.clear_cart }}</button>
+      </form>
 
-        <form method="post" action="/checkout">
-            <table>
-                <tr>
-                    <th>Имя</th><th>Адрес доставки</th><th>Телефон</th>
-                </tr>
-                <tr>
-                    <td><input type="text" name="name" required></td>
-                    <td><textarea name="address" required></textarea></td>
-                    <td><input type="tel" name="phone" required></td>
-                </tr>
-            </table>
-          <button type="submit">Оформить доставку</button>
-        </form>
+      <form method="post" action="/checkout" class="delivery-form">
+        <div class="form-floating mb-3">
+            <label for="name">{{ translations.name }}</label>
+            <input type="text" id="name" name="name" placeholder="{{ translations.name }}" required style="width: 450px; margin: 0 auto;">
+        </div>
 
+        <div class="form-floating mb-3">
+            <label for="address">{{ translations.address }}</label>
+            <textarea id="address" name="address" placeholder="{{ translations.address }}" required style="width: 450px; margin: 0 auto;"></textarea>
+        </div>
 
+        <div class="form-floating mb-3">
+            <label for="phone">{{ translations.phone }}</label>
+            <input type="tel" id="phone" name="phone" placeholder="+" required style="width: 450px; margin: 0 auto;">
+        </div>
+        <button type="submit">{{ translations.checkout }}</button>
+      </form>
 
-        <button type="button" data-action="purchase_complete">Завершить покупку</button>
+      <button type="button" data-action="purchase_complete">{{ translations.complete_purchase }}</button>
+
     {% else %}
-        <p style="color: var(--primary-color);" >Корзина пуста.</p>
+        <p style="color: var(--primary-color);">{{ translations.empty_cart }}</p>
     {% endif %}
 
-
-    <div class="buttons-bottom mt-4">
-      <a style="color: var(--primary-color);" href="/">Перейти на главную страницу</a>
-      <a style="color: var(--primary-color);" href="/logout" class="ms-3">Выйти</a>
+    <div class="buttons-bottom mt-4" style="margin-bottom: 40px;">
+      <a href="/" title="{{ translations.home }}">
+        <i class="fas fa-house"></i>
+      </a>
+      <a href="/logout" class="ms-3" title="{{ translations.logout }}">
+        <i class="fas fa-sign-out-alt"></i>
+      </a>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
-    {% endblock %}
+
+{% endblock %}
 
 </html>

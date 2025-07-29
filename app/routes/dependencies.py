@@ -1,5 +1,6 @@
-from app.models import User, Product, ProductSubtype, OrderItem, TrackingEvent
+from app.models import User, Product, ProductSubtype, OrderItem, Order, TrackingEvent
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 from passlib.hash import bcrypt
 from fastapi.security import HTTPBasicCredentials, HTTPBasic
 from fastapi import HTTPException, Request, Depends
@@ -10,6 +11,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 import base64
 from typing import Optional
 import json
+import os
 
 security = HTTPBasic()
 
@@ -146,3 +148,11 @@ def sync_subtypes_from_config(db: Session, config_path="user_settings.json"):
         if not exists:
             db.add(ProductSubtype(name=subtype_name))
     db.commit()
+
+base_dir = os.path.dirname(os.path.abspath(__file__))
+translations_path = os.path.join(base_dir, "..", "translations", "translations.json")
+def get_translations(language_code: str = "ru"):
+    with open(translations_path, "r", encoding="utf-8") as f:
+        all_translations = json.load(f)
+    return all_translations.get(language_code, all_translations["ru"])
+

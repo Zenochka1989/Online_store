@@ -2,7 +2,11 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <title>Интерактивная аналитика</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/static/style.css?v=2">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/css/lightbox.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <title>{{ translations.interactive_analytics }}</title>
   <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
   <style>
     iframe {
@@ -14,18 +18,25 @@
 </head>
 {% extends "base.html" %}
 {% block content %}
-  <h1 style="color: var(--primary-color);">Интерактивные графики</h1>
+  <h1 style="color: var(--primary-color);">{{ translations.interactive_charts }}</h1>
 
-  <h2 style="color: var(--primary-color);">Распределение событий</h2>
+  <h2 style="color: var(--primary-color);">{{ translations.event_distribution }}</h2>
   <div id="event-chart">
     {{ event_chart|safe }}
   </div>
 
 
-  <h2 style="color: var(--primary-color);">Интерактивное Dash-приложение</h2>
+  <h2 style="color: var(--primary-color);">{{ translations.interactive_dash_app }}</h2>
   <iframe src="/dashboard/"></iframe>
 
-  <p style="color: var(--primary-color);"><a href="/">← На главную</a></p>
+    <div class="buttons-bottom mt-4" style="margin-bottom: 40px;">
+      <a href="/" title="{{ translations.home }}">
+        <i class="fas fa-house"></i>
+      </a>
+      <a href="/logout" class="ms-3" title="{{ translations.logout }}">
+        <i class="fas fa-sign-out-alt"></i>
+      </a>
+    </div>
   <script src="/static/tracking.js"></script>
 
 {% endblock %}

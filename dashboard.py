@@ -34,7 +34,6 @@ session = SessionLocal()
 settings = load_settings()
 
 def get_sales_stats(session):
-    # Получаем сумму проданных товаров по продуктам
     product_counts = (
         session.query(Product.name, func.sum(OrderItem.quantity).label('total_quantity'))
         .join(OrderItem, Product.id == OrderItem.product_id)
@@ -47,8 +46,8 @@ def get_sales_stats(session):
 
 def plot_sales_bar(df_sales):
     fig = px.bar(df_sales, x='product_name', y='total_quantity',
-                 title='Продажи товаров',
-                 labels={'product_name': 'Товар', 'total_quantity': 'Количество проданных единиц'})
+                 title='Sales of products',
+                 labels={'product_name': 'Product', 'total_quantity': 'Number of units sold'})
     return fig
 
 
@@ -107,15 +106,15 @@ def plot_abandoned_carts(abandoned_count, total_cart_users):
     confirmed_count = total_cart_users - abandoned_count
 
     if abandoned_count == 0 and confirmed_count == 0:
-        print("Нет данных для отображения графика.")
+        print("No data to display the graph.")
         return None
 
     fig = go.Figure(go.Pie(
-        labels=['Оформили заказ', 'Бросили корзину'],
+        labels=['Placed an order', 'They threw the cart'],
         values=[confirmed_count, abandoned_count],
         hole=0.4
     ))
-    fig.update_layout(title_text='Статистика брошенных корзин')
+    fig.update_layout(title_text='Statistics of abandoned cart')
     return fig
 
 
@@ -151,8 +150,8 @@ def plot_monthly_revenue(orders_df):
         monthly_revenue,
         x='order_month',
         y='revenue',
-        title='Общая выручка по месяцам',
-        labels={'order_month': 'Месяц', 'revenue': 'Доход'},
+        title='Total revenue by months',
+        labels={'order_month': 'Month', 'revenue': 'Revenue'},
         color='revenue',
         color_continuous_scale='Blues'
     )
@@ -175,8 +174,8 @@ def plot_cohort_heatmap(df):
 
     fig = px.imshow(cohort_percent,
                     text_auto=True,
-                    labels=dict(x="Месяц с момента регистрации", y="Когорта", color="Retention"),
-                    title="Когортный анализ удержания пользователей")
+                    labels=dict(x="One month from the moment of registration", y="Cohort", color="Retention"),
+                    title="Cohort analysis of user retention")
     return fig, cohort_percent_str
 
 
@@ -198,8 +197,8 @@ def plot_retention_curve(df):
         y='retention',
         color='cohort_month',
         markers=True,
-        title="График Retention по когортам",
-        labels={'cohort_index': 'Месяц', 'retention': 'Retention'}
+        title="Cohort retention graph",
+        labels={'cohort_index': 'Month', 'retention': 'Retention'}
     )
     return fig, retention_long
 
@@ -219,8 +218,8 @@ def plot_ltv(df):
         y='revenue',
         color='cohort_month',
         markers=True,
-        title='LTV по когортам',
-        labels={'cohort_index': 'Месяц', 'revenue': 'LTV'}
+        title='LTV by cohorts',
+        labels={'cohort_index': 'Month', 'revenue': 'LTV'}
     )
     return fig, ltv_data
 
@@ -237,7 +236,6 @@ def safe_parse_data(x):
 
 
 def infer_event_type(row):
-    # Примерная логика определения event_type по другим ключам
     if row['page'] == '/cart':
         return 'add_to_cart'
     elif row['page'] == '/success':
@@ -250,9 +248,7 @@ def infer_event_type(row):
 
 def load_data():
     df = pd.read_sql("SELECT * FROM tracking_events", con=engine)
-    print("До парсинга:", df["data"].iloc[0])
     df["data"] = df["data"].apply(safe_parse_data)
-    print("После парсинга:", df["data"].iloc[0])
 
     all_keys = set()
     df["data"].dropna().apply(lambda d: all_keys.update(d.keys()))
@@ -269,16 +265,13 @@ def load_data():
 
     return df
 
-# Загрузка данных
 df = load_data()
 print(df.head(10))
-print(df["country"].value_counts(dropna=False))
 
 
-# График по времени посещений
-fig1 = px.histogram(df, x="timestamp", title="График посещений по времени", marginal="box", hover_data=df)
+fig1 = px.histogram(df, x="timestamp", title="Schedule of visits by time", marginal="box", hover_data=df)
 
-# График географии
+
 country_counts = df["country"].value_counts().reset_index()
 country_counts.columns = ["country", "count"]
 fig2 = px.choropleth(
@@ -287,10 +280,9 @@ fig2 = px.choropleth(
     locationmode="country names",
     color="count",
     color_continuous_scale="Viridis",
-    title="География посещений"
+    title="Geography of visits"
 )
 
-# Анализ кликов на страницы "download" и "payment"
 click_types = ['add_to_cart', 'product_view', 'payment']
 filtered_df = df[df["event_type"].isin(click_types)]
 click_counts = (
@@ -309,7 +301,7 @@ fig3 = px.bar(
     x="timestamp",
     y="count",
     color="event_type",
-    title="Клики по страницам 'Оплата' по дням"
+    title="Clicks on pages 'Payment' by days"
 )
 
 
@@ -318,8 +310,8 @@ fig4 = px.histogram(
     filtered_df_page,
     x="page",
     color="page",
-    title="Распределение кликов по страницам",
-    labels={"page": "Страница", "count": "Количество кликов"},
+    title="Distribution of clicks by pages",
+    labels={"page": "Page", "count": "Number of clicks"},
 )
 
 
@@ -338,10 +330,10 @@ def calculate_conversion(df):
 conversion_rate, n_converted, n_visits = calculate_conversion(df)
 
 conversion_text = html.Div([
-    html.H3("Конверсия из визитов в оплату"),
-    html.P(f"Всего посетителей: {n_visits}"),
-    html.P(f"Совершили оплату: {n_converted}"),
-    html.P(f"Конверсия: {conversion_rate}%")
+    html.H3("Conversion of visits and payment"),
+    html.P(f"Total visitors: {n_visits}"),
+    html.P(f"Made a payment: {n_converted}"),
+    html.P(f"Conversion: {conversion_rate}%")
 ])
 
 product_counts = (
@@ -358,8 +350,8 @@ fig_orders = px.bar(
     df,
     x="product_name",
     y="quantity",
-    title="Наиболее покупаемые товары",
-    labels={"product_name": "Товар", "quantity": "Кол-во продано"}
+    title="Most purchased products",
+    labels={"product_name": "Product", "quantity": "Quantity sold"}
 )
 
 
@@ -367,7 +359,7 @@ abandoned_users, users_with_carts = get_abandoned_carts(session)
 if users_with_carts > 0:
     fig_abandoned = plot_abandoned_carts(abandoned_users, users_with_carts)
 else:
-    print("Нет пользователей с корзинами.")
+    print("There are no users with carts.")
 
 print(f"Abandoned count: {abandoned_users}")
 print(f"Total cart users: {users_with_carts}")
@@ -385,7 +377,7 @@ fig_cohort, cohort_percent_str = plot_cohort_heatmap(df_cohort)
 fig_retention, retention_str = plot_retention_curve(df_cohort)
 fig_ltv, ltv_str = plot_ltv(df_cohort)
 fig_monthly_revenue = plot_monthly_revenue(df_cohort)
-print(f"Cohort perctnt: {cohort_percent_str.head()}")
+print(f"Cohort percent: {cohort_percent_str.head()}")
 print(f"Retention: {retention_str.head()}")
 print(f"LTV: {ltv_str.head()}")
 
@@ -394,7 +386,7 @@ print(f"LTV: {ltv_str.head()}")
 
 # Layout Dash
 dash_app.layout = html.Div([
-    html.H1("Аналитика поведения пользователей"),
+    html.H1("User behavior analytics"),
     dcc.Graph(figure=fig1),
     dcc.Graph(figure=fig2),
     dcc.Graph(figure=fig3),
@@ -413,7 +405,7 @@ dash_app.layout = html.Div([
 
 
 # app.layout = html.Div([
-#     html.H1("Аналитика поведения пользователей"),
+#     html.H1("User behavior analytics"),
 #     dcc.Graph(figure=fig1),
 #     dcc.Graph(figure=fig2),
 #     dcc.Graph(figure=fig3),

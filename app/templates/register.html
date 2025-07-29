@@ -2,9 +2,12 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Регистрация</title>
-    <link rel="stylesheet" href="/static/bootstrap.min.css?v=1.9">
+    <title>{{ translations.registration }}</title>
+    <link rel="stylesheet" href="/static/bootstrap.min.css?v=2">
     <script src="https://unpkg.com/inputmask@5.0.8/dist/inputmask.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/css/lightbox.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <style>
         .card.custom-bg {
             background: rgba(255, 255, 255, 0.1);
@@ -30,7 +33,7 @@
     <div class="container mt-5">
         <div class="card custom-bg mx-auto" style="max-width: 500px;">
             <div class="card-body">
-                <h3 class="card-title text-center mb-4" style="color: var(--primary-color);">Регистрация</h3>
+                <h3 class="card-title text-center mb-4" style="color: var(--primary-color);">{{ translations.registration }}</h3>
 
                 {% if message %}
                     <div class="alert alert-success">{{ message }}</div>
@@ -40,15 +43,15 @@
                     <div class="form-floating mb-3">
                         <input type="text" class="form-control {% if errors and errors.username %}is-invalid{% endif %}" id="username" name="username"
                                placeholder="Логин" value="{{ form_data.username if form_data else '' }}" required>
-                        <label for="username">Логин</label>
+                        <label for="username">{{ translations.username }}</label>
                         {% if errors and errors.username %}
                           <div class="invalid-feedback">{{ errors.username }}</div>
                         {% endif %}
                     </div>
 
                     <div class="form-floating mb-3">
-                        <input type="password" class="form-control {% if errors and errors.password %}is-invalid{% endif %}" id="password" name="password" placeholder="Пароль" required>
-                        <label for="password">Пароль</label>
+                        <input type="password" class="form-control {% if errors and errors.password %}is-invalid{% endif %}" id="password" name="password" placeholder="{{ translations.password }}" required>
+                        <label for="password">{{ translations.password }}</label>
                         {% if errors and errors.password %}
                           <div class="invalid-feedback">{{ errors.password }}</div>
                         {% endif %}
@@ -56,37 +59,47 @@
 
                     <div class="form-floating mb-3">
                         <input type="email" class="form-control {% if errors and errors.email %}is-invalid{% endif %}" id="email" name="email"
-                               placeholder="Email" value="{{ form_data.email if form_data else '' }}" required>
-                        <label for="email">Email</label>
+                               placeholder="{{ translations.email }}" value="{{ form_data.email if form_data else '' }}" required>
+                        <label for="email">{{ translations.email }}</label>
                         {% if errors and errors.email %}
                           <div class="invalid-feedback">{{ errors.email }}</div>
                         {% endif %}
                     </div>
 
                     <div class="mb-3">
-                        <label for="country" class="form-label" style="color: var(--primary-color);">Страна</label>
+                        <label for="country" class="form-label" style="color: var(--primary-color);">{{ translations.country }}</label>
                         <select name="country" id="country" class="form-select" onchange="applyPhoneMask()" required>
-                            <option value="" disabled {% if not form_data or not form_data.country %}selected{% endif %}>Выберите страну</option>
-                            <option value="+7" data-mask="+7 (999) 999-99-99" {% if form_data and form_data.country=='+7' %}selected{% endif %}>🇷🇺 Россия</option>
-                            <option value="+380" data-mask="+380 (99) 999-99-99" {% if form_data and form_data.country=='+380' %}selected{% endif %}>🇺🇦 Украина</option>
-                            <option value="+375" data-mask="+375 (99) 999-99-99" {% if form_data and form_data.country=='+375' %}selected{% endif %}>🇧🇾 Беларусь</option>
-                            <option value="+48" data-mask="+48 999-999-999" {% if form_data and form_data.country=='+48' %}selected{% endif %}>🇵🇱 Польша</option>
-                            <option value="+1" data-mask="+1 (999) 999-9999" {% if form_data and form_data.country=='+1' %}selected{% endif %}>🇺🇸 США</option>
-                            <option value="+44" data-mask="+44 9999 999999" {% if form_data and form_data.country=='+44' %}selected{% endif %}>🇬🇧 Великобритания</option>
+                            <option value="" disabled {% if not form_data or not form_data.country %}selected{% endif %}>{{ translations.select_country }}</option>
+                            <option value="+48" data-mask="+48 999-999-999" {% if form_data and form_data.country=='+48' %}selected{% endif %}>🇵🇱 {{ translations.poland }}</option>
+                            <option value="+1" data-mask="+1 (999) 999-9999" {% if form_data and form_data.country=='+1' %}selected{% endif %}>🇺🇸 {{ translations.usa }}</option>
+                            <option value="+44" data-mask="+44 9999 999999" {% if form_data and form_data.country=='+44' %}selected{% endif %}>🇬🇧 {{ translations.uk }}</option>
+                            <option value="+375" data-mask="+375 (99) 999-99-99" {% if form_data and form_data.country=='+375' %}selected{% endif %}>🇧🇾 {{ translations.belarus }}</option>
+                            <option value="+380" data-mask="+380 (99) 999-99-99" {% if form_data and form_data.country=='+380' %}selected{% endif %}>🇺🇦 {{ translations.ukraine }}</option>
+                            <option value="+7" data-mask="+7 (999) 999-99-99" {% if form_data and form_data.country=='+7' %}selected{% endif %}>🇷🇺 {{ translations.russia }}</option>
+                            <option value="+33" data-mask="+33 9 99 99 99 99" {% if form_data and form_data.country=='+33' %}selected{% endif %}>🇫🇷 {{ translations.france }}</option>
+                            <option value="+39" data-mask="+39 999 999 9999" {% if form_data and form_data.country=='+39' %}selected{% endif %}>🇮🇹 {{ translations.italy }}</option>
+                            <option value="+34" data-mask="+34 999 999 999" {% if form_data and form_data.country=='+34' %}selected{% endif %}>🇪🇸 {{ translations.spain }}</option>
+                            <option value="+49" data-mask="+49 9999 9999999" {% if form_data and form_data.country=='+49' %}selected{% endif %}>🇩🇪 {{ translations.germany }}</option>
+                            <option value="+82" data-mask="+82 10 9999 9999" {% if form_data and form_data.country=='+82' %}selected{% endif %}>🇰🇷 {{ translations.south_korea }}</option>
+                            <option value="+351" data-mask="+351 999 999 999" {% if form_data and form_data.country=='+351' %}selected{% endif %}>🇵🇹 {{ translations.portugal }}</option>
+                            <option value="+31" data-mask="+31 6 99999999" {% if form_data and form_data.country=='+31' %}selected{% endif %}>🇳🇱 {{ translations.netherlands }}</option>
+                            <option value="+81" data-mask="+81 90 9999 9999" {% if form_data and form_data.country=='+81' %}selected{% endif %}>🇯🇵 {{ translations.japan }}</option>
+                            <option value="+86" data-mask="+86 139 9999 9999" {% if form_data and form_data.country=='+86' %}selected{% endif %}>🇨🇳 {{ translations.china }}</option>
+                            <option value="+420" data-mask="+420 999 999 999" {% if form_data and form_data.country=='+420' %}selected{% endif %}>🇨🇿 {{ translations.czech_republic }}</option>
                         </select>
                     </div>
 
                     <div class="mb-3">
-                        <label for="phone" class="form-label" style="color: var(--primary-color);">Телефон</label>
+                        <label for="phone" class="form-label" style="color: var(--primary-color);">{{ translations.phone }}</label>
                         <input type="tel" name="phone" id="phone"
                                value="{{ form_data.phone if form_data else '' }}"
-                               class="form-control {% if errors and errors.phone %}is-invalid{% endif %}" placeholder="Выберите страну выше" required>
+                               class="form-control {% if errors and errors.phone %}is-invalid{% endif %}" placeholder="{{ translations.select_country_above }}" required>
                         {% if errors and errors.phone %}
                             <div class="invalid-feedback">{{ errors.phone }}</div>
                         {% endif %}
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100">Зарегистрироваться</button>
+                    <button type="submit" class="btn btn-primary w-100">{{ translations.register }}</button>
                 </form>
             </div>
         </div>
@@ -112,13 +125,16 @@
             }
         }
 
-        // Применить маску при загрузке, если страна уже выбрана
         window.onload = applyPhoneMask;
     </script>
 
-    <div class="buttons-bottom mt-4">
-      <a style="color: var(--primary-color);" href="/">Перейти на главную страницу</a>
-      <a style="color: var(--primary-color);" href="/logout" class="ms-3">Выйти</a>
+    <div class="buttons-bottom mt-4" style="display: flex; margin-bottom: 40px; justify-content: center; gap: 10px">
+      <a href="/" title="Главная">
+        <i class="fas fa-house"></i>
+      </a>
+      <a href="/logout" class="ms-3" title="Выйти">
+        <i class="fas fa-sign-out-alt"></i>
+      </a>
     </div>
 </div>
 {% endblock %}
