@@ -3,29 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <title>Title</title>
-    <link rel="stylesheet" href="/static/style.css?v=1.8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/static/style.css?v=2">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/css/lightbox.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 
   {% extends "base.html" %}
 
   {% block content %}
-  <h2 style="padding-left: 20px; color: var(--primary-color);">Добавить товар </h2>
+  <h2 style="padding-left: 20px; color: var(--primary-color);">{{ translations.add_product }} </h2>
   <form class="add-product-form" action="/admin/add-product" method="post" enctype="multipart/form-data" style="padding-left: 20px;">
-      <label style="color: var(--primary-color);">Название:
+      <label style="color: var(--primary-color);">{{ translations.name_title }}:
         <input type="text" name="name" required>
       </label>
-      <label style="color: var(--primary-color);">Цена:
+      <label style="color: var(--primary-color);">{{ translations.price }}:
         <input type="number" name="price" required>
       </label>
-      <label style="color: var(--primary-color);">Изображение:
+      <label style="color: var(--primary-color);">{{ translations.image }}:
         <input type="file" name="images" accept="image/*" multiple required>
       </label>
-      <label style="color: var(--primary-color);">Описание:
+      <label style="color: var(--primary-color);">{{ translations.description }}:
         <textarea name="description"></textarea>
       </label>
-      <label style="color: var(--primary-color);">Размер:
+      <label style="color: var(--primary-color);">{{ translations.size }}:
         <select name="size" class="large-select" required>
-          <option value="">Выберите размер</option>
+          <option value="">{{ translations.select_size }}</option>
           <option value="S">S</option>
           <option value="M">M</option>
           <option value="L">L</option>
@@ -33,19 +36,22 @@
           <option value="XXL">XXL</option>
         </select>
       </label>
-      <label style="color: var(--primary-color);">Цвет:
+      <label style="color: var(--primary-color);">{{ translations.color }}:
         <select name="color" class="large-select" required>
-          <option value="">Выберите цвет</option>
-          <option value="Красный">Красный</option>
-          <option value="Синий">Синий</option>
-          <option value="Зелёный">Зелёный</option>
-          <option value="Белый">Белый</option>
-          <option value="Черный">Черный</option>
-          <option value="Фиолетовый">Фиолетовый</option>
+          <option value="">{{ translations.select_color }}</option>
+          <option value="red">{{ translations.red }}</option>
+          <option value="blue">{{ translations.blue }}</option>
+          <option value="green">{{ translations.green }}</option>
+          <option value="white">{{ translations.white }}</option>
+          <option value="black">{{ translations.black }}</option>
+          <option value="purple">{{ translations.purple }}</option>
+          <option value="brown">{{ translations.brown }}</option>
+          <option value="orange">{{ translations.orange }}</option>
+          <option value="yellow">{{ translations.yellow }}</option>
         </select>
       </label>
 
-        <label style="color: var(--primary-color);">Подтип:
+        <label style="color: var(--primary-color);">{{ translations.product_subtype }}:
           <select name="subtype_id" required>
             {% for subtype in subtypes %}
               <option value="{{ subtype.id }}">{{ subtype.name }}</option>
@@ -53,13 +59,20 @@
           </select>
         </label>
 
-      <label style="color: var(--primary-color);">Количество на складе:
+      <label style="color: var(--primary-color);">{{ translations.stock_quantity }}:
         <input type="number" name="stock" min="0">
       </label>
-      <button type="submit">Добавить</button>
+      <button type="submit">{{ translations.add }}</button>
   </form>
 
-  <p><a style="color: var(--primary-color);" href="/">Назад на главную</a></p>
+    <div class="buttons-bottom mt-4" style="margin-bottom: 40px;">
+      <a href="/" title="{{ translations.home }}">
+        <i class="fas fa-house"></i>
+      </a>
+      <a href="/logout" class="ms-3" title="{{ translations.logout }}">
+        <i class="fas fa-sign-out-alt"></i>
+      </a>
+    </div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
   <script src="/static/tracking.js"></script>
   {% endblock %}

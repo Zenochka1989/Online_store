@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/static/style.css?v=1.9">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/css/lightbox.min.css" rel="stylesheet" />
-    <title>Description</title>
+    <title>{{ translations.description }}</title>
 </head>
   {% extends "base.html" %}
 
@@ -24,13 +24,13 @@
       <h3 class="product-name" style="color: var(--primary-color);">{{ p.name }}</h3>
 
       <p style="color: var(--primary-color);">{{ p.description }}</p>
-      <p style="color: var(--primary-color);"><strong>Цена: {{ p.price }} ₽</strong></p>
+      <p style="color: var(--primary-color);"><strong>{{ translations.price }}: {{ p.price }} ₽</strong></p>
 
 
         <input type="hidden" name="product_id" value="{{ p.id }}">
 
         {% if p.size %}
-          <label>Размер:
+          <label>{{ translations.size }}:
             <select name="size">
               {% for size in p.size.split(',') %}
                 <option value="{{ size }}">{{ size }}</option>
@@ -40,23 +40,23 @@
         {% endif %}
 
         {% if p.color %}
-          <label>Цвет:
+          <label>{{ translations.color }}:
             <select name="color">
               {% for color in p.color.split(',') %}
-                <option value="{{ color }}">{{ color }}</option>
+                <option value="{{ color }}">{{ translations[color]|default(color) }}</option>
               {% endfor %}
             </select>
           </label>
         {% endif %}
 
-        <label>Количество:
+        <label>{{ translations.quantity }}:
           <input type="number" name="quantity" min="1" value="1">
         </label>
 
-        <button class="add-to-cart-btn" data-id="{{ p.id }}">🛒 В корзину</button>
+        <button class="add-to-cart-btn" data-id="{{ p.id }}">🛒 {{ translations.add_to_cart }}</button>
 
-      <div class="buttons-bottom mt-4">
-        <a href="/catalog">← Вернуться в каталог</a>
+      <div class="buttons-bottom mt-4" style="margin-top: 40px; margin-bottom: 20px;">
+        <a href="/catalog">← 🛍️{{ translations.return_to_catalog }}</a>
       </div>
     </div>
   {% endblock %}

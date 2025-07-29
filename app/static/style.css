@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Open+Sans:wght@400;600&display=swap');
 
-.filters-wrapper {
+/*.filters-wrapper {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -42,7 +42,7 @@
 
 .filters-wrapper button:hover {
   background-color: #a97c7c;
-}
+}*/
 
 
 
@@ -155,12 +155,13 @@ body::before {
 }
 
 
-.buttons-bottom {
+.buttons-bottom mt-4 {
   margin-top: 5px; /* увеличивает отступ сверху */
   text-align: center;
+  margin-bottom: 40px;
 }
 
-.buttons-bottom a {
+.buttons-bottom mt-4 a {
   display: inline-block;
   margin: 0 10px;
   padding: 10px 20px;
@@ -172,7 +173,7 @@ body::before {
   gap: 15px;
 }
 
-.buttons-bottom a:hover {
+.buttons-bottom mt-4 a:hover {
   background: #40E0D0;
 }
 
@@ -545,4 +546,81 @@ form.add-product-form button:hover {
 
 .favorite-btn:hover {
   color: red;
+}
+
+
+
+
+.search-form {
+  display: flex;
+  justify-content: center;
+  margin: 20px auto;
+}
+
+.search-input-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+}
+
+.search-input-wrapper input[type="text"] {
+  width: 100%;
+  padding: 10px 40px 10px 14px;;
+  font-size: 15px;
+  border: 1.5px solid var(--primary-color);
+  border-radius: 25px;
+  outline: none;
+  transition: 0.3s ease;
+  background-color: #fff;
+  color: #333;
+  height: 40px;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+}
+
+.search-input-wrapper input[type="text"]:focus + .search-btn {
+  box-shadow: 0 0 8px rgba(128, 0, 0, 0.4); /* бордовый свет */
+  border-color: rgba(128, 0, 0, 0.8); /* потемнее при фокусе */
+  transform: translateY(-50%) scale(1.2);
+}
+
+.search-input-wrapper input[type="text"]::placeholder {
+  color: #999;
+}
+
+.search-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  transition: transform 0.3s ease;
+}
+
+.product-row {
+  display: flex;
+  flex-direction: column; /* 👉 вертикальное расположение */
+  align-items: center;     /* 👉 центрирование по горизонтали */
+  gap: 30px;
+  padding: 20px 0;
+}
+
+.small-card {
+  width: 300px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.05);
+  transition: box-shadow 0.3s ease;
+}
+
+.small-card img {
+  max-height: 150px;
 }

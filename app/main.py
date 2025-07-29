@@ -7,11 +7,11 @@ from fastapi.security import HTTPBasic
 from fastapi.templating import Jinja2Templates
 from fastapi.exceptions import RequestValidationError
 from starlette.status import HTTP_422_UNPROCESSABLE_ENTITY
-from app.routes import shop
+from app.routes import shop, admin_router
 from app.db import SessionLocal
 from app.routes.schemas import RegisterForm, TrackingEventCreate
 from app.models import User, Product, Favorite, Subtype, ProductSubtype, Order, OrderItem, TrackingEvent
-from app.routes.dependencies import get_db, get_current_user_optional, current_admin, load_settings, save_settings, sync_subtypes_from_config
+from app.routes.dependencies import get_db, get_current_user_optional, current_admin, load_settings, save_settings, get_translations, update_product_popularity, sync_subtypes_from_config
 from app.security import verify_password, hash_password, create_reset_token, verify_reset_token, send_reset_email
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.wsgi import WSGIMiddleware
@@ -44,6 +44,7 @@ security = HTTPBasic()
 app.add_middleware(SessionMiddleware, secret_key="6iul1989")
 templates = Jinja2Templates(directory="app/templates")
 app.include_router(shop.router)
+app.include_router(admin_router.admin_router)
 logger = logging.getLogger(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -60,13 +61,9 @@ stripe.api_key = STRIPE_SECRET_KEY
 MAX_SIZE = 300
 
 def url_with_filters(request: Request, new_filters: dict):
-    # Копируем текущие query параметры
     query_params = dict(request.query_params)
-    # Обновляем новыми фильтрами
     query_params.update(new_filters)
-    # Формируем новую строку параметров
     query_params = {k: v for k, v in query_params.items() if v}
-    # Формируем строку запроса
     query_string = urlencode(query_params)
     return f"/catalog?{query_string}" if query_string else "/catalog"
 
@@ -77,12 +74,10 @@ async def save_and_resize(file: UploadFile, filename: str) -> str:
     os.makedirs(IMAGE_DIR, exist_ok=True)
     path = os.path.join(IMAGE_DIR, filename)
 
-    # Сначала сохраните загруженный файл во временный буфер
     contents = await file.read()
     with open(path, "wb") as buffer:
         buffer.write(contents)
 
-    # Открываем изображение из сохранённого файла
     with Image.open(path) as img:
         width, height = img.size
         print(f"Original size: {width}x{height}")
@@ -90,7 +85,6 @@ async def save_and_resize(file: UploadFile, filename: str) -> str:
             scaling_factor = min(MAX_SIZE / width, MAX_SIZE / height)
             new_size = (int(width * scaling_factor), int(height * scaling_factor))
             print(f"Resizing to: {new_size}")
-            # Используем правильный метод ресэмплинга для вашей версии Pillow
             if hasattr(Image, "Resampling"):
                 RESAMPLE = Image.Resampling.LANCZOS
             else:
@@ -119,7 +113,8 @@ async def update_settings(
         telegram_contact: str = Form(None),
         facebook_contact: str = Form(None),
 
-        product_subtypes_raw: str = Form("")
+        product_subtypes_raw: str = Form(""),
+        language: str = Form(...)
 ):
     settings = load_settings()
     settings["theme"] = theme
@@ -145,6 +140,8 @@ async def update_settings(
 
     if fon_image and fon_image.filename:
         settings["fon_image"] = await save_and_resize(fon_image, fon_image.filename)
+    else:
+        settings["fon_image"] = []
 
     settings["contact_email"] = contact_email
     settings["contact_phone"] = contact_phone
@@ -156,6 +153,7 @@ async def update_settings(
     settings["facebook_contact"] = facebook_contact
     product_subtypes = [line.strip() for line in product_subtypes_raw.splitlines() if line.strip()]
     settings["product_subtypes"] = product_subtypes
+    settings["language"] = language
 
     save_settings(settings)
     return RedirectResponse("/", status_code=303)
@@ -199,17 +197,33 @@ def homepage(
     user: User = Depends(get_current_user_optional),
     page: int = Query(1, ge=1),
     limit: int = Query(10, ge=1),
+    sort: str = Query("", alias="sort")
 ):
     user_favorites = set()
     if user:
         fav_records = db.query(Favorite).filter(Favorite.user_id == user.id).all()
         user_favorites = {fav.product_id for fav in fav_records}
-    products = db.query(Product).filter(Product.is_deleted == False).all()
-    query_set = db.query(Product)
+
+    query_set = db.query(Product).filter(Product.is_deleted == False)
+
+    if sort == "price_asc":
+        query_set = query_set.order_by(asc(Product.price))
+    elif sort == "price_desc":
+        query_set = query_set.order_by(desc(Product.price))
+    elif sort == "popularity_desc":
+        query_set = query_set.order_by(desc(Product.popularity))
+    else:
+        query_set = query_set.order_by(Product.id)
+
     total = query_set.count()
+    skip = (page - 1) * limit
+    products = query_set.offset(skip).limit(limit).all()
     pages = (total + limit - 1) // limit
+
     logged_out = request.query_params.get("logged_out")
     settings = load_settings()
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
     return templates.TemplateResponse("home.html", {
         "request": request,
         "user": user,
@@ -219,14 +233,38 @@ def homepage(
         "settings": settings,
         "page": page,
         "pages": pages,
-        "user_favorites": user_favorites
+        "user_favorites": user_favorites,
+        "translations": translations,
+        "sort": sort
     })
 
 @app.get("/admin/add-product")
 def form_add_product(request: Request, db: Session = Depends(get_db), user: User = Depends(current_admin)):
-    subtypes = db.query(ProductSubtype).all()
     settings = load_settings()
-    return templates.TemplateResponse("add_product.html", {"request": request, "settings": settings, "user": user, "subtypes": subtypes})
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
+
+    json_subtypes = settings.get("product_subtypes", [])
+
+    existing_subtypes = db.query(ProductSubtype.name).all()
+    existing_names = {s.name for s in existing_subtypes}
+
+    for name in json_subtypes:
+        if name not in existing_names:
+            new_subtype = ProductSubtype(name=name)
+            db.add(new_subtype)
+
+    db.commit()
+
+    subtypes = db.query(ProductSubtype).all()
+
+    return templates.TemplateResponse("add_product.html", {
+        "request": request,
+        "settings": settings,
+        "user": user,
+        "subtypes": subtypes,
+        "translations": translations
+    })
 
 
 @app.post("/admin/add-product")
@@ -240,7 +278,7 @@ async def add_product(
     images: List[UploadFile] = File(...),
     db: Session = Depends(get_db),
     subtype_id: int = Form(...),
-    user: User = Depends(current_admin)
+    popularity: int = Form(0)
 ):
     filenames = []
     for image in images:
@@ -276,13 +314,15 @@ async def add_product(
         color=color,
         stock=stock,
         product_subtype=subtype,
-        is_deleted=False
+        is_deleted=False,
+        popularity=0
     )
     db.add(new_product)
     db.commit()
     db.refresh(new_product)
 
     return RedirectResponse(url="/", status_code=303)
+
 
 @app.get("/catalog", response_class=HTMLResponse)
 def catalog_view(
@@ -295,16 +335,22 @@ def catalog_view(
     page: int = Query(1, ge=1),
     limit: int = Query(10, ge=1),
     sort: str = Query("", alias="sort"),
-    price_min: float = Query(None),
-    price_max: float = Query(None),
+    price_min: Optional[str] = Query(None),
+    price_max: Optional[str] = Query(None),
     stock: Optional[str] = Query(None),
     search: str = "",
     subtype: str = ""
 ):
     settings = load_settings()
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
+
     skip = (page - 1) * limit
     query_set = db.query(Product)
 
+    user_favorites = set()
+    if user:
+        user_favorites = {f.product_id for f in user.favorites}
 
     if subtype:
         query_set = query_set.join(Product.product_subtype).filter(ProductSubtype.name == subtype)
@@ -324,11 +370,21 @@ def catalog_view(
             )
         )
 
+    def parse_price(value: Optional[str]) -> Optional[float]:
+        if value is None or value.strip() == "":
+            return None
+        try:
+            return float(value)
+        except ValueError:
+            raise HTTPException(status_code=422, detail=f"Некорректное число: {value}")
 
-    if price_min is not None:
-        query_set = query_set.filter(Product.price >= price_min)
-    if price_max is not None:
-        query_set = query_set.filter(Product.price <= price_max)
+    price_min_f = parse_price(price_min)
+    price_max_f = parse_price(price_max)
+
+    if price_min_f is not None:
+        query_set = query_set.filter(Product.price >= price_min_f)
+    if price_max_f is not None:
+        query_set = query_set.filter(Product.price <= price_max_f)
 
     if sort == "price_asc":
         query_set = query_set.order_by(asc(Product.price))
@@ -342,7 +398,7 @@ def catalog_view(
     base_query = query_set
     all_variants = base_query.all()
 
-    # Фильтрация продуктов по цвету/размеру через ProductVariant
+
     if color:
         product_ids_with_color = {
             v.id for v in db.query(Product).filter_by(color=color).all()
@@ -395,7 +451,9 @@ def catalog_view(
             "all_colors": all_colors,
             "stock": stock,
             "settings": settings,
-            "selected_subtype": selected_subtype
+            "selected_subtype": selected_subtype,
+            "user_favorites": user_favorites,
+            "translations": translations
         })
 
 
@@ -409,28 +467,58 @@ async def get_products(
     user: User = Depends(get_current_user_optional)
 ):
     settings = load_settings()
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
     query = db.query(Product)
     if q:
         query = query.filter(or_(Product.name.contains(q), Product.description.contains(q)))
     products = query.offset(skip).limit(limit).all()
     total = query.count()
-    return {"products": products, "total": total, "user": user, "settings": settings}
+    return {
+            "products": products,
+            "total": total,
+            "user": user,
+            "settings": settings,
+            "translations": translations
+           }
 
+
+@app.get("/profile")
+def set_profile(request: Request, user: User = Depends(get_current_user_optional)):
+    settings = load_settings()
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
+    return templates.TemplateResponse("profile.html", {
+        "request": request,
+        "settings": settings,
+        "user": user,
+        "translations": translations
+    })
 
 
 @app.get("/logout")
 def logout(request: Request, user: User = Depends(get_current_user_optional)):
     settings = load_settings()
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
     request.session.clear()
-    return templates.TemplateResponse("login.html", {"request": request, "user": user, "settings": settings})
+    return templates.TemplateResponse("login.html", {
+        "request": request,
+        "user": user,
+        "settings": settings,
+        "translations": translations
+    })
 
 @app.get("/login", response_class=HTMLResponse)
 async def login_get(request: Request, user: User = Depends(get_current_user_optional)):
     settings = load_settings()
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
     return templates.TemplateResponse("login.html", {
         "request": request,
         "settings": settings,
-        "user": user
+        "user": user,
+        "translations": translations
     })
 
 @app.post("/login")
@@ -446,7 +534,14 @@ async def login_post(request: Request, username: str = Form(...), password: str 
 @app.get("/forgot_password", response_class=HTMLResponse)
 async def forgot_password_get(request: Request, user: User = Depends(get_current_user_optional)):
     settings = load_settings()
-    return templates.TemplateResponse("forgot_password.html", {"request": request, "settings": settings, "user": user})
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
+    return templates.TemplateResponse("forgot_password.html", {
+        "request": request,
+        "settings": settings,
+        "user": user,
+        "translations": translations
+    })
 
 
 @app.post("/forgot_password")
@@ -470,7 +565,15 @@ async def forgot_password_post(
 @app.get("/reset-password", response_class=HTMLResponse)
 async def reset_password_get(request: Request, token: str, user: User = Depends(get_current_user_optional)):
     settings = load_settings()
-    return templates.TemplateResponse("reset_password.html", {"request": request, "token": token, "settings": settings, "user": user})
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
+    return templates.TemplateResponse("reset_password.html", {
+        "request": request,
+        "token": token,
+        "settings": settings,
+        "user": user,
+        "translations": translations
+    })
 
 
 @app.post("/reset-password")
@@ -487,7 +590,15 @@ async def reset_password_post(token: str = Form(...), new_password: str = Form(.
 @app.get("/register", response_class=HTMLResponse)
 async def get_register(request: Request, user: User = Depends(get_current_user_optional)):
     settings = load_settings()
-    return templates.TemplateResponse("register.html", {"request": request, "errors": None, "settings": settings, "user": user})
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
+    return templates.TemplateResponse("register.html", {
+        "request": request,
+        "errors": None,
+        "settings": settings,
+        "user": user,
+        "translations": translations
+    })
 
 
 @app.post("/register", response_class=HTMLResponse)
@@ -501,6 +612,8 @@ async def post_register(
     db: Session = Depends(get_db)
 ):
     settings = load_settings()
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
     user = db.query(User).filter(User.username == username).first()
     try:
         form = RegisterForm(
@@ -553,7 +666,8 @@ async def post_register(
                 "phone": phone
             },
             "settings": settings,
-            "user": user
+            "user": user,
+            "translations": translations
         })
 
 
@@ -591,6 +705,13 @@ async def create_payment_intent(request: Request):
 @app.get("/contact", response_class=HTMLResponse)
 def get_contact(request: Request, user: User = Depends(get_current_user_optional)):
     settings = load_settings()
-    return templates.TemplateResponse("contact.html", {"request": request, "settings": settings, "user": user})
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
+    return templates.TemplateResponse("contact.html", {
+        "request": request,
+        "settings": settings,
+        "user": user,
+        "translations": translations
+    })
 
 

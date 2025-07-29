@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Магазин{% endblock %}</title>
-  <script src="/static/tracking.js?v=20250718" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="/static/tracking.js?v=20250720" defer></script>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans&family=Montserrat&family=Rubik&family=Lato&family=PT+Sans&family=Nunito&family=Ubuntu&family=Poppins&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="/static/style.css?v=1.9">
@@ -61,23 +62,93 @@
       display: block;
       object-fit: cover;
     }
+
+    .burger {
+      font-size: 30px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: black;
+      position: fixed;
+      top: 40px;
+      left: 20px;
+      z-index: 1001;
+    }
+
+    /* Боковая панель (изначально скрыта) */
+    .bar {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: fixed;
+      top: 0;
+      left: -350px; /* Скрыта за пределами экрана */
+      width: 200px;
+      height: 100%;
+      background-color: rgba(245, 245, 220, 0.2);
+      box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+      padding: 20px;
+      transition: left 0.3s ease-in-out;
+      z-index: 1000;
+    }
+
+    .bar ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .bar a {
+      display: block;
+      padding: 40px 0;
+      color: var(--primary-color);
+      text-decoration: underline;
+      font-weight: 500;
+    }
+
+    .bar.active {
+      left: 0;
+    }
+
   </style>
 </head>
 <body class="head">
 
-
   {% if user.is_admin %}
-  <a style="color: var(--primary-color); margin-left: 20px;" href="/admin/add-product">Добавить товар</a>
-  <a style="color: var(--primary-color); margin-left: 20px;" href="/analytics">Посмотреть статистику</a>
+
+  <div id="google_translate_element" style="position: absolute; top: 10px; right: 80px; z-index: 999;"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement(
+        {pageLanguage: 'ru'},
+        'google_translate_element'
+      );
+    }
+  </script>
+
+  <script type="text/javascript"
+    src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit">
+  </script>
+
+  <a style="color: var(--primary-color); margin-left: 20px;" href="/admin/add-product">{{ translations.add_product }}</a>
+  <a style="color: var(--primary-color); margin-left: 20px;" href="/analytics">{{ translations.view_statistics }}</a>
   <main>
     <form action="/update-settings" method="post" enctype="multipart/form-data" style="margin-left: 20px;">
+
+      <label>{{ translations.interface_language }}:
+        <select name="language">
+          <option value="ru">{{ translations.russian }}</option>
+          <option value="en">English</option>
+          <option value="es">Español</option>
+        </select>
+      </label>
 
       <label style="color: white;
       background-color: rgba(0, 0, 0, 0.6); /* полупрозрачный тёмный фон */
       padding: 4px 8px;
       border-radius: 4px;
       font-weight: bold;
-      text-shadow: 0 0 2px rgba(0,0,0,0.7);">Тема:
+      text-shadow: 0 0 2px rgba(0,0,0,0.7);">{{ translations.theme }}:
         <select name="theme" onchange="changeTheme(this.value)">
           <option value="beige" {% if settings.theme == "beige" %}selected{% endif %}>Beige</option>
           <option value="violet" {% if settings.theme == "violet" %}selected{% endif %}>Violet</option>
@@ -96,11 +167,11 @@
       padding: 4px 8px;
       border-radius: 4px;
       font-weight: bold;
-      text-shadow: 0 0 2px rgba(0,0,0,0.7);">Style:
+      text-shadow: 0 0 2px rgba(0,0,0,0.7);">{{ translations.style }}:
         <select name="product_style">
           <option value="line" {% if settings.product_style == "line" %}selected{% endif %}>Line</option>
-          <option value="block" {% if settings.theme == "block" %}selected{% endif %}>Block</option>
-          <option value="grid" {% if settings.theme == "grid" %}selected{% endif %}>Grid</option>
+          <option value="block" {% if settings.product_style == "block" %}selected{% endif %}>Block</option>
+          <option value="grid" {% if settings.product_style == "grid" %}selected{% endif %}>Grid</option>
         </select>
       </label>
 
@@ -111,7 +182,7 @@
       padding: 4px 8px;
       border-radius: 4px;
       font-weight: bold;
-      text-shadow: 0 0 2px rgba(0,0,0,0.7);">Цвет:
+      text-shadow: 0 0 2px rgba(0,0,0,0.7);">{{ translations.color }}:
         <input type="color" name="primary_color" value="{{ settings.primary_color }}">
       </label>
       <br>
@@ -121,7 +192,7 @@
       padding: 4px 8px;
       border-radius: 4px;
       font-weight: bold;
-      text-shadow: 0 0 2px rgba(0,0,0,0.7);">Шрифт:
+      text-shadow: 0 0 2px rgba(0,0,0,0.7);">{{ translations.font }}:
         <select name="font">
           <option value="Roboto" {% if settings.font == "Roboto" %}selected{% endif %}>Roboto</option>
           <option value="Arial" {% if settings.font == "Arial" %}selected{% endif %}>Arial</option>
@@ -143,7 +214,7 @@
         padding: 4px 8px;
         border-radius: 4px;
         font-weight: bold;
-        text-shadow: 0 0 2px rgba(0,0,0,0.7);">Логотип:
+        text-shadow: 0 0 2px rgba(0,0,0,0.7);">{{ translations.logo }}:
           <input type="file" name="logo">
       </label>
 
@@ -152,7 +223,7 @@
         padding: 4px 8px;
         border-radius: 4px;
         font-weight: bold;
-        text-shadow: 0 0 2px rgba(0,0,0,0.7);">Баннер:
+        text-shadow: 0 0 2px rgba(0,0,0,0.7);">{{ translations.banner }}:
         <input type="file" name="banner_image">
       </label>
       <br>
@@ -162,31 +233,31 @@
         padding: 4px 8px;
         border-radius: 4px;
         font-weight: bold;
-        text-shadow: 0 0 2px rgba(0,0,0,0.7);">Fon:
+        text-shadow: 0 0 2px rgba(0,0,0,0.7);">{{ translations.background_image }}:
         <input type="file" name="fon_image">
       </label>
       <br>
 
       <label style="color: white; background-color: rgba(0, 0, 0, 0.6); padding: 4px 8px; border-radius: 4px; font-weight: bold; text-shadow: 0 0 2px rgba(0,0,0,0.7);">
-        Email:
+        {{ translations.email }}:
         <input type="email" name="contact_email" value="{{ settings.contact_email or '' }}" required>
       </label>
       <br>
 
       <label style="color: white; background-color: rgba(0, 0, 0, 0.6); padding: 4px 8px; border-radius: 4px; font-weight: bold; text-shadow: 0 0 2px rgba(0,0,0,0.7);">
-        Телефон:
+        {{ translations.phone }}:
         <input type="tel" name="contact_phone" value="{{ settings.contact_phone or '' }}">
       </label>
       <br>
 
       <label style="color: white; background-color: rgba(0, 0, 0, 0.6); padding: 4px 8px; border-radius: 4px; font-weight: bold; text-shadow: 0 0 2px rgba(0,0,0,0.7);">
-        Адрес:
+        {{ translations.company_address }}:
         <input type="text" name="contact_address" value="{{ settings.contact_address or '' }}">
       </label>
       <br>
 
       <label style="color: white; background-color: rgba(0, 0, 0, 0.6); padding: 8px 16px; border-radius: 4px; font-weight: bold; text-shadow: 0 0 2px rgba(0,0,0,0.7);">
-        Company:
+        {{ translations.company }}:
         <input type="text" name="company" value="{{ settings.company or '' }}">
       </label>
       <br>
@@ -216,51 +287,108 @@
       <br>
 
       <label style="color: white; background-color: rgba(0, 0, 0, 0.6); padding: 8px 16px; border-radius: 4px; font-weight: bold; text-shadow: 0 0 2px rgba(0,0,0,0.7);">
-        Подтипы товаров (вводи через Enter):</label>
-        <textarea name="product_subtypes_raw" rows="10" cols="30" placeholder="Например:
-          Платья
-          Куртки
-          Футболки">
+        {{ translations.product_subtype }} ({{ translations.enter_hint }}):</label>
+        <textarea name="product_subtypes_raw" rows="10" cols="30" placeholder="{{ translations.for_example }}:
+          Dresses
+          jacket
+          Shorts">{{ settings.product_subtypes or '' }}
         </textarea>
 
       <br>
 
 
       <br><br>
-      <button type="submit">Сохранить</button>
+      <button type="submit">{{ translations.save }}</button>
     </form>
   </main>
 
   {% endif %}
 
-  <header style="text-align: center;">
-    <img src="{{ settings.banner_image }}" alt="Banner" style="max-width: 100%; height: auto; display: inline-block;">
-  </header>
 
    <header style="display: flex; align-items: center; justify-content: space-between; padding: 40px;">
-    <!-- Логотип слева -->
+
     <div style="flex: 1;">
       <img src="{{ settings.logo }}" alt="Logo" height="100" style="display: block;">
     </div>
 
-    <!-- Заголовок по центру -->
+
     <div style="flex: 2; text-align: center;">
       <h1 style="color: var(--primary-color); margin: 0;">{{ settings.company }}</h1>
     </div>
 
-    <!-- Пустой блок, чтобы сбалансировать структуру -->
+
     <div style="flex: 1;"></div>
   </header>
 
-  <nav>
+  <button style="color: var(--primary-color);" class="burger" id="burger-btn">&#9776;</button>
+  <nav class="bar" id="bar">
     <ul>
-      <li><a style="color: var(--primary-color);" href="/catalog">Каталог</a></li>
-      <li><a style="color: var(--primary-color);" href="/cart">Корзина</a></li>
-      <li><a style="color: var(--primary-color);" href="/contact">Связаться с нами</a></li>
-      <li><a style="color: var(--primary-color);" href="/register">Регистрация</a></li>
-      <li><a style="color: var(--primary-color);" href="/login">Войти</a></li>
+      <li><a style="
+                  color: rgba(0, 0, 0, 1);
+                  text-decoration: underline;
+                  display: block;
+                  padding: 10px 40px;
+                  border: none;
+                  border-radius: none;
+                  margin-top: 80px;
+                   "
+             href="/catalog">{{ translations.catalog }}</a></li>
+      <li><a style="
+                  color: rgba(0, 0, 0, 1);
+                  text-decoration: underline;
+                  display: block;
+                  padding: 10px 40px;
+                  border: none;
+                  border-radius: none;
+                  margin-top: 80px;
+                   "
+              href="/cart">{{ translations.cart }}</a></li>
+      <li><a style="
+                  color: rgba(0, 0, 0, 1);
+                  text-decoration: underline;
+                  display: block;
+                  padding: 10px 40px;
+                  border: none;
+                  border-radius: none;
+                  margin-top: 80px;
+                   "
+              href="/contact">{{ translations.contact_us }}</a></li>
+      <li><a style="
+                  color: rgba(0, 0, 0, 1);
+                  text-decoration: underline;
+                  display: block;
+                  padding: 10px 40px;
+                  border: none;
+                  border-radius: none;
+                  margin-top: 80px;
+                   "
+              href="/register">{{ translations.register }}</a></li>
+      <li><a style="
+                  color: rgba(0, 0, 0, 8);
+                  text-decoration: underline;
+                  display: block;
+                  padding: 10px 40px;
+                  border: none;
+                  border-radius: none;
+                  margin-top: 80px;
+                   "
+              href="/login">{{ translations.login }}</a></li>
     </ul>
   </nav>
+
+  <script>
+    document.getElementById('burger-btn').addEventListener('click', function () {
+      document.getElementById('bar').classList.toggle('active');
+    });
+  </script>
+
+  <script>
+    function changeTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+  </script>
+
+
 
   {% block content %}{% endblock %}
 
