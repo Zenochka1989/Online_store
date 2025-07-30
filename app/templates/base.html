@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Магазин{% endblock %}</title>
+  <title>{% block title %}Online-store{% endblock %}</title>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="/static/tracking.js?v=20250720" defer></script>
+  <script src="/static/tracking.js?v=20250722" defer></script>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans&family=Montserrat&family=Rubik&family=Lato&family=PT+Sans&family=Nunito&family=Ubuntu&family=Poppins&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="/static/style.css?v=1.9">
-  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=1.9">
-  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=1.9">
+  <link rel="stylesheet" href="/static/style.css?v=2">
+  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=2">
+  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=2">
+  {% block extra_styles %}{% endblock %}
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
   <style>
     :root {
@@ -25,18 +26,18 @@
 
     body::before {
       content: "";
-      position: fixed; /* или absolute, если нужно */
+      position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
       background-image: url('{{ settings.fon_image }}');
       background-size: cover;
       background-position: center;
-      opacity: 0.3; /* уровень прозрачности */
-      z-index: -1; /* чтобы быть позади контента */
+      opacity: 0.3;
+      z-index: -1;
     }
 
 
     nav ul li a {
-      color: var(--nav-link-color);
+      color: #EEDFCC;
       transition: background-color 0.3s ease, color 0.3s ease;
       display: flex;
       flex-wrap: wrap;
@@ -47,8 +48,8 @@
     }
     nav ul li a:hover,
     nav ul li a:focus {
-      background-color: var(--nav-link-hover-bg);
-      color: var(--nav-link-hover-color);
+      background-color: #EEDFCC;
+      color: inherit;
     }
 
     .banner-section {
@@ -75,17 +76,16 @@
       z-index: 1001;
     }
 
-    /* Боковая панель (изначально скрыта) */
     .bar {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       position: fixed;
       top: 0;
-      left: -350px; /* Скрыта за пределами экрана */
+      left: -350px;
       width: 200px;
       height: 100%;
-      background-color: rgba(245, 245, 220, 0.2);
+      background-color: rgba(245, 245, 220, 0.5);
       box-shadow: 2px 0 5px rgba(0,0,0,0.1);
       padding: 20px;
       transition: left 0.3s ease-in-out;
@@ -112,6 +112,7 @@
 
   </style>
 </head>
+
 <body class="head">
 
   {% if user.is_admin %}
@@ -135,16 +136,33 @@
   <main>
     <form action="/update-settings" method="post" enctype="multipart/form-data" style="margin-left: 20px;">
 
-      <label>{{ translations.interface_language }}:
+      <label style="color: white;
+      background-color: rgba(0, 0, 0, 0.6);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+      text-shadow: 0 0 2px rgba(0,0,0,0.7);">{{ translations.interface_language }}:
         <select name="language">
-          <option value="ru">{{ translations.russian }}</option>
           <option value="en">English</option>
           <option value="es">Español</option>
+          <option value="ru">{{ translations.russian }}</option>
         </select>
       </label>
 
       <label style="color: white;
-      background-color: rgba(0, 0, 0, 0.6); /* полупрозрачный тёмный фон */
+      background-color: rgba(0, 0, 0, 0.6);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+      text-shadow: 0 0 2px rgba(0,0,0,0.7);">{{ translations.currency }}:
+        <select name="currency">
+          <option value="usd">USD</option>
+          <option value="eur">EUR</option>
+        </select>
+      </label>
+
+      <label style="color: white;
+      background-color: rgba(0, 0, 0, 0.6);
       padding: 4px 8px;
       border-radius: 4px;
       font-weight: bold;

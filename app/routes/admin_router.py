@@ -7,7 +7,6 @@ from sqlalchemy.orm import Session
 admin_router = APIRouter()
 @admin_router.get("/admin/update-popularity")
 def update_popularity_endpoint(db: Session = Depends(get_db), admin_user: User = Depends(current_admin)):
-    print("Вызван /admin/update-popularity")
     updated = update_product_popularity(db)
 
     return {

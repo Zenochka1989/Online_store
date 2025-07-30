@@ -66,4 +66,17 @@ class OrderStatusUpdate(BaseModel):
     status: OrderStatusEnum
 
 
+class ReviewCreate(BaseModel):
+    product_id: int
+    rating: float
+    comment: Optional[str]
+
+class ReviewResponse(BaseModel):
+    id: int
+    user_id: int
+    rating: float
+    comment: Optional[str]
+
+    class Config:
+        orm_mode = True
 

@@ -5,7 +5,6 @@ def update_product_popularity(db: Session) -> int:
     popularity_data = (
         db.query(OrderItem.product_id, func.sum(OrderItem.quantity).label("popularity"))
         .join(Order, OrderItem.order_id == Order.id)
-        # .filter(Order.status != "cart")
         .group_by(OrderItem.product_id)
         .all()
     )

@@ -3,11 +3,17 @@ import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import jwt
+from jwt import encode, decode
 from datetime import datetime, timedelta
+import os
+from dotenv import load_dotenv
 
+load_dotenv()
 
-SECRET_KEY = "6iul1989"
-ALGORITHM = "HS256"
+SECRET_KEY = os.getenv("SECRET_KEY")
+ALGORITHM = os.getenv("ALGORITHM")
+EMAIL = os.getenv("EMAIL")
+PASSWORD_EMAIL = os.getenv("PASSWORD_EMAIL")
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -19,10 +25,13 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 
 
-def create_reset_token(user_id: int, expires_delta: timedelta = timedelta(hours=1)) -> str:
-    expire = datetime.utcnow() + expires_delta
-    payload = {"sub": str(user_id), "exp": expire}
-    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+def create_reset_token(user_id: int) -> str:
+    payload = {
+        "user_id": user_id,
+        "exp": datetime.utcnow() + timedelta(hours=1)
+    }
+    token = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+    return token
 
 def verify_reset_token(token: str) -> int | None:
     try:
@@ -35,14 +44,14 @@ def verify_reset_token(token: str) -> int | None:
 
 
 def send_reset_email(to_email: str, reset_link: str):
-    from_email = "zenochka.zh1989@gmail.com"  # ваш email (отправитель, не меняется)
-    from_password = "vatb aclj ryxa afcv"    # пароль от вашего email
+    from_email = EMAIL
+    from_password = PASSWORD_EMAIL
 
-    subject = "Сброс пароля"
+    subject = "Password reset"
     body = f"""
     <html>
     <body>
-        <p>Вы запросили сброс пароля. Нажмите ссылку ниже:</p>
+        <p>You have requested a password reset. Click on the link below:</p>
         <a href="{reset_link}">{reset_link}</a>
     </body>
     </html>
@@ -56,8 +65,7 @@ def send_reset_email(to_email: str, reset_link: str):
 
     try:
         with smtplib.SMTP("smtp.gmail.com", 465) as server:
-            #server.starttls()
             server.login(from_email, from_password)
             server.sendmail(from_email, [to_email], message.as_string())
     except Exception as e:
-        print("Ошибка при отправке:", e)
+        print("Error while sending:", e)
