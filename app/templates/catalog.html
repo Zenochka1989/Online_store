@@ -28,10 +28,10 @@
     .sidebar {
       position: fixed;
       top: 0;
-      right: -320px; /* скрыто */
+      right: -320px;
       width: 300px;
       height: 100%;
-      background-color: rgba(245, 245, 220, 0.1);
+      background-color: rgba(245, 245, 220, 0.5);
       box-shadow: -2px 0 5px rgba(0,0,0,0.2);
       padding: 20px;
       transition: right 0.3s ease;
@@ -110,13 +110,13 @@
       font-weight: bold;
       padding: 2px 7px;
       border-radius: 50%;
-      position: fixed; /* закрепить на экране */
+      position: fixed;
       top: 15px;
       right: 15px;
-      pointer-events: none; /* чтобы не мешал кликам */
+      pointer-events: none;
       z-index: 1000;
       user-select: none;
-      display: none; /* по умолчанию скрыт */
+      display: none;
       box-shadow: 0 0 5px rgba(0,0,0,0.3);
     }
 
@@ -133,7 +133,7 @@
       outline: none !important;
       text-decoration: none !important;
       border-radius: 0 !important;
-      color: #5C1A00 !important;              /* Сделать текст видимым */
+      color: #5C1A00 !important;
       font-size: 14px !important;
       transition: color 0.2s ease !important;
     }
@@ -280,7 +280,7 @@
         <ul class="nav-icon-links" style="display: flex; gap: 20px; align-items: center; padding: 0; margin: 0; list-style: none;">
         <li style="position: relative;">
           <a href="/favorites" style="position: relative;">
-            <i class="fas fa-heart" style="font-size: 20px; vertical-align: middle;"></i>
+            <i class="fas fa-heart" style="font-size: 15px; vertical-align: middle; color: var(--primary-color);"></i>
             <button
               id="global-favorite-count"
               class="favorite-global-count"
@@ -309,7 +309,7 @@
         </li>
         <li style="position: relative;">
             <a href="/cart" style="position: relative;">
-                <i class="fas fa-shopping-cart" style="font-size: 20px; vertical-align: middle;"></i>
+                <i class="fas fa-shopping-cart" style="font-size: 15px; vertical-align: middle; color: var(--primary-color);"></i>
 
                   <button
                     id="global-cart-count"
@@ -337,8 +337,8 @@
                   ></button>
             </a>
         </li>
-        <li><a href="/contact"><i class="fas fa-envelope"></i></a></li>
-        <li><a href="/profile"><i class="fas fa-user"></i></a></li>
+        <li><a href="/contact"><i class="fas fa-envelope" style="font-size: 15px; vertical-align: middle; color: var(--primary-color);"></i></a></li>
+        <li><a href="/profile"><i class="fas fa-user" style="font-size: 15px; vertical-align: middle; color: var(--primary-color);"></i></a></li>
       </ul>
      </nav>
     <form class="search-form" action="/catalog" method="get">
@@ -389,7 +389,6 @@
             </div>
 
             <h3 class="product-name" style="color: var(--primary-color);">{{ p.name }}</h3>
-<!--            <p style="color: var(&#45;&#45;primary-color);">{{ p.description }}</p>-->
             <p style="color: var(--primary-color);"><strong>{{ p.price }} ₽</strong></p>
 
 
@@ -416,9 +415,6 @@
             </div>
 
 
-<!--            <label style="color: var(&#45;&#45;primary-color);" >{{ translations.quantity }}:-->
-<!--              <input type="number" class="product-quantity" value="1" min="1" />-->
-<!--            </label>-->
             <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 4px;">
               <a href="/product/{{ p.id }}" class="details-btn" style="background-color: rgba(64, 224, 208, 0.1); color: rgb(128, 0, 128, 0.5); padding: 4px 30px; border-radius: 4px; margin-top: 4px; display: inline-block; color: var(--primary-color);">{{ translations.description }}</a>
               <button class="add-to-cart-btn" data-id="{{ p.id }}">🛒 {{ translations.add_to_cart }}</button>
@@ -434,7 +430,6 @@
               <span id="toggle-icon">▶</span> {{ translations.show_products }} ({{ products|length }})
             </button>
 
-            <!-- скрытый список по умолчанию -->
             <div id="product-list" class="product-list hidden">
               {% for product in products %}
                 <div class="product-item compact" data-id="{{ product.id }}">
@@ -453,144 +448,6 @@
           {% else %}
             <p><em>{{ translations.no_products_found }}.</em></p>
           {% endif %}
-
-          <script>
-            async function updateCartCount() {
-              try {
-                const response = await fetch("/cart/count");
-                const data = await response.json();
-                const el = document.getElementById("global-cart-count");
-                if (data.count > 0) {
-                  el.textContent = data.count;
-                  el.style.display = 'inline-block';
-                } else {
-                  el.style.display = 'none';
-                }
-              } catch (err) {
-                console.error("{{ translations.cart_quantity_error }}:", err);
-              }
-            }
-
-            document.addEventListener("DOMContentLoaded", updateCartCount);
-          </script>
-          <script>
-            function updateFavoriteCount() {
-
-                  const activeFavoritesCount = document.querySelectorAll('.favorite-btn .favorite-active').length;
-
-                  const globalCounter = document.getElementById('global-favorite-count');
-                  if (!globalCounter) return;
-
-                  if (activeFavoritesCount > 0) {
-                    globalCounter.textContent = activeFavoritesCount;
-                    globalCounter.style.display = 'inline-block';
-                  } else {
-                    globalCounter.style.display = 'none';
-                  }
-                }
-              });
-            });
-        </script>
-        <script>
-          document.addEventListener("DOMContentLoaded", () => {
-              console.log("Script loaded ✅");
-
-              const globalCounter = document.getElementById('global-favorite-count');
-
-              function updateFavoriteCount() {
-
-                const activeFavoritesCount = document.querySelectorAll('.favorite-btn .favorite-active').length;
-
-                if (!globalCounter) return;
-
-                if (activeFavoritesCount > 0) {
-                  globalCounter.textContent = activeFavoritesCount;
-                  globalCounter.style.display = 'inline-block';
-                } else {
-                  globalCounter.style.display = 'none';
-                }
-              }
-
-              updateFavoriteCount();
-              updateCartCount();
-
-              const productsBlock = document.getElementById("products");
-              if (!productsBlock) {
-                console.warn("❌ Block #products not found");
-                return;
-              }
-
-              console.log("🔁 Attach a handler to #products");
-
-              productsBlock.addEventListener("click", async (event) => {
-                console.log('event.target:', event.target, 'classList:', event.target.classList.toString());
-                const favoriteBtn = event.target.closest('.favorite-btn');
-                if (!favoriteBtn) {
-                  console.log('⛔ The click wasn't on .favorite-btn');
-                  return;
-                }
-                console.log('✅ Click on a button or icon inside it');
-                event.preventDefault();
-                console.log('✅ Сlick on the favorites button:', favoriteBtn);
-                const form = favoriteBtn.closest(".favorite-form");
-                if (!form) {
-                  console.warn("❌ Not found .favorite-form");
-                  return;
-                }
-
-                const productId = form.dataset.productId;
-                if (!productId) {
-                  console.warn("❌ data-product-id is missing from the form");
-                  return;
-                }
-
-                let isFavorite = form.getAttribute("data-favorite") === "1";
-
-                console.log(`🔘 Сlick on product ID=${productId}, Favorites=${isFavorite}`);
-
-                const url = `/favorites/${productId}`;
-                const method = isFavorite ? "DELETE" : "POST";
-
-                try {
-                  const response = await fetch(url, {
-                    method,
-                    headers: {
-                      "Content-Type": "application/json"
-                    }
-                  });
-
-                  console.log("📡 Request sent", method, url);
-
-                  if (!response.ok) {
-
-                    console.error("❌ The server returned an error:", errorData);
-                    alert("Error when changing favorites");
-                    return;
-                  }
-
-                  isFavorite = !isFavorite;
-                  form.setAttribute("data-favorite", isFavorite ? "1" : "0");
-
-                  const icon = favoriteBtn.querySelector("i");
-                  if (icon) {
-                    icon.classList.toggle("fas", isFavorite);
-                    icon.classList.toggle("far", !isFavorite);
-                    icon.classList.toggle("favorite-active", isFavorite);
-                    icon.classList.toggle("favorite-inactive", !isFavorite);
-                  }
-
-                  console.log(`✅ Status updated: ${isFavorite ? "Added to favorites" : "Removed from favorites"}`);
-
-                  updateFavoriteCount();
-                } catch (error) {
-                  console.error("❌ Request Error:", error);
-                  alert(error.message || "An error has occurred");
-                }
-            });
-          });
-        </script>
-
-
       </div>
 
 
@@ -598,7 +455,7 @@
 
 
         {% for p in range(1, pages + 1) %}
-          <a style="color: var(--primary-color);" href="/catalog?page={{ p }}
+          <a style="color: var(--primary-color); font-size: 10px; vertical-align: middle; border: none;" href="/catalog?page={{ p }}
           {% for s in selected_sizes %}&size={{ s }}{% endfor %}
           {% for c in selected_colors %}&color={{ c }}{% endfor %}
           {% if search %}&search={{ search }}{% endif %}
@@ -612,6 +469,15 @@
       {% endfor %}
       </div>
 </div>
+
+      <footer>
+        <div class="social-links">
+          <a style="color: var(--primary-color); text-align: center; margin-left: 30px; border: none;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
+          <a style="color: var(--primary-color); text-align: center; margin-left: 10px; border: none;" href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
+          <a style="color: var(--primary-color); text-align: center; margin-left: 10px; border: none;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
+          <a style="color: var(--primary-color); text-align: center; margin-left: 10px; border: none;" href="https://facebook.com/your_account" target="_blank"><i class="fab fa-facebook fa-lg"></i></a>
+        </div>
+      </footer>
 
 <div class="buttons-bottom mt-4" style="display: flex; margin-bottom: 40px; justify-content: center; gap: 10px">
   <a href="/" title="{{ translations.home }}">

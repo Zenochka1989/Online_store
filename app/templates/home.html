@@ -31,10 +31,10 @@
     .sidebar {
       position: fixed;
       top: 0;
-      right: -320px; /* скрыто */
+      right: -320px;
       width: 300px;
       height: 100%;
-      background-color: rgba(245, 245, 220, 0.1);
+      background-color: rgba(245, 245, 220, 0.5);
       box-shadow: -2px 0 5px rgba(0,0,0,0.2);
       padding: 20px;
       transition: right 0.3s ease;
@@ -109,13 +109,13 @@
       font-weight: bold;
       padding: 2px 7px;
       border-radius: 50%;
-      position: fixed; /* закрепить на экране */
+      position: fixed;
       top: 15px;
       right: 15px;
-      pointer-events: none; /* чтобы не мешал кликам */
+      pointer-events: none;
       z-index: 1000;
       user-select: none;
-      display: none; /* по умолчанию скрыт */
+      display: none;
       box-shadow: 0 0 5px rgba(0,0,0,0.3);
     }
 
@@ -132,7 +132,7 @@
       outline: none !important;
       text-decoration: none !important;
       border-radius: 0 !important;
-      color: #5C1A00 !important;              /* Сделать текст видимым */
+      color: #5C1A00 !important;
       font-size: 14px !important;
       transition: color 0.2s ease !important;
     }
@@ -154,8 +154,29 @@
     }
 
     .social-links a:hover {
-      color: var(--accent-color); /* Например, #ff4d4f или что-то яркое */
+      color: #EEDFCC;
       transition: color 0.3s ease;
+    }
+
+    .star-wrapper {
+      position: relative;
+      z-index: 9999;
+    }
+
+    .star-rating {
+      display: flex;
+      justify-content: center;
+      gap: 3px;
+      font-size: 18px;
+      color: gold;
+      margin-top: 4px;
+      z-index: 5;
+    }
+
+    .star-rating i {
+      color: gold;
+      z-index: 5;
+      text-shadow: 0 0 1px #000;
     }
   </style>
 </head>
@@ -291,7 +312,7 @@
                           <ul class="nav-icon-links" style="display: flex; gap: 20px; align-items: center; padding: 0; margin: 0; list-style: none;">
                           <li style="position: relative;">
                             <a href="/favorites" style="position: relative;">
-                              <i class="fas fa-heart" style="font-size: 20px; vertical-align: middle;"></i>
+                              <i class="fas fa-heart" style="font-size: 15px; vertical-align: middle; color: var(--primary-color);"></i>
                               <button
                                 id="global-favorite-count"
                                 class="favorite-global-count"
@@ -320,7 +341,7 @@
                           </li>
                           <li style="position: relative;">
                               <a href="/cart" style="position: relative;">
-                                  <i class="fas fa-shopping-cart" style="font-size: 20px; vertical-align: middle;"></i>
+                                  <i class="fas fa-shopping-cart" style="font-size: 15px; vertical-align: middle; color: var(--primary-color);"></i>
                                     <button
                                       id="global-cart-count"
                                       class="cart-global-count"
@@ -347,8 +368,8 @@
                                     ></button>
                               </a>
                           </li>
-                          <li><a href="/contact"><i class="fas fa-envelope"></i></a></li>
-                          <li><a href="/profile"><i class="fas fa-user"></i></a></li>
+                          <li><a href="/contact"><i class="fas fa-envelope" style="font-size: 15px; vertical-align: middle; color: var(--primary-color);"></i></a></li>
+                          <li><a href="/profile"><i class="fas fa-user" style="font-size: 15px; vertical-align: middle; color: var(--primary-color);"></i></a></li>
                         </ul>
                       </nav>
 
@@ -399,7 +420,7 @@
                                 </div>
 
                                 <h3 class="product-name" style="color: var(--primary-color);">{{ p.name }}</h3>
-<!--                                <p style="color: var(&#45;&#45;primary-color);">{{ p.description }}</p>-->
+
                                 <p style="color: var(--primary-color);"><strong>{{ p.price }} ₽</strong></p>
 
 
@@ -425,15 +446,50 @@
                                   {% endif %}
                                 </div>
 
+                                {% set rating = p.average_rating if p.reviews|length > 0 else 0 %}
 
-<!--                                <label>{{ translations.quantity }}:-->
-<!--                                  <input type="number" class="product-quantity" value="1" min="1" />-->
-<!--                                </label>-->
+                                <div class="star-rating">
+                                  {% for i in range(1, 6) %}
+                                    {% if i <= rating|round(0, 'floor') %}
+                                      <i class="fas fa-star"></i>
+                                    {% elif i - rating < 1 %}
+                                      <i class="fas fa-star-half-alt"></i>
+                                    {% else %}
+                                      <i class="far fa-star"></i>
+                                    {% endif %}
+                                  {% endfor %}
+                                </div>
+                             
+
+                                  <button id="open-review-form-btn">Оставить отзыв</button>
+
+                                    <div id="review-form-container" style="display:none; margin-top:20px;">
+                                      <form id="review-form">
+                                        <input type="hidden" name="product_id" value="{{ p.id }}">
+
+                                        <label for="rating">Рейтинг (1-5):</label>
+                                        <select name="rating" id="rating" required>
+                                          <option value="1">1</option>
+                                          <option value="2">2</option>
+                                          <option value="3" selected>3</option>
+                                          <option value="4">4</option>
+                                          <option value="5">5</option>
+                                        </select>
+
+                                        <label for="comment">Комментарий:</label><br>
+                                        <textarea name="comment" id="comment" rows="4" cols="40" required></textarea><br>
+
+                                        <button type="submit">Отправить отзыв</button>
+                                        <button type="button" id="cancel-review-btn">Отмена</button>
+                                      </form>
+                                    </div>
+
                                 <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 4px;">
                                   <a href="/product/{{ p.id }}" class="details-btn" style="background-color: rgba(64, 224, 208, 0.1); color: rgb(128, 0, 128, 0.5); padding: 4px 30px; border-radius: 4px; margin-top: 4px; display: inline-block;color: var(--primary-color);">{{ translations.description }}</a>
                                   <button class="add-to-cart-btn" data-id="{{ p.id }}">🛒 {{ translations.add_to_cart }}</button>
                                 </div>
                               </div>
+
 
                             {% endfor %}
 
@@ -473,7 +529,7 @@
 
 
             {% for p in range(1, pages + 1) %}
-              <a style="color: var(--primary-color);" href="/catalog?page={{ p }}
+              <a style="color: var(--primary-color); font-size: 10px; vertical-align: middle; border: none;" href="/catalog?page={{ p }}
               {% for s in selected_sizes %}&size={{ s }}{% endfor %}
               {% for c in selected_colors %}&color={{ c }}{% endfor %}
               {% if search %}&search={{ search }}{% endif %}
@@ -492,10 +548,10 @@
 
       <footer>
         <div class="social-links">
-          <a style="color: var(--primary-color); text-align: center; margin-left: 30px;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
-          <a style="color: var(--primary-color); text-align: center; margin-left: 10px;" href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
-          <a style="color: var(--primary-color); text-align: center; margin-left: 10px;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
-          <a style="color: var(--primary-color); text-align: center; margin-left: 10px;" href="https://facebook.com/your_account" target="_blank"><i class="fab fa-facebook fa-lg"></i></a>
+          <a style="color: var(--primary-color); text-align: center; margin-left: 30px; border: none;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
+          <a style="color: var(--primary-color); text-align: center; margin-left: 10px; border: none;" href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
+          <a style="color: var(--primary-color); text-align: center; margin-left: 10px; border: none;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
+          <a style="color: var(--primary-color); text-align: center; margin-left: 10px; border: none;" href="https://facebook.com/your_account" target="_blank"><i class="fab fa-facebook fa-lg"></i></a>
         </div>
       </footer>
 

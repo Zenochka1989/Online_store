@@ -2,9 +2,9 @@ from fastapi import APIRouter, Request, Form, Depends, Query, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse, Response, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
-from app.models import Product, User, Order, Subtype, OrderItem, TrackingEvent, OrderStatusEnum, Favorite
+from app.models import Product, User, Review, Order, Subtype, OrderItem, TrackingEvent, OrderStatusEnum, Favorite
 from app.routes.dependencies import make_cart_key, get_translations, update_product_popularity, get_current_user_optional, get_db, load_settings
-from app.routes.schemas import TrackingEventCreate, OrderStatusUpdate
+from app.routes.schemas import TrackingEventCreate, OrderStatusUpdate, ReviewCreate, ReviewResponse
 from collections import Counter
 import plotly.express as px
 import pandas as pd
@@ -113,7 +113,7 @@ async def view_cart(
 
         quantity = item.get("quantity")
         if quantity is None:
-            print(f"⚠️ Пропущен элемент без quantity: {item}")
+            print(f"⚠️ Missed element without quantity: {item}")
             continue
         total_price = price * quantity
         cart_items.append({
@@ -162,7 +162,7 @@ async def update_cart(request: Request):
                     print(f"Removing {composite_key} from cart because quantity < 1")
                     if composite_key in cart:
                         del cart[composite_key]
-                        modified = True# Удаляем товар из корзины
+                        modified = True
                 else:
                     if composite_key in cart and cart[composite_key]["quantity"] != quantity:
                         cart[composite_key]["quantity"] = quantity
@@ -176,7 +176,6 @@ async def update_cart(request: Request):
 
 
     logging.info(f"Saving cart to session: {cart}")
-    # return JSONResponse(content={"success": True, "cart": cart})
     return RedirectResponse(url="/cart", status_code=302)
 
 
@@ -189,7 +188,7 @@ def clear_cart(request: Request):
 
 
 BOT_TOKEN = "7322787360:AAHw6ap5YMqN8aCQBXUZXhe0AkE_FXJnSgM"
-CHAT_ID = "7872381406"  # можно узнать через @userinfobot в Telegram
+CHAT_ID = "7872381406"
 
 
 @router.post("/checkout")
@@ -229,7 +228,7 @@ async def checkout(
         if not product:
             continue
 
-        price = product.price  # или product.get_price(size, color) если зависит от опций
+        price = product.price
         item_total = price * item["quantity"]
         grand_total += item_total
 
@@ -244,10 +243,10 @@ async def checkout(
     db.commit()
     request.session["grand_total"] = grand_total
     msg = (
-        f"🚚 Новый заказ доставки!\n\n"
-        f"🏠 Адрес: {address}\n"
-        f"📞 Телефон клиента: {phone}"
-        f"👤 Имя клиента: {name}"
+        f"🚚 New delivery order!\n\n"
+        f"🏠 Address: {address}\n"
+        f"📞 Customer's phone number: {phone}"
+        f"👤 Customer's name: {name}"
     )
 
     send_telegram_notification(msg)
@@ -414,11 +413,13 @@ def analytics_page(request: Request, user: User = Depends(get_current_user_optio
 def product_detail(request: Request, product_id: int, user: User = Depends(get_current_user_optional), db: Session = Depends(get_db)):
     product = db.query(Product).filter(Product.id == product_id).first()
     if not product:
-        print("❌ Product not found in DB:", product_id)  # добавь
-        raise HTTPException(status_code=404, detail="Товар не найден")
+        print("❌ Product not found in DB:", product_id)
+        raise HTTPException(status_code=404, detail="Product not found")
+
+    reviews = db.query(Review).filter(Review.product_id == product_id).all()
+
     user_favorites = set()
     if user:
-        # Получаем product_id всех избранных у пользователя
         fav_records = db.query(Favorite).filter(Favorite.user_id == user.id).all()
         user_favorites = {fav.product_id for fav in fav_records}
 
@@ -426,10 +427,11 @@ def product_detail(request: Request, product_id: int, user: User = Depends(get_c
     language = settings.get("language", "ru")
     translations = get_translations(language)
     print("✅ Product found:", product.name)
-    print("🔥 Маршрут product_detail загружен")
+    print("🔥 the route product_detail is loaded")
     return templates.TemplateResponse("product_detail.html", {
         "request": request,
         "product": product,
+        "reviews": reviews,
         "settings": settings,
         "user": user,
         "user_favorites": user_favorites,
@@ -460,12 +462,12 @@ def add_to_favorites(product_id: int, db: Session = Depends(get_db), user=Depend
     language = settings.get("language", "ru")
     translations = get_translations(language)
     if existing:
-        raise HTTPException(status_code=400, detail="Уже в избранном")
+        raise HTTPException(status_code=400, detail="Already in favorites")
     fav = Favorite(user_id=user.id, product_id=product_id)
     db.add(fav)
     db.commit()
     return {
-            "message": "Добавлено в избранное",
+            "message": "Added to favorites",
             "settings": settings,
             "user": user,
             "translations": translations
@@ -478,11 +480,11 @@ def remove_from_favorites(product_id: int, db: Session = Depends(get_db), user=D
     language = settings.get("language", "ru")
     translations = get_translations(language)
     if not fav:
-        raise HTTPException(status_code=404, detail="Не найдено в избранном")
+        raise HTTPException(status_code=404, detail="Not found in favorites")
     db.delete(fav)
     db.commit()
     return {
-            "message": "Удалено из избранного",
+            "message": "Removed from favorites",
             "user": user,
             "settings": settings,
             "translations": translations
@@ -513,3 +515,17 @@ async def cart_count(request: Request):
 
     total_quantity = sum(item.get("quantity", 0) for item in cart.values())
     return {"count": total_quantity}
+
+
+# @router.post("/", response_model=ReviewResponse)
+# def create_review(review: ReviewCreate, db: Session = Depends(get_db), user=Depends(get_current_user_optional)):
+#     db_review = Review(
+#         product_id=review.product_id,
+#         user_id=user.id,
+#         rating=review.rating,
+#         comment=review.comment
+#     )
+#     db.add(db_review)
+#     db.commit()
+#     db.refresh(db_review)
+#     return db_review

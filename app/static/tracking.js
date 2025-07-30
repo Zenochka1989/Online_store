@@ -376,7 +376,49 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
+document.getElementById('open-review-form-btn').addEventListener('click', () => {
+  document.getElementById('review-form-container').style.display = 'block';
+});
 
+document.getElementById('cancel-review-btn').addEventListener('click', () => {
+  document.getElementById('review-form-container').style.display = 'none';
+});
+
+document.getElementById('review-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const form = e.target;
+  const product_id = form.product_id.value;
+  const rating = form.rating.value;
+  const comment = form.comment.value;
+
+  try {
+    const response = await fetch('/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        // Добавьте авторизацию, если требуется, например токен:
+        // 'Authorization': 'Bearer ' + token
+      },
+      body: JSON.stringify({ product_id, rating: Number(rating), comment }),
+    });
+
+    if (!response.ok) {
+      throw new Error('Ошибка при отправке отзыва');
+    }
+
+    const result = await response.json();
+    alert('Отзыв успешно добавлен!');
+
+    // Спрятать форму и очистить поля
+    form.reset();
+    document.getElementById('review-form-container').style.display = 'none';
+
+    // Можно обновить отзывы на странице динамически (если нужно)
+  } catch (error) {
+    alert(error.message);
+  }
+});
 
 
 
@@ -448,7 +490,7 @@ document.addEventListener("DOMContentLoaded", () => {
               html: '<span style="font-size:24px;">🛒</span> ',
               icon: 'success',
               showConfirmButton: false,
-              timer: 1000,  // Увеличь до нужного времени (в мс)
+              timer: 1000,
               timerProgressBar: true
             });
           if (typeof updateCartUI === "function") {

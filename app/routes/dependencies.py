@@ -71,7 +71,6 @@ def update_product_popularity(db: Session):
             func.sum(OrderItem.quantity).label("purchase_count")
         ).group_by(OrderItem.product_id).subquery()
 
-        # Считаем количество просмотров для каждого товара
         view_counts = db.query(
             cast(TrackingEvent.data["product_id"], String).cast(Integer).label("product_id"),
             func.count().label("view_count")
@@ -80,20 +79,17 @@ def update_product_popularity(db: Session):
             TrackingEvent.data["product_id"].isnot(None)
         ).group_by("product_id").subquery()
 
-        # Обновляем популярность для всех товаров
         products = db.query(Product).all()
         for product in products:
-            # Получаем количество покупок (или 0, если данных нет)
             purchase_data = db.query(purchase_counts.c.purchase_count).filter(
                 purchase_counts.c.product_id == product.id
             ).scalar() or 0
 
-            # Получаем количество просмотров (или 0, если данных нет)
+
             view_data = db.query(view_counts.c.view_count).filter(
                 view_counts.c.product_id == product.id
             ).scalar() or 0
 
-            # Рассчитываем новую популярность
             product.popularity = purchase_data * 3 + view_data * 1
 
         db.commit()

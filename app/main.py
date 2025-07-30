@@ -1,5 +1,5 @@
 import json
-
+from sqlalchemy.orm import joinedload
 from fastapi import FastAPI, Query, UploadFile, File, Request, Form, Depends, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -9,8 +9,8 @@ from fastapi.exceptions import RequestValidationError
 from starlette.status import HTTP_422_UNPROCESSABLE_ENTITY
 from app.routes import shop, admin_router
 from app.db import SessionLocal
-from app.routes.schemas import RegisterForm, TrackingEventCreate
-from app.models import User, Product, Favorite, Subtype, ProductSubtype, Order, OrderItem, TrackingEvent
+from app.routes.schemas import RegisterForm, ReviewCreate, ReviewResponse, TrackingEventCreate
+from app.models import User, Review, Product, Favorite, Subtype, ProductSubtype, Order, OrderItem, TrackingEvent
 from app.routes.dependencies import get_db, get_current_user_optional, current_admin, load_settings, save_settings, get_translations, update_product_popularity, sync_subtypes_from_config
 from app.security import verify_password, hash_password, create_reset_token, verify_reset_token, send_reset_email
 from starlette.middleware.sessions import SessionMiddleware
@@ -114,7 +114,8 @@ async def update_settings(
         facebook_contact: str = Form(None),
 
         product_subtypes_raw: str = Form(""),
-        language: str = Form(...)
+        language: str = Form(...),
+        currency: str = Form(...)
 ):
     settings = load_settings()
     settings["theme"] = theme
@@ -154,6 +155,7 @@ async def update_settings(
     product_subtypes = [line.strip() for line in product_subtypes_raw.splitlines() if line.strip()]
     settings["product_subtypes"] = product_subtypes
     settings["language"] = language
+    settings["currency"] = currency
 
     save_settings(settings)
     return RedirectResponse("/", status_code=303)
@@ -220,6 +222,13 @@ def homepage(
     products = query_set.offset(skip).limit(limit).all()
     pages = (total + limit - 1) // limit
 
+    for p in products:
+
+        p.average_rating = (
+            sum(r.rating for r in p.reviews) / len(p.reviews)
+            if p.reviews else 0
+        )
+
     logged_out = request.query_params.get("logged_out")
     settings = load_settings()
     language = settings.get("language", "ru")
@@ -237,6 +246,21 @@ def homepage(
         "translations": translations,
         "sort": sort
     })
+
+
+@app.post("/", response_model=ReviewResponse)
+def create_review(review: ReviewCreate, db: Session = Depends(get_db), user=Depends(get_current_user_optional)):
+    db_review = Review(
+        product_id=review.product_id,
+        user_id=user.id,
+        rating=review.rating,
+        comment=review.comment
+    )
+    db.add(db_review)
+    db.commit()
+    db.refresh(db_review)
+    return db_review
+
 
 @app.get("/admin/add-product")
 def form_add_product(request: Request, db: Session = Depends(get_db), user: User = Depends(current_admin)):
@@ -339,7 +363,8 @@ def catalog_view(
     price_max: Optional[str] = Query(None),
     stock: Optional[str] = Query(None),
     search: str = "",
-    subtype: str = ""
+    subtype: str = "",
+    reviews: str = ""
 ):
     settings = load_settings()
     language = settings.get("language", "ru")
@@ -370,13 +395,16 @@ def catalog_view(
             )
         )
 
+    if reviews:
+        query_set = query_set.options(joinedload(Product.reviews)).filter(Product.is_deleted == False)
+
     def parse_price(value: Optional[str]) -> Optional[float]:
         if value is None or value.strip() == "":
             return None
         try:
             return float(value)
         except ValueError:
-            raise HTTPException(status_code=422, detail=f"Некорректное число: {value}")
+            raise HTTPException(status_code=422, detail=f"Incorrect number: {value}")
 
     price_min_f = parse_price(price_min)
     price_max_f = parse_price(price_max)
@@ -419,7 +447,7 @@ def catalog_view(
             try:
                 stock_int = int(stock)
             except ValueError:
-                raise HTTPException(status_code=400, detail="stock должен быть целым")
+                raise HTTPException(status_code=400, detail="stock It should be int")
 
     if stock_int is not None:
         query_set = query_set.filter(Product.stock >= stock)
@@ -450,6 +478,7 @@ def catalog_view(
             "all_sizes": all_sizes,
             "all_colors": all_colors,
             "stock": stock,
+            "reviews": reviews,
             "settings": settings,
             "selected_subtype": selected_subtype,
             "user_favorites": user_favorites,
@@ -556,7 +585,6 @@ async def forgot_password_post(
         token = create_reset_token(user.id)
         reset_link = f"http://localhost:8000/reset-password?token={token}"
 
-        # Здесь должна быть отправка email
         send_reset_email(email, reset_link)
 
     return RedirectResponse(url="/forgot_password", status_code=303)
@@ -677,23 +705,25 @@ async def create_payment_intent(request: Request):
     import pprint
     pprint.pprint(cart)
 
+    settings = load_settings()
+    currency = settings.get("currency", "usd")
+
     if not cart:
         return JSONResponse(status_code=400, content={"error": " The cart is empty"})
 
     total_amount = 0
 
     for key, item in cart.items():
-        price = item.get("price", 0)  # убедитесь, что цена есть
+        price = item.get("price", 0)
         quantity = item.get("quantity", 1)
         total_amount += price * quantity
 
-    # Stripe принимает сумму в копейках (или центах)
     total_amount_cents = int(total_amount * 100)
 
     try:
         intent = stripe.PaymentIntent.create(
             amount=total_amount_cents,
-            currency="rub",
+            currency=currency,
             payment_method_types=["card"]
         )
 

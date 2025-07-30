@@ -1,9 +1,9 @@
-from sqlalchemy import Column, DateTime, ForeignKey, Boolean, Integer, String, JSON, Enum
+from sqlalchemy import Column, DateTime, ForeignKey, Boolean, Text, Float, Integer, String, JSON, Enum
 from app.db import Base
 import datetime
 import enum
 from sqlalchemy.orm import relationship
-from typing import Optional
+
 
 
 class User(Base):
@@ -18,6 +18,7 @@ class User(Base):
     is_admin = Column(Boolean, default=False)
 
     favorites = relationship("Favorite", back_populates="user")
+    reviews = relationship("Review", back_populates="user")
 
 
 class Product(Base):
@@ -35,11 +36,26 @@ class Product(Base):
     color = Column(String)
     stock = Column(Integer)
     product_subtype_id = Column(Integer, ForeignKey("product_subtypes.id"))
-    subtype_id = Column(Integer, ForeignKey("subtypes.id"))  # внешний ключ
+    subtype_id = Column(Integer, ForeignKey("subtypes.id"))
 
     subtype = relationship("Subtype", back_populates="products")
     product_subtype = relationship("ProductSubtype", back_populates="products")
     favorited_by = relationship("Favorite", back_populates="product")
+    reviews = relationship("Review", back_populates="product", cascade="all, delete-orphan")
+
+
+class Review(Base):
+    __tablename__ = "reviews"
+
+    id = Column(Integer, primary_key=True, index=True)
+    product_id = Column(Integer, ForeignKey("products.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    rating = Column(Float, nullable=False)
+    comment = Column(Text, nullable=True)
+
+    product = relationship("Product", back_populates="reviews")
+    user = relationship("User", back_populates="reviews")
+
 
 class OrderStatusEnum(str, enum.Enum):
     cart = "cart"

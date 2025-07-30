@@ -5,6 +5,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="/static/style.css?v=2">
+  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=2">
+  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=2">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/css/lightbox.min.css" rel="stylesheet" />
   <title>Contact us</title>
   <style>
@@ -53,18 +55,19 @@
     }
 
     .social-links a {
-      padding: 10px 20px;
+      padding: 4px 8px;
       border: 2px solid #007bff;
       border-radius: 10px;
       text-decoration: none;
-      color: #007bff;
+      color: #EEDFCC;
       font-weight: bold;
       transition: all 0.3s ease;
     }
 
     .social-links a:hover {
-      background-color: #007bff;
-      color: #fff;
+      background-color: #EEDFCC;
+      border: 1px solid currentColor;
+      border-radius: 6px;
     }
 
     @media (max-width: 600px) {

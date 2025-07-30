@@ -2,15 +2,16 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Корзина</title>
+    <title>Cart</title>
     <script src="/static/tracking.js?v=20250720" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans&family=Montserrat&family=Rubik&family=Lato&family=PT+Sans&family=Nunito&family=Ubuntu&family=Poppins&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="/static/style.css?v=1.9">
-  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=1.9">
-  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=1.9">
+  <link rel="stylesheet" href="/static/style.css?v=2">
+  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=2">
+  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=2">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
+  {% block extra_styles %}
     <style>
         h2 {
             color: #444;
@@ -150,7 +151,7 @@
           background-color: #45a049;
         }
     </style>
-
+  {% endblock %}
 </head>
 
 {% extends "base.html" %}
@@ -188,7 +189,7 @@
             </table>
             <div class="total-summary">
               <i class="fas fa-wallet"></i>
-              <span><strong>{{ translations.total }}: {{ grand_total }}₽</strong></span>
+              <span><strong>{{ translations.total }}: {{ grand_total }}</strong></span>
             </div>
             <button type="submit">{{ translations.update_cart }}</button>
         </form>
