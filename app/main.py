@@ -1,5 +1,4 @@
 import json
-from sqlalchemy.orm import joinedload
 from fastapi import FastAPI, Query, UploadFile, File, Request, Form, Depends, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -9,33 +8,30 @@ from fastapi.exceptions import RequestValidationError
 from starlette.status import HTTP_422_UNPROCESSABLE_ENTITY
 from app.routes import shop, admin_router
 from app.db import SessionLocal
-from app.routes.schemas import RegisterForm, ReviewCreate, ReviewResponse, TrackingEventCreate
-from app.models import User, Review, Product, Favorite, Subtype, ProductSubtype, Order, OrderItem, TrackingEvent
+from app.routes.schemas import RegisterForm, ReviewResponse
+from app.models import User, Review, Product, Favorite, ProductSubtype
 from app.routes.dependencies import get_db, get_current_user_optional, current_admin, load_settings, save_settings, get_translations, update_product_popularity, sync_subtypes_from_config
 from app.security import verify_password, hash_password, create_reset_token, verify_reset_token, send_reset_email
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.wsgi import WSGIMiddleware
 from dashboard import app_dash
+from app.config import settings_env
+from app.create_admin import create_admin_if_not_exists
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from passlib.hash import bcrypt
 from sqlalchemy.orm import joinedload
 from PIL import Image
-from io import BytesIO
 from pathlib import Path
-from typing import List, Optional, Dict, Any
+from typing import List, Optional
 from uuid import uuid4
 import stripe
 from sqlalchemy.sql import or_
-import shutil
 from dotenv import load_dotenv
 import os
 from sqlalchemy import asc, desc
-import pandas as pd
-from pydantic import BaseModel, constr, EmailStr, ValidationError
-import requests
+from pydantic import ValidationError
 import logging
-from operator import attrgetter
 from urllib.parse import urlencode
 
 
@@ -59,6 +55,9 @@ STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY")
 IMAGE_DIR = "app/static/images"
 stripe.api_key = STRIPE_SECRET_KEY
 MAX_SIZE = 300
+
+
+create_admin_if_not_exists()
 
 def url_with_filters(request: Request, new_filters: dict):
     query_params = dict(request.query_params)
