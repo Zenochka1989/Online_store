@@ -6,7 +6,7 @@
   <meta name="viewport", content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Магазин{% endblock %}</title>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <link rel="stylesheet" href="/static/style.css?v=2">
+  <link rel="stylesheet" href="/static/style.css?v=2.2">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
   <link rel="stylesheet" href="/static/{{ settings.theme }}.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -169,7 +169,8 @@
       gap: 3px;
       font-size: 18px;
       color: gold;
-      margin-top: 4px;
+      margin-bottom: 0px;
+      margin-top: 0;
       z-index: 5;
     }
 
@@ -177,6 +178,73 @@
       color: gold;
       z-index: 5;
       text-shadow: 0 0 1px #000;
+    }
+
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(245, 245, 220, 0.1);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      overflow: auto;
+      z-index: 10000;
+    }
+    .modal.show {
+      display: block;
+    }
+
+    .modal-content {
+      background: rgba(245, 245, 220, 0.1);
+      padding: 20px;
+      border-radius: 8px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .review-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .review-buttons button {
+      font-size: 1.4rem;
+      padding: 8px 12px;
+      border: none;
+      background-color: transparent;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .review-buttons button:hover {
+      transform: scale(1.1);
+    }
+
+    .custom-btn {
+      background-color: rgba(64, 224, 208, 0.1);
+      color: rgba(128, 0, 128, 0.5);
+      padding: 4px 30px;
+      border-radius: 4px;
+      margin-top: 0;
+      display: inline-block;
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .custom-btn:hover {
+      background-color: rgba(64, 224, 208, 0.3);
+      color: rgba(128, 0, 128, 1);
     }
   </style>
 </head>
@@ -387,9 +455,20 @@
                           </div>
                         </form>
 
+                        <div id="reviews-modal" class="modal">
+                          <div class="modal-content" style="max-width:600px; margin: 50px auto; background:rgba(245, 245, 220, 0.9); padding:20px; border-radius:8px; position:relative;">
+                            <span class="close-modal" style="position:absolute; top:10px; right:15px; cursor:pointer; font-size:24px; color: var(--primary-color);">&times;</span>
+                            <h3 style="color: var(--primary-color);"> ⭐{{ translations.reviews }}</h3>
+                            <div id="product-info"></div>
+                            <ul id="reviews-list"></ul>
+                          </div>
+                        </div>
+
+
+
                           <div id="products" class="product-grid">
                             {% for p in products %}
-                              <div class="product-card">
+                              <div class="product-card" data-product-id="{{ p.id }}">
 
                                 <form  data-product-id="{{ p.id }}"
                                        data-favorite="{{ 1 if p.id in user_favorites else 0 }}"
@@ -419,9 +498,9 @@
                                   <button class="next-btn">→</button>
                                 </div>
 
-                                <h3 class="product-name" style="color: var(--primary-color);">{{ p.name }}</h3>
+                                <h3 class="product-name" style="color: var(--primary-color); margin-bottom: 2px;">{{ p.name }}</h3>
 
-                                <p style="color: var(--primary-color);"><strong>{{ p.price }} ₽</strong></p>
+                                <p style="color: var(--primary-color); margin-top: 0;"><strong>{{ p.price }} ₽</strong></p>
 
 
                                 <div class="product-options">
@@ -459,16 +538,18 @@
                                     {% endif %}
                                   {% endfor %}
                                 </div>
-                             
 
-                                  <button id="open-review-form-btn">Оставить отзыв</button>
+                                <div class="review-buttons">
+                                  <button class="open-review-form-btn"> ➕💬</button>
+                                  <button class="show-reviews-btn" data-product-id="{{ p.id }}"> 📖</button>
+                                </div>
 
-                                    <div id="review-form-container" style="display:none; margin-top:20px;">
-                                      <form id="review-form">
+                                    <div class="review-form-container" style="display:none; margin-top:20px;">
+                                      <form class="review-form" enctype="multipart/form-data">
                                         <input type="hidden" name="product_id" value="{{ p.id }}">
 
-                                        <label for="rating">Рейтинг (1-5):</label>
-                                        <select name="rating" id="rating" required>
+                                        <label for="rating" style="color: var(--primary-color);">{{ translations.rating }} (1-5):</label>
+                                        <select name="rating" class="rating" required>
                                           <option value="1">1</option>
                                           <option value="2">2</option>
                                           <option value="3" selected>3</option>
@@ -476,22 +557,34 @@
                                           <option value="5">5</option>
                                         </select>
 
-                                        <label for="comment">Комментарий:</label><br>
+                                        <label for="comment" style="color: var(--primary-color);">{{ translations.comment }}:</label><br>
                                         <textarea name="comment" id="comment" rows="4" cols="40" required></textarea><br>
 
-                                        <button type="submit">Отправить отзыв</button>
-                                        <button type="button" id="cancel-review-btn">Отмена</button>
+                                        <label for="media" style="color: var(--primary-color);">{{ translations.attach_media }}:</label>
+                                        <input type="file" name="media" accept="image/*,video/*">
+
+                                        <button type="submit">{{ translations.submit_review }}</button>
+                                        <button type="button" class="cancel-review-btn">{{ translations.cancel }}</button>
                                       </form>
                                     </div>
 
+
                                 <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 4px;">
-                                  <a href="/product/{{ p.id }}" class="details-btn" style="background-color: rgba(64, 224, 208, 0.1); color: rgb(128, 0, 128, 0.5); padding: 4px 30px; border-radius: 4px; margin-top: 4px; display: inline-block;color: var(--primary-color);">{{ translations.description }}</a>
-                                  <button class="add-to-cart-btn" data-id="{{ p.id }}">🛒 {{ translations.add_to_cart }}</button>
+                                    <a href="/product/{{ p.id }}" class="details-btn custom-btn" style="color: var(--primary-color);">
+                                      {{ translations.description }}
+                                    </a>
+                                    <button class="add-to-cart-btn custom-btn" data-id="{{ p.id }}">
+                                      🛒 {{ translations.add_to_cart }}
+                                    </button>
                                 </div>
                               </div>
 
 
                             {% endfor %}
+
+                            <script>
+                              window.reviewsData = {{ reviews_data_json | safe }};
+                            </script>
 
 
                             {% if products %}
@@ -555,8 +648,8 @@
         </div>
       </footer>
 
-    <div class="buttons-bottom mt-4 justify-content-center" style="display: flex; margin-bottom: 40px; justify-content: center;">
-      <a href="/logout" class="ms-3" title="{{ translations.logout }}" class="btn btn-outline-secondary">
+    <div class="buttons-bottom mt-4 justify-content-center" style="display: flex; margin-bottom: 40px; margin-right: 20px; justify-content: center; background-color: rgba(245, 245, 220, 0.2);">
+      <a href="/logout" class="ms-3" style="margin-bottom: 40px; display: inline-block; color: CanvasText; text-decoration: underline;" title="{{ translations.logout }}" class="btn btn-outline-secondary">
         <i class="fas fa-sign-out-alt"></i>
       </a>
     </div>

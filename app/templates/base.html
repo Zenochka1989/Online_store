@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Online-store{% endblock %}</title>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="/static/tracking.js?v=20250722" defer></script>
+  <script src="/static/tracking.js?v=20250724" defer></script>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans&family=Montserrat&family=Rubik&family=Lato&family=PT+Sans&family=Nunito&family=Ubuntu&family=Poppins&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="/static/style.css?v=2">
-  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=2">
-  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=2">
+  <link rel="stylesheet" href="/static/style.css?v=2.2">
+  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=2.1">
+  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=2.2">
   {% block extra_styles %}{% endblock %}
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
   <style>
@@ -21,7 +21,7 @@
 
     body {
       font-family: var(--font-family) !important;
-      color: var(--text-color) !important;
+      color: rgba(255, 255, 255, 0.9) !important;
     }
 
     body::before {
@@ -181,7 +181,7 @@
 
 
       <label style="color: white;
-      background-color: rgba(0, 0, 0, 0.6); /* полупрозрачный тёмный фон */
+      background-color: rgba(0, 0, 0, 0.6);
       padding: 4px 8px;
       border-radius: 4px;
       font-weight: bold;

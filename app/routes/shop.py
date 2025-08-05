@@ -417,6 +417,8 @@ def product_detail(request: Request, product_id: int, user: User = Depends(get_c
         raise HTTPException(status_code=404, detail="Product not found")
 
     reviews = db.query(Review).filter(Review.product_id == product_id).all()
+    if reviews is None:
+        reviews = []
 
     user_favorites = set()
     if user:
@@ -426,8 +428,7 @@ def product_detail(request: Request, product_id: int, user: User = Depends(get_c
     settings = load_settings()
     language = settings.get("language", "ru")
     translations = get_translations(language)
-    print("✅ Product found:", product.name)
-    print("🔥 the route product_detail is loaded")
+
     return templates.TemplateResponse("product_detail.html", {
         "request": request,
         "product": product,

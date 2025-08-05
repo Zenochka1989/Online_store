@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="/static/style.css?v=2">
-  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=2">
-  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=2">
+  <link rel="stylesheet" href="/static/style.css?v=2.1">
+  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=2.1">
+  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=2.1">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/css/lightbox.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <title>{{ translations.login_title }}</title>
@@ -18,10 +18,10 @@
     <h1>{{ translations.login_title }}</h1>
 
     <form action="/login" method="post">
-        <label for="username">{{ translations.username }}:</label>
+        <label for="username" style="color: var(--primary-color);">{{ translations.username }}:</label>
         <input type="text" name="username" required><br><br>
 
-        <label for="password">{{ translations.password }}:</label>
+        <label for="password" style="color: var(--primary-color);">{{ translations.password }}:</label>
         <input type="password" name="password" required><br><br>
 
         <button type="submit">{{ translations.login }}</button>
@@ -30,11 +30,11 @@
     <p>{{ error }}</p><p><a style="color: var(--primary-color);" href="/forgot_password">{{ translations.forgot_password }}?</a></p>
 
     </div>
-<div class="buttons-bottom mt-4" style="display: flex; margin-bottom: 40px; justify-content: center; gap: 10px">
-  <a href="/" title="{{ translations.home }}">
+<div class="buttons-bottom mt-4" style="display: flex; margin-bottom: 40px; margin-right: 20px; gap: 10px; justify-content: center; background-color: rgba(245, 245, 220, 0.2);">
+  <a href="/" style="margin-bottom: 40px; display: inline-block; color: CanvasText; text-decoration: underline;" title="{{ translations.home }}">
     <i class="fas fa-house"></i>
   </a>
-  <a href="/logout" class="ms-3" title="{{ translations.logout }}">
+  <a href="/logout" style="margin-bottom: 40px; display: inline-block; color: CanvasText; text-decoration: underline;" class="ms-3" title="{{ translations.logout }}">
     <i class="fas fa-sign-out-alt"></i>
   </a>
 </div>

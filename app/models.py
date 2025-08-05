@@ -52,6 +52,7 @@ class Review(Base):
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     rating = Column(Float, nullable=False)
     comment = Column(Text, nullable=True)
+    media_path = Column(String, nullable=True)
 
     product = relationship("Product", back_populates="reviews")
     user = relationship("User", back_populates="reviews")

@@ -192,6 +192,28 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
             "body": decoded_body
         },
     )
+
+
+def serialize_product(p):
+    return {
+        "info": {
+            "name": p.name or "",
+            "price": p.price or 0,
+            "size": p.size or "",
+            "stock": p.stock or 0,
+            "description": p.description or ""
+        },
+        "reviews": [
+            {
+                "author_name": r.user.username if r.user else "Anonymous",
+                "rating": r.rating or 0,
+                "comment": r.comment or "",
+                "media_path": r.media_path or ""
+            }
+            for r in p.reviews
+        ]
+    }
+
 @app.get("/", response_class=HTMLResponse)
 def homepage(
     request: Request,
@@ -199,7 +221,8 @@ def homepage(
     user: User = Depends(get_current_user_optional),
     page: int = Query(1, ge=1),
     limit: int = Query(10, ge=1),
-    sort: str = Query("", alias="sort")
+    sort: str = Query("", alias="sort"),
+    stock: Optional[str] = Query(None)
 ):
     user_favorites = set()
     if user:
@@ -217,10 +240,28 @@ def homepage(
     else:
         query_set = query_set.order_by(Product.id)
 
+    stock_int: Optional[int] = None
+    if stock is not None:
+        if stock == "":
+            stock_int = None
+        else:
+            try:
+                stock_int = int(stock)
+            except ValueError:
+                raise HTTPException(status_code=400, detail="stock It should be int")
+
+    if stock_int is not None:
+        query_set = query_set.filter(Product.stock >= stock)
+
     total = query_set.count()
     skip = (page - 1) * limit
     products = query_set.offset(skip).limit(limit).all()
     pages = (total + limit - 1) // limit
+
+    reviews_data = {
+        str(p.id): serialize_product(p)
+        for p in products
+    }
 
     for p in products:
 
@@ -229,11 +270,13 @@ def homepage(
             if p.reviews else 0
         )
 
+
     logged_out = request.query_params.get("logged_out")
     settings = load_settings()
     language = settings.get("language", "ru")
     translations = get_translations(language)
     return templates.TemplateResponse("home.html", {
+        "reviews_data_json": json.dumps(reviews_data, ensure_ascii=False),
         "request": request,
         "user": user,
         "username": user.username if user else None,
@@ -244,17 +287,36 @@ def homepage(
         "pages": pages,
         "user_favorites": user_favorites,
         "translations": translations,
-        "sort": sort
+        "sort": sort,
+        "stock": stock
     })
 
 
 @app.post("/", response_model=ReviewResponse)
-def create_review(review: ReviewCreate, db: Session = Depends(get_db), user=Depends(get_current_user_optional)):
+async def create_review(
+        rating: int = Form(...),
+        comment: str = Form(...),
+        product_id: int = Form(...),
+        db: Session = Depends(get_db),
+        user=Depends(get_current_user_optional),
+        media: UploadFile | None = File(None)
+):
+    media_path = None
+    if media is not None:
+        contents = await media.read()
+        filename = f"{product_id}_{media.filename}"
+        save_path = os.path.join(STATIC_DIR, "review_uploads", filename)
+        with open(save_path, "wb") as f:
+            f.write(contents)
+        media_path = f"review_uploads/{filename}"
+
+
     db_review = Review(
-        product_id=review.product_id,
+        product_id=product_id,
         user_id=user.id,
-        rating=review.rating,
-        comment=review.comment
+        rating=rating,
+        comment=comment,
+        media_path=media_path
     )
     db.add(db_review)
     db.commit()
@@ -395,8 +457,8 @@ def catalog_view(
             )
         )
 
-    if reviews:
-        query_set = query_set.options(joinedload(Product.reviews)).filter(Product.is_deleted == False)
+    query_set = query_set.options(joinedload(Product.reviews))
+    query_set = query_set.filter(Product.is_deleted == False)
 
     def parse_price(value: Optional[str]) -> Optional[float]:
         if value is None or value.strip() == "":
@@ -460,9 +522,19 @@ def catalog_view(
     products = query_set.offset(skip).limit(limit).all()
     pages = (total + limit - 1) // limit
 
+    reviews_data = {
+        str(p.id): serialize_product(p)
+        for p in products
+    }
 
+    for p in products:
+        p.average_rating = (
+            sum(r.rating for r in p.reviews) / len(p.reviews)
+            if p.reviews else 0
+        )
 
     return templates.TemplateResponse("catalog.html", {
+            "reviews_data_json": json.dumps(reviews_data, ensure_ascii=False),
             "request": request,
             "products": products,
             "user": user,
@@ -484,6 +556,39 @@ def catalog_view(
             "user_favorites": user_favorites,
             "translations": translations
         })
+
+
+@app.post("/catalog", response_model=ReviewResponse)
+async def create_review(
+        rating: int = Form(...),
+        comment: str = Form(...),
+        product_id: int = Form(...),
+        db: Session = Depends(get_db),
+        user=Depends(get_current_user_optional),
+        media: UploadFile | None = File(None)
+):
+    media_path = None
+    if media is not None:
+        contents = await media.read()
+        filename = f"{product_id}_{media.filename}"
+        save_path = os.path.join(STATIC_DIR, "review_uploads", filename)
+        with open(save_path, "wb") as f:
+            f.write(contents)
+        media_path = f"review_uploads/{filename}"
+
+
+    db_review = Review(
+        product_id=product_id,
+        user_id=user.id,
+        rating=rating,
+        comment=comment,
+        media_path=media_path
+    )
+    db.add(db_review)
+    db.commit()
+    db.refresh(db_review)
+    return db_review
+
 
 
 
