@@ -10,10 +10,10 @@
   padding: 8px;
   border-radius: 7px;
   text-align: center;
-  box-shadow: 0 0 5px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
   overflow: hidden;
   background-color: rgba(245, 245, 220, 0.1);
-  backdrop-filter: blur(8px);                /* размываем фон сзади */
+  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: #333;
   position: relative;

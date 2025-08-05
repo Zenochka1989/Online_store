@@ -7,7 +7,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans&family=Montserrat&family=Rubik&family=Lato&family=PT+Sans&family=Nunito&family=Ubuntu&family=Poppins&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="/static/style.css?v=2">
+  <link rel="stylesheet" href="/static/style.css?v=2.1">
   <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=2">
   <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=2">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
@@ -22,7 +22,7 @@
             width: 80%;
             margin: 0 auto;
             border-collapse: collapse;
-            background-color: #fff;
+            background-color: #ccc;
             box-shadow: 0 0 10px rgba(0,0,0,0.1);
         }
 
@@ -30,6 +30,7 @@
             padding: 12px 15px;
             text-align: center;
             border-bottom: 1px solid #ddd;
+            color: #555;
         }
 
         th {
@@ -38,7 +39,7 @@
         }
 
         tr:hover {
-            background-color: #f9f9f9;
+            background-color: #f0f0f0;
         }
 
         input[type="number"] {
@@ -223,11 +224,11 @@
         <p style="color: var(--primary-color);">{{ translations.empty_cart }}</p>
     {% endif %}
 
-    <div class="buttons-bottom mt-4" style="margin-bottom: 40px;">
-      <a href="/" title="{{ translations.home }}">
+    <div class="buttons-bottom mt-4" style="display: flex; margin-bottom: 40px; margin-right: 20px; gap: 10px; justify-content: center; background-color: rgba(245, 245, 220, 0.2);">
+      <a href="/" style="margin-bottom: 40px; display: inline-block; color: CanvasText; text-decoration: underline;" title="{{ translations.home }}">
         <i class="fas fa-house"></i>
       </a>
-      <a href="/logout" class="ms-3" title="{{ translations.logout }}">
+      <a href="/logout" style="margin-bottom: 40px; display: inline-block; color: CanvasText; text-decoration: underline;" class="ms-3" title="{{ translations.logout }}">
         <i class="fas fa-sign-out-alt"></i>
       </a>
     </div>

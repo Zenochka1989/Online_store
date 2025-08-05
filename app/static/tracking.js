@@ -315,7 +315,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     console.log('✅ Click on a button or icon inside it');
-    event.preventDefault();
+
     console.log('✅ Сlick on the favorites button:', favoriteBtn);
     const form = favoriteBtn.closest(".favorite-form");
     if (!form) {
@@ -375,50 +375,127 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
+document.addEventListener("DOMContentLoaded", () => {
+console.log("Script loaded")
 
-document.getElementById('open-review-form-btn').addEventListener('click', () => {
-  document.getElementById('review-form-container').style.display = 'block';
-});
+  const modal = document.getElementById('reviews-modal');
+  console.log('modal:', modal);
+  const reviewsList = document.getElementById('reviews-list');
+  const closeModalBtn = document.querySelector('.close-modal');
+  const productInfoDiv = document.getElementById('product-info');
 
-document.getElementById('cancel-review-btn').addEventListener('click', () => {
-  document.getElementById('review-form-container').style.display = 'none';
-});
+  document.querySelectorAll('.product-card').forEach(card => {
+    const showBtn = card.querySelector('.show-reviews-btn');
+    const openBtn = card.querySelector('.open-review-form-btn');
+    const cancelBtn = card.querySelector('.cancel-review-btn');
+    const form = card.querySelector('.review-form');
+    const reviewContainer = card.querySelector('.review-form-container');
 
-document.getElementById('review-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-
-  const form = e.target;
-  const product_id = form.product_id.value;
-  const rating = form.rating.value;
-  const comment = form.comment.value;
-
-  try {
-    const response = await fetch('/', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        // Добавьте авторизацию, если требуется, например токен:
-        // 'Authorization': 'Bearer ' + token
-      },
-      body: JSON.stringify({ product_id, rating: Number(rating), comment }),
-    });
-
-    if (!response.ok) {
-      throw new Error('Ошибка при отправке отзыва');
+    if (openBtn) {
+      openBtn.addEventListener('click', () => {
+        reviewContainer.style.display = 'block';
+      });
     }
 
-    const result = await response.json();
-    alert('Отзыв успешно добавлен!');
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', () => {
+        reviewContainer.style.display = 'none';
+      });
+    }
 
-    // Спрятать форму и очистить поля
-    form.reset();
-    document.getElementById('review-form-container').style.display = 'none';
 
-    // Можно обновить отзывы на странице динамически (если нужно)
-  } catch (error) {
-    alert(error.message);
-  }
+    if (showBtn) {
+      showBtn.addEventListener('click', () => {
+        const productId = card.getAttribute('data-product-id');
+        const productData = (window.reviewsData && window.reviewsData[productId]) || { info: {}, reviews: [] };
+
+        const info = productData.info || {};
+        console.log("ProductData", productData)
+        productInfoDiv.innerHTML = `
+          <h2 style="color: var(--primary-color);">${info.name || 'The product name is missing'}</h2>
+          <p><strong>Price:</strong> ${info.price || '—'}</p>
+          <p><strong>Size:</strong> ${info.size || '—'}</p>
+          <p><strong>Stock:</strong> ${info.stock || '—'}</p>
+          <p><strong>Description:</strong> ${info.description || '—'}</p>
+        `;
+
+        const reviews = productData.reviews || [];
+        reviewsList.innerHTML = '';
+
+        if (reviews.length === 0) {
+          reviewsList.innerHTML = '<p>There are no reviews yet.</p>';
+        } else {
+          reviews.forEach(review => {
+            const li = document.createElement('li');
+            li.classList.add('review-block');
+            li.innerHTML = `
+                <p class="review-item"><span class="icon">👤</span><strong> Author:</strong> <span class="review-value">${review.author_name}</span></p>
+                <p class="review-item"><span class="icon">⭐</span><strong> Rating:</strong> <span class="review-value">${review.rating}</span></p>
+                <p class="review-item"><span class="icon">💬</span><strong> Comment:</strong> <span class="review-value">${review.comment}</span></p>
+
+                ${review.media_path ? (review.media_path.endsWith('.mp4') || review.media_path.endsWith('.webm') ? `
+                  <video width="320" height="240" controls class="review-media">
+                    <source src="/static/${review.media_path}">
+                    Your browser does not support video.
+                  </video>` : `
+                  <img class="review-media" src="/static/${review.media_path}" alt="Media review" style="max-width:300px; height:auto; border-radius:6px;"/>
+                `) : ''}
+              </div>
+            `;
+            reviewsList.appendChild(li);
+          });
+        }
+
+        modal.classList.add('show');
+        console.log('modal.classList after:', modal.className);
+
+        reviewContainer.style.display = 'none';
+      });
+    }
+
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const formData = new FormData(form);
+
+        try {
+          const response = await fetch('/', {
+            method: 'POST',
+            body: formData,
+          });
+
+          if (!response.ok) {
+            throw new Error('Error sending feedback');
+          }
+
+          const result = await response.json();
+          alert('Review successfully sent!');
+
+          form.reset();
+          reviewContainer.style.display = 'none';
+
+        } catch (error) {
+          alert(error.message);
+        }
+      });
+    }
+  });
+
+  closeModalBtn.addEventListener('click', () => {
+    modal.classList.remove('show');
+
+  });
+
+  window.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      modal.classList.remove('show');
+
+    }
+  });
 });
+
+
 
 
 
