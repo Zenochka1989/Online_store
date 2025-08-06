@@ -33,11 +33,23 @@ from sqlalchemy import asc, desc
 from pydantic import ValidationError
 import logging
 from urllib.parse import urlencode
+from contextlib import asynccontextmanager
 
 
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    db = SessionLocal()
+    config_path = Path(__file__).parent.parent / "app" / "settings" / "user_settings.json"
+    sync_subtypes_from_config(db, config_path=str(config_path))
+    db.close()
+
+    yield
+
+app = FastAPI(lifespan=lifespan)
+
 security = HTTPBasic()
-app.add_middleware(SessionMiddleware, secret_key="6iul1989")
+app.add_middleware(SessionMiddleware, secret_key=settings_env.SESSION_SECRET_KEY.get_secret_value())
 templates = Jinja2Templates(directory="app/templates")
 app.include_router(shop.router)
 app.include_router(admin_router.admin_router)
@@ -50,8 +62,8 @@ os.makedirs(STATIC_DIR, exist_ok=True)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 app.mount("/dashboard", WSGIMiddleware(app_dash))
 load_dotenv()
-STRIPE_PUBLIC_KEY = os.getenv("STRIPE_PUBLIC_KEY")
-STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY")
+STRIPE_PUBLIC_KEY = settings_env.STRIPE_PUBLIC_KEY
+STRIPE_SECRET_KEY = settings_env.STRIPE_SECRET_KEY
 IMAGE_DIR = "app/static/images"
 stripe.api_key = STRIPE_SECRET_KEY
 MAX_SIZE = 300
@@ -159,13 +171,6 @@ async def update_settings(
     save_settings(settings)
     return RedirectResponse("/", status_code=303)
 
-
-@app.on_event("startup")
-def startup_event():
-    db = SessionLocal()
-    config_path = Path(__file__).parent.parent / "app" / "settings" / "user_settings.json"
-    sync_subtypes_from_config(db, config_path=str(config_path))
-    db.close()
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):

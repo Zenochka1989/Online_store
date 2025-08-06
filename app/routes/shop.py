@@ -2,6 +2,7 @@ from fastapi import APIRouter, Request, Form, Depends, Query, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse, Response, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
+from app.config import settings_env
 from app.models import Product, User, Review, Order, Subtype, OrderItem, TrackingEvent, OrderStatusEnum, Favorite
 from app.routes.dependencies import make_cart_key, get_translations, update_product_popularity, get_current_user_optional, get_db, load_settings
 from app.routes.schemas import TrackingEventCreate, OrderStatusUpdate, ReviewCreate, ReviewResponse
@@ -187,9 +188,10 @@ def clear_cart(request: Request):
     return RedirectResponse(url="/cart", status_code=302, headers={"Location": "/cart"})
 
 
-BOT_TOKEN = "7322787360:AAHw6ap5YMqN8aCQBXUZXhe0AkE_FXJnSgM"
-CHAT_ID = "7872381406"
-
+BOT_TOKEN = settings_env.TELEGRAM_BOT_TOKEN
+CHAT_ID = settings_env.TELEGRAM_CHAT_ID
+print("BOT_TOKEN:", BOT_TOKEN)
+print("CHAT_ID:", CHAT_ID)
 
 @router.post("/checkout")
 async def checkout(
@@ -261,7 +263,7 @@ async def checkout(
     })
 
 def send_telegram_notification(message: str):
-    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
+    url = f"https://api.telegram.org/bot{BOT_TOKEN.get_secret_value()}/sendMessage"
     payload = {
         "chat_id": CHAT_ID,
         "text": message,
@@ -518,15 +520,4 @@ async def cart_count(request: Request):
     return {"count": total_quantity}
 
 
-# @router.post("/", response_model=ReviewResponse)
-# def create_review(review: ReviewCreate, db: Session = Depends(get_db), user=Depends(get_current_user_optional)):
-#     db_review = Review(
-#         product_id=review.product_id,
-#         user_id=user.id,
-#         rating=review.rating,
-#         comment=review.comment
-#     )
-#     db.add(db_review)
-#     db.commit()
-#     db.refresh(db_review)
-#     return db_review
+
