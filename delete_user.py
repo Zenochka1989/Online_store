@@ -3,7 +3,7 @@ from app.models import User
 
 db = SessionLocal()
 users = db.query(User).all()
-print("Все пользователи в БД:")
+print("All users in the database:")
 for u in users:
     print(f"{u.id} | {u.username} | {u.email}")
 
@@ -13,9 +13,9 @@ def delete_user(username: str):
     if user:
         db.delete(user)
         db.commit()
-        print(f"Пользователь '{username}' удалён")
+        print(f"User '{username}' deleted")
     else:
-        print("Пользователь не найден")
+        print("User not found")
     db.close()
 
 

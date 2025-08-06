@@ -190,8 +190,6 @@ def clear_cart(request: Request):
 
 BOT_TOKEN = settings_env.TELEGRAM_BOT_TOKEN
 CHAT_ID = settings_env.TELEGRAM_CHAT_ID
-print("BOT_TOKEN:", BOT_TOKEN)
-print("CHAT_ID:", CHAT_ID)
 
 @router.post("/checkout")
 async def checkout(

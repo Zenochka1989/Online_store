@@ -7,23 +7,14 @@ from app.routes.schemas import OrderStatusEnum
 from app.models import TrackingEvent, Product, OrderItem, Order, User
 from app.db import SessionLocal
 from app.routes.dependencies import load_settings
-
-import dash
 import json
-import json
-import ast
 from dash import dcc, html, Dash
-from urllib.parse import urlparse, parse_qs
-import os
-import sqlite3
 from operator import attrgetter
 from fastapi import FastAPI
-import matplotlib.pyplot as plt
-import seaborn as sns
+
 
 # app = Dash(__name__)
 
-# Инициализация Dash
 dash_app = Dash(__name__, requests_pathname_prefix="/dashboard/")
 app_dash = dash_app.server
 
@@ -129,7 +120,6 @@ def get_cohort_dataframe(session):
         JOIN products p ON p.id = oi.product_id
     """, session.bind, parse_dates=['created_at'])
 
-    # Когортный месяц — месяц первой покупки юзера
     orders_df['order_month'] = orders_df['created_at'].dt.to_period('M')
     orders_df['cohort_month'] = orders_df.groupby('user_id')['created_at'].transform('min').dt.to_period('M')
     orders_df['cohort_index'] = (orders_df['order_month'] - orders_df['cohort_month']).apply(attrgetter('n'))
@@ -251,7 +241,6 @@ def load_data():
 
     all_keys = set()
     df["data"].dropna().apply(lambda d: all_keys.update(d.keys()))
-    print(f"All keys: {all_keys}")
 
     df["timestamp"] = pd.to_datetime(df["timestamp"], format="mixed")
     df["geo"] = df["data"].apply(lambda x: x.get("geo") if x else None)
@@ -265,11 +254,8 @@ def load_data():
     return df
 
 df = load_data()
-print(df.head(10))
-
 
 fig1 = px.histogram(df, x="timestamp", title="Schedule of visits by time", marginal="box", hover_data=df)
-
 
 country_counts = df["country"].value_counts().reset_index()
 country_counts.columns = ["country", "count"]
@@ -290,9 +276,6 @@ click_counts = (
     .size()
     .reset_index(name="count")
 )
-
-print(df["page"].value_counts(dropna=False))
-print(df["event_type"].value_counts(dropna=False))
 
 
 fig3 = px.bar(
@@ -366,18 +349,13 @@ print(f"Total cart users: {users_with_carts}")
 
 sales_df = get_sales_stats(session)
 fig_sales = plot_sales_bar(sales_df)
-print(sales_df.head())
-
 
 df_cohort = get_cohort_dataframe(session)
-print(f"Cohort_df: {df_cohort}")
 
 fig_cohort, cohort_percent_str = plot_cohort_heatmap(df_cohort)
 fig_retention, retention_str = plot_retention_curve(df_cohort)
 fig_ltv, ltv_str = plot_ltv(df_cohort)
 fig_monthly_revenue = plot_monthly_revenue(df_cohort)
-print(f"Cohort percent: {cohort_percent_str.head()}")
-print(f"Retention: {retention_str.head()}")
 print(f"LTV: {ltv_str.head()}")
 
 
