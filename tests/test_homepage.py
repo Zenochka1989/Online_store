@@ -1,4 +1,3 @@
-import pytest
 from playwright.sync_api import sync_playwright, expect
 from fastapi.testclient import TestClient
 from app.main import app
@@ -14,7 +13,7 @@ def test_homepage_load():
         browser = p.chromium.launch()
         page = browser.new_page()
         page.goto("http://localhost:8000/login")
-        expect(page).to_have_title("Login")  # ✔️ теперь работает корректно
+        expect(page).to_have_title("Login")
         browser.close()
 
 def test_add_to_cart():

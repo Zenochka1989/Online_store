@@ -4,9 +4,7 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from app.config import settings_env
 import jwt
-from jwt import encode, decode
 from datetime import datetime, timedelta
-import os
 from dotenv import load_dotenv
 
 load_dotenv()

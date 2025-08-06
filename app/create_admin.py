@@ -1,5 +1,4 @@
-from passlib.hash import bcrypt
-from app.security import hash_password, verify_password
+from app.security import hash_password
 from app.db import SessionLocal, Base, engine
 from app.models import User
 from app.config import settings_env

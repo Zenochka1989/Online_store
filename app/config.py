@@ -1,10 +1,6 @@
 # config.py
 from pydantic_settings import BaseSettings
-from pydantic import EmailStr, SecretStr, Field, validator
-from pathlib import Path
-from dotenv import load_dotenv
-import sys
-
+from pydantic import EmailStr, SecretStr
 
 
 class Settings(BaseSettings):
