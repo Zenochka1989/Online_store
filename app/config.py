@@ -6,12 +6,6 @@ from dotenv import load_dotenv
 import sys
 
 
-load_dotenv()
-
-if not Path(".env").exists():
-    print("❌ File .env not found. Please create it from .env.example.")
-    sys.exit(1)
-
 
 class Settings(BaseSettings):
     STRIPE_PUBLIC_KEY: str
@@ -26,6 +20,9 @@ class Settings(BaseSettings):
     PASSWORD_EMAIL: SecretStr
     SECRET_KEY: SecretStr
     ALGORITHM: str = "HS256"
+    SESSION_SECRET_KEY: SecretStr
+
+    DATABASE_URL: str = "sqlite:///./app/shop.db"
 
     class Config:
         env_file = ".env"

@@ -2,6 +2,7 @@ from passlib.context import CryptContext
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
+from app.config import settings_env
 import jwt
 from jwt import encode, decode
 from datetime import datetime, timedelta
@@ -10,10 +11,10 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-SECRET_KEY = os.getenv("SECRET_KEY")
-ALGORITHM = os.getenv("ALGORITHM")
-EMAIL = os.getenv("EMAIL")
-PASSWORD_EMAIL = os.getenv("PASSWORD_EMAIL")
+SECRET_KEY = settings_env.SECRET_KEY
+ALGORITHM = settings_env.ALGORITHM
+EMAIL = settings_env.EMAIL
+PASSWORD_EMAIL = settings_env.PASSWORD_EMAIL
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 

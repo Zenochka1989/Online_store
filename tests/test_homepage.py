@@ -14,21 +14,20 @@ def test_homepage_load():
         browser = p.chromium.launch()
         page = browser.new_page()
         page.goto("http://localhost:8000/login")
-        expect(page).to_have_title("Вход")  # ✔️ теперь работает корректно
+        expect(page).to_have_title("Login")  # ✔️ теперь работает корректно
         browser.close()
 
 def test_add_to_cart():
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page()
-        page.goto("http://localhost:8000/catalog")  # или /base, если это верный путь
-
-        assert page.is_visible("text=В корзину")
-        page.click("text=В корзину")
-        page.wait_for_timeout(1000)  # временно, пока не заменим на более надёжное ожидание
+        page.goto("http://localhost:8000/catalog")
+        assert page.is_visible(".add-to-cart-btn")
+        page.click(".add-to-cart-btn")
+        page.wait_for_timeout(1000)
 
         nav_text = page.inner_text("nav")
         print("NAV TEXT:", nav_text)
-        assert "Корзина" in nav_text
+        assert "Cart" in nav_text
 
         browser.close()

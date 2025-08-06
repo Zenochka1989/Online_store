@@ -1,14 +1,13 @@
 import pandas as pd
 from sqlalchemy import create_engine
 from sqlalchemy import func
-from collections import Counter
 import plotly.express as px
 import plotly.graph_objects as go
 from app.routes.schemas import OrderStatusEnum
 from app.models import TrackingEvent, Product, OrderItem, Order, User
 from app.db import SessionLocal
 from app.routes.dependencies import load_settings
-from app.routes.schemas import TrackingEventCreate
+
 import dash
 import json
 import json

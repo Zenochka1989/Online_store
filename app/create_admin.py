@@ -2,7 +2,7 @@ from passlib.hash import bcrypt
 from app.security import hash_password, verify_password
 from app.db import SessionLocal, Base, engine
 from app.models import User
-from config import settings_env
+from app.config import settings_env
 
 # def create_admin(username: str, password: str):
 #     db = SessionLocal()
@@ -39,7 +39,7 @@ from config import settings_env
 
 
 def create_admin_if_not_exists():
-    Base.metadata.create_all(bind=engine)  # Создаем таблицы, если их нет
+    Base.metadata.create_all(bind=engine)
 
     db = SessionLocal()
     admin_email = settings_env.ADMIN_EMAIL
