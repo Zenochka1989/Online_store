@@ -23,7 +23,7 @@ def upgrade() -> None:
     with op.batch_alter_table('tracking_events', schema=None) as batch_op:
         batch_op.add_column(sa.Column('product_id', sa.Integer(), nullable=True))
         batch_op.create_foreign_key(
-            'fk_tracking_events_product_id',  # имя внешнего ключа обязательно
+            'fk_tracking_events_product_id',
             'products',
             ['product_id'],
             ['id']

@@ -23,10 +23,10 @@ def upgrade() -> None:
     with op.batch_alter_table("products", schema=None) as batch_op:
         batch_op.add_column(sa.Column("subtype_id", sa.Integer(), nullable=True))
         batch_op.create_foreign_key(
-            "fk_products_subtype_id",  # имя связи
-            "subtypes",                # к какой таблице
-            ["subtype_id"],            # поле в текущей таблице
-            ["id"],                    # поле в целевой таблице
+            "fk_products_subtype_id",
+            "subtypes",
+            ["subtype_id"],
+            ["id"],
         )
         batch_op.drop_column("subtype")
 

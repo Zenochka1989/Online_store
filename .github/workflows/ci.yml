@@ -1,4 +1,4 @@
-uuname: CI for Online_store
+name: CI for Online_store
 
 on:
   push:

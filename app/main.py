@@ -778,7 +778,7 @@ async def post_register(
             db.refresh(new_user)
         except IntegrityError:
             db.rollback()
-            errors = {"username": "Имя или email уже используется"}
+            errors = {"username": "Name or email is already in use"}
             return templates.TemplateResponse("register.html", {
                 "request": request,
                 "errors": errors,
