@@ -1,6 +1,5 @@
 import asyncio
 from app.db import engine, Base
-from app.models import User
 
 async def init_models():
     async with engine.begin() as conn:

@@ -10,7 +10,7 @@ from app.routes import shop, admin_router
 from app.db import SessionLocal
 from app.routes.schemas import RegisterForm, ReviewResponse
 from app.models import User, Review, Product, Favorite, ProductSubtype
-from app.routes.dependencies import get_db, get_current_user_optional, current_admin, load_settings, save_settings, get_translations, update_product_popularity, sync_subtypes_from_config
+from app.routes.dependencies import get_db, get_current_user_optional, current_admin, load_settings, save_settings, get_translations, sync_subtypes_from_config
 from app.security import verify_password, hash_password, create_reset_token, verify_reset_token, send_reset_email
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.wsgi import WSGIMiddleware
