@@ -7,7 +7,7 @@
 
 .product-card {
   border: 0.5px solid rgba(0,0,0,0.01);
-  padding: 8px;
+  padding: 20px;
   border-radius: 7px;
   text-align: center;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
@@ -17,4 +17,7 @@
   -webkit-backdrop-filter: blur(8px);
   color: #333;
   position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 auto;
 }

@@ -80,3 +80,6 @@ class ReviewResponse(BaseModel):
     class Config:
         from_attributes = True
 
+class StockItem(BaseModel):
+    id: int
+    stock: int
