@@ -8,7 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from starlette.status import HTTP_422_UNPROCESSABLE_ENTITY
 from app.routes import shop, admin_router
 from app.db import SessionLocal
-from app.routes.schemas import RegisterForm, ReviewResponse
+from app.routes.schemas import RegisterForm, ReviewResponse, StockItem
 from app.models import User, Review, Product, Favorite, ProductSubtype
 from app.routes.dependencies import get_db, get_current_user_optional, current_admin, load_settings, save_settings, get_translations, sync_subtypes_from_config
 from app.security import verify_password, hash_password, create_reset_token, verify_reset_token, send_reset_email
@@ -413,6 +413,48 @@ async def add_product(
 
     return RedirectResponse(url="/", status_code=303)
 
+
+@app.get("/admin/update-stock")
+def update_stock_form(request: Request, user: User = Depends(current_admin)):
+    settings = load_settings()
+    language = settings.get("language", "ru")
+    translations = get_translations(language)
+
+    return templates.TemplateResponse("update_stock.html", {
+        "request": request,
+        "user": user,
+        "settings": settings,
+        "translations": translations
+    })
+
+@app.post("/admin/update-stock")
+async def update_stock_post(
+    request: Request,
+    db: Session = Depends(get_db),
+    user: User = Depends(current_admin)
+):
+    form = await request.form()
+    products = []
+
+    for key in form.keys():
+        if key.startswith("products["):
+            index = key.split("[")[1].split("]")[0]
+            field = key.split("][")[1].split("]")[0]
+
+            while len(products) <= int(index):
+                products.append({})
+            products[int(index)][field] = int(form[key])
+
+    updated_ids = []
+    for item in products:
+        product = db.query(Product).filter(Product.id == item["id"]).first()
+        if product:
+            product.stock = item["stock"]
+            updated_ids.append(product.id)
+
+    db.commit()
+
+    return RedirectResponse(url="/admin/update-stock", status_code=303)
 
 @app.get("/catalog", response_class=HTMLResponse)
 def catalog_view(
