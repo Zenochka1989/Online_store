@@ -71,6 +71,12 @@ MAX_SIZE = 300
 
 create_admin_if_not_exists()
 
+def get_product_subtypes(db):
+    return [
+        subtype.name
+        for subtype in db.query(ProductSubtype).order_by(ProductSubtype.name).all()
+    ]
+
 def url_with_filters(request: Request, new_filters: dict):
     query_params = dict(request.query_params)
     query_params.update(new_filters)
@@ -165,7 +171,8 @@ async def update_settings(
     settings["telegram_contact"] = telegram_contact
     settings["facebook_contact"] = facebook_contact
     product_subtypes = [line.strip() for line in product_subtypes_raw.splitlines() if line.strip()]
-    settings["product_subtypes"] = product_subtypes
+    if product_subtypes:
+        settings["product_subtypes"] = product_subtypes
     settings["language"] = language
     settings["currency"] = currency
     settings["about_us"] = about_us
@@ -228,7 +235,8 @@ def homepage(
     page: int = Query(1, ge=1),
     limit: int = Query(10, ge=1),
     sort: str = Query("", alias="sort"),
-    stock: Optional[str] = Query(None)
+    stock: Optional[str] = Query(None),
+    subtype: str = ""
 ):
     user_favorites = set()
     if user:
@@ -236,6 +244,13 @@ def homepage(
         user_favorites = {fav.product_id for fav in fav_records}
 
     query_set = db.query(Product).filter(Product.is_deleted == False)
+
+    if subtype:
+        query_set = query_set.join(Product.product_subtype).filter(ProductSubtype.name == subtype)
+
+    selected_subtype = subtype
+
+    product_subtypes_from_db = get_product_subtypes(db)
 
     if sort == "price_asc":
         query_set = query_set.order_by(asc(Product.price))
@@ -294,7 +309,9 @@ def homepage(
         "user_favorites": user_favorites,
         "translations": translations,
         "sort": sort,
-        "stock": stock
+        "stock": stock,
+        "selected_subtype": selected_subtype,
+        "product_subtypes": product_subtypes_from_db
     })
 
 
@@ -459,6 +476,7 @@ async def update_stock_post(
 
     return RedirectResponse(url="/admin/update-stock", status_code=303)
 
+
 @app.get("/catalog", response_class=HTMLResponse)
 def catalog_view(
     request: Request,
@@ -492,6 +510,9 @@ def catalog_view(
         query_set = query_set.join(Product.product_subtype).filter(ProductSubtype.name == subtype)
 
     selected_subtype = subtype
+
+    product_subtypes_from_db = get_product_subtypes(db)
+
 
     if search:
         query_set = query_set.filter(
@@ -603,7 +624,8 @@ def catalog_view(
             "settings": settings,
             "selected_subtype": selected_subtype,
             "user_favorites": user_favorites,
-            "translations": translations
+            "translations": translations,
+            "product_subtypes": product_subtypes_from_db
         })
 
 
