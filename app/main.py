@@ -126,7 +126,8 @@ async def update_settings(
 
         product_subtypes_raw: str = Form(""),
         language: str = Form(...),
-        currency: str = Form(...)
+        currency: str = Form(...),
+        about_us: str = Form(...)
 ):
     settings = load_settings()
     settings["theme"] = theme
@@ -167,6 +168,7 @@ async def update_settings(
     settings["product_subtypes"] = product_subtypes
     settings["language"] = language
     settings["currency"] = currency
+    settings["about_us"] = about_us
 
     save_settings(settings)
     return RedirectResponse("/", status_code=303)
@@ -412,6 +414,7 @@ async def add_product(
     db.refresh(new_product)
 
     return RedirectResponse(url="/", status_code=303)
+
 
 
 @app.get("/admin/update-stock")
@@ -886,7 +889,7 @@ async def create_payment_intent(request: Request):
 @app.get("/contact", response_class=HTMLResponse)
 def get_contact(request: Request, user: User = Depends(get_current_user_optional)):
     settings = load_settings()
-    language = settings.get("language", "ru")
+    language = settings.get("language", "en")
     translations = get_translations(language)
     return templates.TemplateResponse("contact.html", {
         "request": request,

@@ -8,9 +8,9 @@
   <script src="/static/tracking.js?v=20250724" defer></script>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans&family=Montserrat&family=Rubik&family=Lato&family=PT+Sans&family=Nunito&family=Ubuntu&family=Poppins&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="/static/style.css?v=2.2">
-  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=2.2">
-  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=2.3">
+  <link rel="stylesheet" href="/static/style.css?v=2.4">
+  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=2.4">
+  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=3">
   {% block extra_styles %}{% endblock %}
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
   <style>
@@ -179,7 +179,6 @@
         <select name="theme" onchange="changeTheme(this.value)">
           <option value="beige" {% if settings.theme == "beige" %}selected{% endif %}>Beige</option>
           <option value="violet" {% if settings.theme == "violet" %}selected{% endif %}>Violet</option>
-          <option value="dark" {% if settings.theme == "dark" %}selected{% endif %}>Dark</option>
           <option value="pink" {% if settings.theme == "pink" %}selected{% endif %}>Pink</option>
           <option value="green" {% if settings.theme == "green" %}selected{% endif %}>Green</option>
           <option value="light" {% if settings.theme == "light" %}selected{% endif %}>Light</option>
@@ -286,6 +285,12 @@
       <label style="color: white; background-color: rgba(0, 0, 0, 0.6); padding: 8px 16px; border-radius: 4px; font-weight: bold; text-shadow: 0 0 2px rgba(0,0,0,0.7);">
         {{ translations.company }}:
         <input type="text" name="company" value="{{ settings.company or '' }}">
+      </label>
+      <br>
+
+      <label style="color: white; background-color: rgba(0, 0, 0, 0.6); padding: 4px 8px; border-radius: 4px; font-weight: bold; text-shadow: 0 0 2px rgba(0,0,0,0.7);">
+        {{ translations.about_us }}:
+        <input type="text" name="about_us" value="{{ settings.about_us or '' }}">
       </label>
       <br>
 
