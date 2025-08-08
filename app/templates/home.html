@@ -294,11 +294,12 @@
                   <form method="get" action="/catalog">
                     <div class="subtype-products">
                       <label style="color: var(--primary-color); font-size: 14px;">{{ translations.product_subtype }}:</label>
+                      {% set subtypes = settings.product_subtypes if settings.product_subtypes else [] %}
                       <ul class="subtype-list">
                         <li>
                           <a href="{{ url_with_filters(request, {'subtype': ''}) }}" class="{% if not selected_subtype %}active{% endif %}">{{ translations.all_products }}</a>
                         </li>
-                        {% for subtype in settings.product_subtypes %}
+                        {% for subtype in product_subtypes %}
                           <li>
                             <a style="color: var(--primary-color);" href="{{ url_with_filters(request, {'subtype': subtype}) }}" class="{% if selected_subtype == subtype %}active{% endif %}">
                               {{ subtype }}
@@ -398,8 +399,8 @@
    <div class="product">
                   <main class="main-content">
 
-                      <header style="text-align: center;">
-                        <img src="{{ settings.banner_image }}" alt="Banner" style="max-width: 100%; height: auto; display: inline-block;">
+                      <header style="text-align: center; width: 100%; max-width: 100%;">
+                        <img src="{{ settings.banner_image }}" alt="Banner" style="width: 100%; height: auto; max-width: 1200px; display: block; margin: 0 auto;">
                       </header>
 
 

@@ -628,7 +628,11 @@ form.add-product-form button:hover {
 
 .review-media {
   margin-top: 10px;
-  max-width: 300px;
+  max-width: 100%;
   height: auto;
+  margin: 0 auto;
+  display: block;
+  box-sizing: border-box;
+  overflow: hidden;
   border-radius: 6px;
 }
