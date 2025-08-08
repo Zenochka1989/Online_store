@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/static/style.css?v=2.2">
-  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=2.2">
-  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=2.2">
+    <link rel="stylesheet" href="/static/style.css?v=2.4">
+  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=2.4">
+  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=2.4">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/css/lightbox.min.css" rel="stylesheet" />
     <title>{{ translations.description }}</title>
   <style>
-    .product-card .product-country {
+    .product-container .product-country {
       color: #444;
       font-style: italic;
     }
@@ -42,7 +42,7 @@
 
   {% block content %}
     {% set p = product %}
-    <div class="product-card" style="width: 100%; height: auto; oveflow: visible; overflow-y: auto; margin: 0 auto; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px;">
+    <div class="product-container" style="width: 100%; height: auto; oveflow: visible; overflow-y: auto; margin: 0 auto; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px;">
       <h2 style="color: var(--primary-color);">{{ p.name }}</h2>
       <div class="product-images" style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
         {% for img in p.image_urls.split(';') if img %}
@@ -52,7 +52,7 @@
         {% endfor %}
       </div>
 
-      <h3 class="product-name" style="color: var(--primary-color);">{{ p.name }}</h3>
+      <h3 class="product-name" style="color: var(--primary-color); display: flex; justify-content: center;">{{ p.name }}</h3>
       <p class="product-country" style="margin: 2px 0; font-size: 0.9rem;">
         {{ p.country }}
       </p>

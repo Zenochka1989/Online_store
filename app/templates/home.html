@@ -6,9 +6,10 @@
   <meta name="viewport", content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Магазин{% endblock %}</title>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <link rel="stylesheet" href="/static/style.css?v=2.2">
+  <link rel="stylesheet" href="/static/style.css?v=2.4">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="/static/{{ settings.theme }}.css">
+  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=2.4">
+  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=2.4">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
   <style>
@@ -528,9 +529,8 @@
                                   <button class="next-btn">→</button>
                                 </div>
 
-                                <h3 class="product-name" style="color: var(--primary-color); margin-bottom: 2px;">{{ p.name }}</h3>
-
-                                <p style="color: var(--primary-color); margin-top: 0;"><strong>{{ p.price }}</strong></p>
+                                <h3 class="product-name" style="color: var(--primary-color); display: flex; justify-content: center;"> 📦 {{ p.name }}</h3>
+                                <p style="color: var(--primary-color);"><strong> 🏷️ {{ p.price }}</strong></p>
 
 
                                 <div class="product-options">

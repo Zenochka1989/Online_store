@@ -4,20 +4,48 @@
   <meta charset="UTF-8">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="/static/style.css?v=2.2">
-  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=2.2">
-  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=2.2">
+  <link rel="stylesheet" href="/static/style.css?v=3">
+  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=3">
+  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=3">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/css/lightbox.min.css" rel="stylesheet" />
   <title>Contact us</title>
   <style>
-    .container {
-      max-width: 1000px;
+    .custom-container {
+      width: calc(100% - 40px) !important;
+      max-width: 1000px !important;
       margin: 40px auto;
       padding: 20px;
-      background-color: color: rgb(64, 224, 208);
+      background-color: rgba(245, 245, 220, 0.1);
       border-radius: 16px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+      border: 0.5px solid;
     }
+
+    @media (max-width: 992px) {
+      .custom-container {
+        max-width: 90%;
+        padding: 15px;
+        font-size: 18px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .custom-container {
+        max-width: 95%;
+        padding: 10px;
+        font-size: 16px;
+        border-radius: 10px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .custom-container {
+        padding: 8px;
+        font-size: 14px;
+        box-shadow: none; /* уберём тень для простоты */
+      }
+}
 
    .container h1 {
       text-align: center;
@@ -81,15 +109,15 @@
 
   {% extends "base.html" %}
   {% block content %}
-  <div class="container">
+  <div class="container custom-container">
+
     <h1 style="color: var(--primary-color);">{{ translations.contact_us }}</h1>
 
     <div class="contact-info">
       <div class="contact-item" style="color: var(--primary-color); font-size: 20px">
         <strong>{{ translations.company }}:</strong>
         <a style="color: var(--primary-color);" href="/">
-        <input type="text" name="company" value="{{ settings.company or '' }}"
-               style="display: flex;
+        <p id="company" style="display: flex;
                       align-items: center;
                       gap: 10px;
                       font-size: 25px;
@@ -98,13 +126,14 @@
                       border-radius: 30px;
                       transition: all 0.3s ease;
                       background-color: rgba(64, 224, 208, 0.1);">
+          {{ settings.company or '' }}
+        </p>
         </a>
       </div>
       <div class="contact-item" style="color: var(--primary-color); font-size: 20px">
         <strong>{{ translations.phone }}:</strong>
           <a style="color: var(--primary-color);" href="tel:{{ settings.contact_phone }}">
-            <input type="tel" name="contact_phone" value="{{ settings.contact_phone or '' }}"
-            style="display: flex;
+            <p id="contact_phone" style="display: flex;
                       align-items: center;
                       gap: 10px;
                       font-size: 25px;
@@ -113,6 +142,8 @@
                       border-radius: 30px;
                       transition: all 0.3s ease;
                       background-color: rgba(64, 224, 208, 0.1);">
+              {{ settings.contact_phone or '' }}
+            </p>
           </a>
       </div>
       <div class="contact-item" style="color: var(--primary-color); font-size: 20px">
@@ -132,8 +163,7 @@
       </div>
       <div class="contact-item" style="color: var(--primary-color); font-size: 20px">
         <strong>{{ translations.company_address }}:</strong>
-        <input type="text" name="contact_address" value="{{ settings.contact_address or '' }}"
-        style="color: var(--primary-color);
+        <p id="contact_address" style="color: var(--primary-color);
                   display: flex;
                   align-items: center;
                   gap: 10px;
@@ -143,6 +173,8 @@
                   border-radius: 30px;
                   transition: all 0.3s ease;
                   background-color: rgba(64, 224, 208, 0.1);">
+          {{ settings.contact_address or '' }}
+        </p>
       </div>
     </div>
 
@@ -160,6 +192,26 @@
       <a style="color: var(--primary-color);" href="https://t.me/Your account" target="_blank"><i class="fab fa-telegram"></i></a>
       <a style="color: var(--primary-color);" href="https://facebook.com/your account" target="_blank"><i class="fab fa-facebook"></i></a>
     </div>
+  </div>
+
+
+  <div class="about-us" style="color: var(--primary-color); font-size: 20px; margin-left: 20px; margin-right: 20px;">
+    <strong>{{ translations.about_us }}:</strong>
+    <p id="about-us" style="color: var(--primary-color);
+              font-size: 20px;
+              width: (100% - 40%);
+              margin: 20px auto;
+              padding: 20px 25px;
+              border: 0.5px solid;
+              border-radius: 15px;
+              background-color: rgba(245, 245, 220, 0.5);
+              box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+              line-height: 1.6;
+              font-weight: 400;
+              text-align: justify;
+              transition: all 0.3s ease;">
+      {{ settings.about_us or '' }}
+    </p>
   </div>
 
   <div class="buttons-bottom mt-4" style="display: flex; margin-bottom: 40px; margin-right: 20px; justify-content: center; gap: 10px; background-color: rgba(245, 245, 220, 0.2);">
