@@ -499,6 +499,7 @@ console.log("Script loaded")
 
 
 
+
 document.addEventListener("DOMContentLoaded", () => {
   const toggleBtn = document.getElementById("toggle-products-btn");
   const toggleIcon = document.getElementById("toggle-icon");

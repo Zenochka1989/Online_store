@@ -18,7 +18,7 @@
       position: relative;
       overflow: hidden;
       width: 600px;
-      height: 400px;
+      height: auto;
       flex-shrink: 0;
     }
 
@@ -34,16 +34,24 @@
       background-color: rgba(64, 224, 208, 0.3);
       color: rgba(128, 0, 128, 1);
     }
+
+    .product-description {
+      border: 0.5px solid;
+      border-radius: 8px;
+      padding: 15px;
+      background-color: rgba(255, 220, 255, 0.1);
+      font-size: 16px;
+      line-height: 1.5;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      color: var(--primary-color);
+    }
   </style>
 </head>
   {% extends "base.html" %}
 
-
-
   {% block content %}
     {% set p = product %}
     <div class="product-container" style="width: 100%; height: auto; oveflow: visible; overflow-y: auto; margin: 0 auto; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px;">
-      <h2 style="color: var(--primary-color);">{{ p.name }}</h2>
       <div class="product-images" style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
         {% for img in p.image_urls.split(';') if img %}
           <div class="zoom-container">
@@ -57,8 +65,12 @@
         {{ p.country }}
       </p>
 
-      <p style="color: var(--primary-color);">{{ p.description }}</p>
-      <p style="color: var(--primary-color);"><strong>{{ translations.price }}: {{ p.price }} ₽</strong></p>
+      <div class="product-description" >
+        {{ p.description | safe }}
+      </div>
+
+
+      <p style="color: var(--primary-color);"><strong>{{ translations.price }}: {{ p.price }} </strong></p>
 
 
         <input type="hidden" name="product_id" value="{{ p.id }}">

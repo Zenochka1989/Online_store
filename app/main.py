@@ -29,6 +29,7 @@ import stripe
 from sqlalchemy.sql import or_
 from dotenv import load_dotenv
 import os
+import bleach
 from sqlalchemy import asc, desc
 from pydantic import ValidationError
 import logging
@@ -347,6 +348,8 @@ async def create_review(
     return db_review
 
 
+
+
 @app.get("/admin/add-product")
 def form_add_product(request: Request, db: Session = Depends(get_db), user: User = Depends(current_admin)):
     settings = load_settings()
@@ -376,6 +379,35 @@ def form_add_product(request: Request, db: Session = Depends(get_db), user: User
     })
 
 
+ALLOWED_TAGS = [
+    'p', 'br', 'strong', 'b', 'em', 'i', 'u',
+    'ul', 'ol', 'li',
+    'a', 'img',
+    'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td',
+    'span', 'div'
+]
+ALLOWED_ATTRIBUTES = {
+    '*': ['style'],
+    'a': ['href', 'title', 'target'],
+    'img': ['src', 'alt', 'title'],
+    'table': ['style'],
+    'th': ['style'],
+    'td': ['style']
+}
+
+
+def clean_html(html: str) -> str:
+
+    cleaner = bleach.Cleaner(
+        tags=ALLOWED_TAGS,
+        attributes=ALLOWED_ATTRIBUTES,
+        strip=True
+    )
+
+    cleaned = cleaner.clean(html)
+    return cleaned
+
+
 @app.post("/admin/add-product")
 async def add_product(
     name: str = Form(...),
@@ -386,7 +418,7 @@ async def add_product(
     description: str = Form(...),
     images: List[UploadFile] = File(...),
     db: Session = Depends(get_db),
-    subtype_id: int = Form(...),
+    subtype_id: Optional[str] = Form(None),
     popularity: int = Form(0)
 ):
     filenames = []
@@ -408,21 +440,26 @@ async def add_product(
     ).first()
 
     if existing_product:
-        raise HTTPException(status_code=400, detail="Такой товар уже существует в каталоге.")
+        raise HTTPException(status_code=400, detail="This product already exists in the catalog.")
 
-    subtype = db.query(ProductSubtype).filter_by(id=subtype_id).first()
-    if not subtype:
-        raise HTTPException(status_code=404, detail="Подтип не найден.")
+    subtype_id_int = int(subtype_id) if subtype_id and subtype_id.strip() != "" else None
+    subtype = None
+    if subtype_id_int is not None:
+        subtype = db.query(ProductSubtype).filter_by(id=subtype_id_int).first()
+        if not subtype:
+            raise HTTPException(status_code=404, detail="Subtype not found.")
+
+    safe_description = clean_html(description)
 
     new_product = Product(
         name=name,
-        description=description,
+        description=safe_description,
         price=price,
         image_urls=image_urls,
         size=size,
         color=color,
         stock=stock,
-        product_subtype=subtype,
+        product_subtype=subtype.id if subtype else None,
         is_deleted=False,
         popularity=0
     )
@@ -437,7 +474,7 @@ async def add_product(
 @app.get("/admin/update-stock")
 def update_stock_form(request: Request, user: User = Depends(current_admin)):
     settings = load_settings()
-    language = settings.get("language", "ru")
+    language = settings.get("language", "en")
     translations = get_translations(language)
 
     return templates.TemplateResponse("update_stock.html", {
