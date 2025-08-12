@@ -287,7 +287,7 @@ fig3 = px.bar(
 )
 
 
-filtered_df_page = df[df["page"].isin(["/catalog", "/cart", "/login", "/register", "/contact", "/checkout", "/order_delivery"])]
+filtered_df_page = df[df["page"].isin(["/catalog", "/cart", "/login", "/register", "/contact", "/checkout", "/favorites", "/forgot_password", "/home", "/profile", "/product_detail", "/success"])]
 fig4 = px.histogram(
     filtered_df_page,
     x="page",
