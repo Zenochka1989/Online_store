@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <title>Title</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/static/style.css?v=3">
   <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=3">
   <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=3">
@@ -11,9 +11,9 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 
-  {% extends "base.html" %}
+{% extends "base.html" %}
 
-  {% block content %}
+{% block content %}
   <h2 style="padding-left: 20px; color: var(--primary-color);">{{ translations.add_product }} </h2>
   <form class="add-product-form" action="/admin/add-product" method="post" enctype="multipart/form-data" style="padding-left: 20px;">
       <label style="color: var(--primary-color);">{{ translations.name_title }}:
@@ -25,9 +25,124 @@
       <label style="color: var(--primary-color);">{{ translations.image }}:
         <input type="file" name="images" accept="image/*" multiple required>
       </label>
-      <label style="color: var(--primary-color);">{{ translations.description }}:
-        <textarea name="description"></textarea>
-      </label>
+
+      <label style="color: var(--primary-color);">{{ translations.description }}:</label>
+      <div id="description" contenteditable="true" style="min-height:150px; border:1px solid #ccc; padding:6px; background-color: rgba(255, 255, 255, 0.5);"></div>
+      <input type="hidden" name="description" id="hiddenDescription">
+
+      <button type="button" id="openTableBuilder">{{ translations.open_table_builder }}</button>
+        <div id="tableBuilderModal" class="modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); align-items:center; justify-content:center;">
+          <div class="modal-content" style="background:#fff; padding:20px; border-radius:8px; width:90%; max-width:700px;">
+            <h3>{{ translations.table_size_builder }}</h3>
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+              <label>{{ translations.rows }}: <input type="number" id="tb_rows" value="5" min="1" style="width:80px"></label>
+              <label>{{ translations.columns }}: <input type="number" id="tb_cols" value="4" min="1" style="width:80px"></label>
+              <label><input type="checkbox" id="tb_has_header" checked> {{ translations.header }}</label>
+              <div id="header_input_container">
+                <input type="text" id="tb_header_text" placeholder="{{ translations.enter_table_header }}" value="{{ translations.size_chart }}">
+              </div>
+              <label>{{ translations.width }}(table width%): <input type="number" id="tb_width" value="100" min="10" max="100" style="width:90px"></label>
+            </div>
+
+            <div style="margin-top:12px;">
+              <button type="button" id="tb_generate">{{ translations.generate_table }}</button>
+              <button type="button" id="tb_insert">{{ translations.insert_into_description }}</button>
+              <button type="button" id="tb_close">{{ translations.close }}</button>
+            </div>
+
+            <div style="margin-top:16px;">
+              <label>{{ translations.preview }}:</label>
+              <div id="tb_preview" style="border:1px solid #ddd; padding:10px; margin-top:8px; overflow:auto; max-height:300px;"></div>
+            </div>
+          </div>
+        </div>
+
+      <script>
+        document.querySelector('.add-product-form').addEventListener('submit', function() {
+            document.getElementById('hiddenDescription').value =
+                document.getElementById('description').innerHTML;
+        });
+      </script>
+
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const modal = document.getElementById('tableBuilderModal');
+      const openBtn = document.getElementById('openTableBuilder');
+      const closeBtn = document.getElementById('tb_close');
+      const genBtn = document.getElementById('tb_generate');
+      const insertBtn = document.getElementById('tb_insert');
+      const preview = document.getElementById('tb_preview');
+      const headerInputContainer = document.getElementById('header_input_container');
+      const headerCheckbox = document.getElementById('tb_has_header');
+      const descDiv = document.getElementById('description');
+
+      function toggleHeaderInput() {
+        headerInputContainer.style.display = headerCheckbox.checked ? 'block' : 'none';
+      }
+      headerCheckbox.addEventListener('change', toggleHeaderInput);
+      toggleHeaderInput();
+
+      openBtn.addEventListener('click', () => modal.style.display = 'flex');
+      closeBtn.addEventListener('click', () => modal.style.display = 'none');
+
+      function buildTableHtml(rows, cols, hasHeader, widthPercent) {
+        const headerText = document.getElementById('tb_header_text').value.trim();
+        let html = `<table style="width:${widthPercent}%; border-collapse:collapse; border:1px solid #ccc;">`;
+
+        if (hasHeader && headerText) {
+          html += `<caption style="caption-side: top; font-weight: bold; margin-bottom: 8px;">${headerText}</caption>`;
+        }
+
+        for (let r = 0; r < rows; r++) {
+          html += '<tr>';
+          for (let c = 0; c < cols; c++) {
+            if (hasHeader && r === 0) {
+              html += `<th style="border:1px solid #ccc; padding:6px; text-align:center;">${c === 0 ? 'Size' : 'Column ' + c}</th>`;
+            } else {
+              html += `<td contenteditable="true" style="border:1px solid #ccc; padding:6px; text-align:center;"></td>`;
+            }
+          }
+          html += '</tr>';
+        }
+        html += '</table>';
+        return html;
+      }
+
+      genBtn.addEventListener('click', () => {
+        const rows = parseInt(document.getElementById('tb_rows').value) || 1;
+        const cols = parseInt(document.getElementById('tb_cols').value) || 1;
+        const hasHeader = headerCheckbox.checked;
+        const width = parseInt(document.getElementById('tb_width').value) || 100;
+        const html = buildTableHtml(rows, cols, hasHeader, width);
+        preview.innerHTML = html;
+      });
+
+      insertBtn.addEventListener('click', () => {
+        const html = preview.innerHTML;
+        if (!html.trim()) {
+          alert('First generate a table');
+          return;
+        }
+
+        if (window.tinymce && tinymce.activeEditor) {
+          tinymce.activeEditor.insertContent(html);
+        } else {
+          descDiv.innerHTML += html;
+        }
+        modal.style.display = 'none';
+      });
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.style.display = 'none';
+      });
+    });
+  </script>
+
+
+
+
       <label style="color: var(--primary-color);">{{ translations.size }}:
         <select name="size" class="large-select" required>
           <option value="">{{ translations.select_size }}</option>
@@ -50,11 +165,13 @@
           <option value="brown">{{ translations.brown }}</option>
           <option value="orange">{{ translations.orange }}</option>
           <option value="yellow">{{ translations.yellow }}</option>
+          <option value="gray">{{ translations.gray }}</option>
         </select>
       </label>
 
         <label style="color: var(--primary-color);">{{ translations.product_subtype }}:
-          <select name="subtype_id" required>
+          <select name="subtype_id">
+            <option value=""></option>
             {% for subtype in subtypes %}
               <option value="{{ subtype.id }}">{{ subtype.name }}</option>
             {% endfor %}
@@ -77,5 +194,5 @@
     </div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
   <script src="/static/tracking.js"></script>
-  {% endblock %}
+{% endblock %}
 </html>
