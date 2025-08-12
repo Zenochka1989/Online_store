@@ -3,9 +3,12 @@ __pycache__/
 *.py[cod]
 *.pyo
 *.pyd
+*.pyc
 *.json
 
 #Virtual environment
+Korean_cosmetic/
+OnlineStore/
 venv/
 env/
 .venv/
@@ -53,3 +56,9 @@ __docker_volume__/
 *.csv
 *.xlsx
 data/
+
+#Node
+node_modules/
+
+# MacOS мусор
+.DS_Store

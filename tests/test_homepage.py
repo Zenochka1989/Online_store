@@ -1,11 +1,11 @@
 from playwright.sync_api import sync_playwright, expect
-from fastapi.testclient import TestClient
-from app.main import app
+import requests
 
-client = TestClient(app)
+
+
 
 def test_root():
-    response = client.get("/")
+    response = requests.get("http://localhost:8000/")
     assert response.status_code == 200
 
 def test_homepage_load():
