@@ -1,7 +1,7 @@
 # config.py
 from pydantic_settings import BaseSettings
 from pydantic import EmailStr, SecretStr
-
+from pathlib import Path
 
 class Settings(BaseSettings):
     STRIPE_PUBLIC_KEY: str
@@ -18,10 +18,9 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     SESSION_SECRET_KEY: SecretStr
 
-    DATABASE_URL: str = "sqlite:///./app/shop.db"
-
+    DATABASE_URL: str
     class Config:
-        env_file = ".env"
+        env_file = Path(__file__).parent / ".env"
         env_file_encoding = "utf-8"
 
 settings_env = Settings()

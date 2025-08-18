@@ -18,8 +18,8 @@ from fastapi import FastAPI
 dash_app = Dash(__name__, requests_pathname_prefix="/dashboard/")
 app_dash = dash_app.server
 
-SQLALCHEMY_DATABASE_URL = "sqlite:///./app/shop.db"
-engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
+SQLALCHEMY_DATABASE_URL = "postgresql://zinaida:6Iulya1989!@localhost:5432/mydatabase"
+engine = create_engine(SQLALCHEMY_DATABASE_URL)
 session = SessionLocal()
 settings = load_settings()
 
@@ -237,12 +237,14 @@ def infer_event_type(row):
 
 def load_data():
     df = pd.read_sql("SELECT * FROM tracking_events", con=engine)
+    print(df.head())
+
     df["data"] = df["data"].apply(safe_parse_data)
 
     all_keys = set()
     df["data"].dropna().apply(lambda d: all_keys.update(d.keys()))
 
-    df["timestamp"] = pd.to_datetime(df["timestamp"], format="mixed")
+    df['received_at'] = pd.to_datetime(df['received_at'], utc=True)
     df["geo"] = df["data"].apply(lambda x: x.get("geo") if x else None)
     df["country"] = df["geo"].apply(lambda x: x.get("country_name") if x else None)
     df["region"] = df["geo"].apply(lambda x: x.get("region") if x else None)
@@ -255,7 +257,10 @@ def load_data():
 
 df = load_data()
 
-fig1 = px.histogram(df, x="timestamp", title="Schedule of visits by time", marginal="box", hover_data=df)
+
+
+
+fig1 = px.histogram(df, x="received_at", title="Schedule of visits by time", marginal="box", hover_data=df)
 
 country_counts = df["country"].value_counts().reset_index()
 country_counts.columns = ["country", "count"]
@@ -272,15 +277,19 @@ click_types = ['add_to_cart', 'product_view', 'payment']
 filtered_df = df[df["event_type"].isin(click_types)]
 click_counts = (
     filtered_df
-    .groupby(["event_type", pd.Grouper(key="timestamp", freq="D")])
+    .groupby(["event_type", pd.Grouper(key="received_at", freq="D")])
     .size()
     .reset_index(name="count")
 )
 
 
+print(df["received_at"].dtype)
+print(filtered_df.shape)
+print(filtered_df["received_at"].isna().sum())
+
 fig3 = px.bar(
     click_counts,
-    x="timestamp",
+    x="received_at",
     y="count",
     color="event_type",
     title="Clicks on pages 'Payment' by days"

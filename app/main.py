@@ -459,7 +459,7 @@ async def add_product(
         size=size,
         color=color,
         stock=stock,
-        product_subtype=subtype.id if subtype else None,
+        product_subtype_id=subtype.id if subtype else None,
         is_deleted=False,
         popularity=0
     )

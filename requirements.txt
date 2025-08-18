@@ -77,3 +77,4 @@ Werkzeug==3.0.6
 zipp==3.23.0
 bleach>=5.0.0,<6.0.0
 pipdeptree
+psycopg2-binary
