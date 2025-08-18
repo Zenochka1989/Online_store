@@ -25,6 +25,7 @@ dist/
 
 # System files
 shop.db
+.db
 
 #VSCode and PyCharm settings
 .vscode/
