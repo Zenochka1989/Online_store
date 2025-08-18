@@ -72,4 +72,4 @@ node_modules/
 # Python dependencies (site-packages)
 Korean_cosmetic/lib/python3.11/site-packages/
 data/
-
+lib/python3.11/site-packages/playwright/
