@@ -18,6 +18,7 @@ from fastapi import FastAPI
 dash_app = Dash(__name__, requests_pathname_prefix="/dashboard/")
 app_dash = dash_app.server
 
+
 SQLALCHEMY_DATABASE_URL = "postgresql://zinaida:6Iulya1989!@localhost:5432/mydatabase"
 engine = create_engine(SQLALCHEMY_DATABASE_URL)
 session = SessionLocal()
@@ -238,12 +239,10 @@ def infer_event_type(row):
 def load_data():
     df = pd.read_sql("SELECT * FROM tracking_events", con=engine)
     print(df.head())
-
     df["data"] = df["data"].apply(safe_parse_data)
 
     all_keys = set()
     df["data"].dropna().apply(lambda d: all_keys.update(d.keys()))
-
     df['received_at'] = pd.to_datetime(df['received_at'], utc=True)
     df["geo"] = df["data"].apply(lambda x: x.get("geo") if x else None)
     df["country"] = df["geo"].apply(lambda x: x.get("country_name") if x else None)
@@ -256,6 +255,7 @@ def load_data():
     return df
 
 df = load_data()
+
 
 
 
@@ -283,6 +283,7 @@ click_counts = (
 )
 
 
+
 print(df["received_at"].dtype)
 print(filtered_df.shape)
 print(filtered_df["received_at"].isna().sum())
@@ -294,6 +295,7 @@ fig3 = px.bar(
     color="event_type",
     title="Clicks on pages 'Payment' by days"
 )
+
 
 
 filtered_df_page = df[df["page"].isin(["/catalog", "/cart", "/login", "/register", "/contact", "/checkout", "/favorites", "/forgot_password", "/home", "/profile", "/product_detail", "/success"])]

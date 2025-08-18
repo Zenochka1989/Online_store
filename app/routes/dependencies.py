@@ -1,5 +1,6 @@
 from app.models import User, Product, ProductSubtype, OrderItem, Order, TrackingEvent
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 from passlib.hash import bcrypt
 from fastapi.security import HTTPBasicCredentials, HTTPBasic
 from fastapi import HTTPException, Request, Depends
@@ -150,6 +151,4 @@ def get_translations(language_code: str = "ru"):
     with open(translations_path, "r", encoding="utf-8") as f:
         all_translations = json.load(f)
     return all_translations.get(language_code, all_translations["ru"])
-
-
 
