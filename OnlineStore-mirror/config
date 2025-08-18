@@ -4,3 +4,6 @@
 	bare = true
 	ignorecase = true
 	precomposeunicode = true
+[remote "origin"]
+	url = git@github.com:Zenochka1989/Online_store.git
+	fetch = +refs/heads/*:refs/remotes/origin/*
