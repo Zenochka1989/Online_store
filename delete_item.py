@@ -1,16 +1,30 @@
-from app.db import SessionLocal
-from app.models import Product
+import pandas as pd
 
-def delete_item(item: str):
-    db = SessionLocal()
-    item = db.query(Product).filter(Product.name == item).first()
-    if item:
-        db.delete(item)
-        db.commit()
-        print(f"Item '{item}' is deleted")
-    else:
-        print(f"Item '{item}' is not found")
-    db.close()
+from app.db import SessionLocal
+from app.models import Product, OrderItem, TrackingEvent
+from app.db import engine
+
+db = SessionLocal()
+df_products = pd.read_sql("SELECT * FROM products", con=engine)
+print(df_products.head())
+
+def delete_item(product_name: str):
+
+    product = db.query(Product).filter(Product.name == product_name).first()
+
+    if not product:
+        print(f"Product with name '{product_name}' not found.")
+        return
+
+    deleted_items = db.query(OrderItem).filter(OrderItem.product_id == product.id).delete()
+    print(f"Deleted {deleted_items} related records in order_items.")
+
+    deleted_tracking = db.query(TrackingEvent).filter(TrackingEvent.product_id == product.id).delete()
+    print(f"Deleted {deleted_tracking} related records in tracking_events.")
+
+    db.delete(product)
+    db.commit()
+    print(f"Product '{product_name}' successfully deleted.")
 
 if __name__ == "__main__":
-    delete_item("car6")
+    delete_item("Grand Touring X-Line")

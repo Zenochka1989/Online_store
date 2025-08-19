@@ -1,4 +1,5 @@
 import pandas as pd
+from pandas import json_normalize
 from sqlalchemy import create_engine
 from sqlalchemy import func
 import plotly.express as px
@@ -9,8 +10,8 @@ from app.db import SessionLocal
 from app.routes.dependencies import load_settings
 import json
 from dash import dcc, html, Dash
-from operator import attrgetter
-from fastapi import FastAPI
+from app.config import settings_env
+import numpy as np
 
 
 # app = Dash(__name__)
@@ -19,7 +20,7 @@ dash_app = Dash(__name__, requests_pathname_prefix="/dashboard/")
 app_dash = dash_app.server
 
 
-SQLALCHEMY_DATABASE_URL = "postgresql://zinaida:6Iulya1989!@localhost:5432/mydatabase"
+SQLALCHEMY_DATABASE_URL = settings_env.DATABASE_URL
 engine = create_engine(SQLALCHEMY_DATABASE_URL)
 session = SessionLocal()
 settings = load_settings()
@@ -119,13 +120,20 @@ def get_cohort_dataframe(session):
         FROM orders o
         JOIN order_items oi ON o.id = oi.order_id
         JOIN products p ON p.id = oi.product_id
-    """, session.bind, parse_dates=['created_at'])
+    """, con=engine, parse_dates=['created_at'])
 
     orders_df['order_month'] = orders_df['created_at'].dt.to_period('M')
-    orders_df['cohort_month'] = orders_df.groupby('user_id')['created_at'].transform('min').dt.to_period('M')
-    orders_df['cohort_index'] = (orders_df['order_month'] - orders_df['cohort_month']).apply(attrgetter('n'))
+    orders_df['cohort_month'] = (orders_df.groupby('user_id')['created_at'].transform('min').dt.to_period('M'))
 
+    def cohort_index(row):
+        if pd.isna(row['order_month']) or pd.isna(row['cohort_month']):
+            return np.nan
+        return (row['order_month'].year * 12 + row['order_month'].month) - \
+            (row['cohort_month'].year * 12 + row['cohort_month'].month) + 1
+
+    orders_df['cohort_index'] = orders_df.apply(cohort_index, axis=1)
     orders_df['revenue'] = orders_df['quantity'] * orders_df['price']
+    orders_df['revenue'] = pd.to_numeric(orders_df['revenue'], errors='coerce')
 
     orders_df['order_month'] = orders_df['order_month'].astype(str)
     orders_df['cohort_month'] = orders_df['cohort_month'].astype(str)
@@ -152,12 +160,22 @@ def plot_monthly_revenue(orders_df):
 
 
 def plot_cohort_heatmap(df):
+    if df.empty:
+        return px.imshow([[0]],
+                         labels=dict(x="One month from registration", y="Cohort", color="Retention"),
+                         title="Cohort analysis (no data)"), pd.DataFrame()
+
     cohort_data = (
         df.groupby(['cohort_month', 'cohort_index'])['user_id']
         .nunique()
         .reset_index()
     )
     cohort_pivot = cohort_data.pivot(index='cohort_month', columns='cohort_index', values='user_id')
+    if cohort_pivot.empty:
+        return px.imshow([[0]],
+                         labels=dict(x="One month from registration", y="Cohort", color="Retention"),
+                         title="Cohort analysis (no cohorts)"), pd.DataFrame()
+
     cohort_percent = cohort_pivot.divide(cohort_pivot.iloc[:, 0], axis=0)
 
     cohort_percent_str = cohort_percent.astype(str)
@@ -170,13 +188,18 @@ def plot_cohort_heatmap(df):
 
 
 def plot_retention_curve(df):
+    if df.empty:
+        return None, pd.DataFrame()
     cohort_data = (
         df.groupby(['cohort_month', 'cohort_index'])['user_id']
         .nunique()
         .reset_index()
     )
-    cohort_pivot = cohort_data.pivot(index='cohort_month', columns='cohort_index', values='user_id')
-    retention = cohort_pivot.divide(cohort_pivot.iloc[:, 0], axis=0)
+    cohort_pivot = cohort_data.pivot_table(index='cohort_month', columns='cohort_index', values='user_id', aggfunc='nunique')
+    if cohort_pivot.empty:
+        print("There is no data to build a cohort analysis")
+        return None, None
+    retention = cohort_pivot.divide(cohort_pivot.iloc[:, 0:1], axis=0)
     retention_long = retention.reset_index().melt(id_vars='cohort_month', var_name='cohort_index', value_name='retention')
 
     retention_long['retention'] = retention_long['retention'].astype(str)
@@ -218,43 +241,58 @@ def plot_ltv(df):
 
 def safe_parse_data(x):
     if not x:
-        return None
+        return {}
+    if isinstance(x, dict):
+        return x
     try:
         return json.loads(x)
     except (json.JSONDecodeError, TypeError):
-        return None
+        return {}
 
 
 def infer_event_type(row):
-    if row['page'] == '/cart':
+    page = row['page']
+    if page == '/cart':
         return 'add_to_cart'
-    elif row['page'] == '/success':
+    elif page == '/success':
         return 'payment'
-    elif row.get('product_id') is not None:
+    elif isinstance(page, str) and page.startswith('/product/'):
         return 'product_view'
+    elif page == '/favorites':
+        return 'favorite'
     else:
         return 'unknown'
 
 
 def load_data():
     df = pd.read_sql("SELECT * FROM tracking_events", con=engine)
+    print("source data:")
     print(df.head())
-    df["data"] = df["data"].apply(safe_parse_data)
+    print(df['data'].head(10))
 
-    all_keys = set()
-    df["data"].dropna().apply(lambda d: all_keys.update(d.keys()))
+    df["data"] = df["data"].apply(safe_parse_data)
+    df_data_expanded = pd.json_normalize(df["data"])
+
+    df = df.join(df_data_expanded, rsuffix='_json')
+
     df['received_at'] = pd.to_datetime(df['received_at'], utc=True)
-    df["geo"] = df["data"].apply(lambda x: x.get("geo") if x else None)
-    df["country"] = df["geo"].apply(lambda x: x.get("country_name") if x else None)
-    df["region"] = df["geo"].apply(lambda x: x.get("region") if x else None)
-    df["time_spent"] = df["data"].apply(lambda x: x.get("time_spent") if x else None)
+    df["geo"] = df["data"].apply(lambda x: x.get("geo") if x else {})
+    df["ip"] = df_data_expanded["geo.ip"]
+    df["country"] = df_data_expanded["geo.country_name"]
+    df["region"] = df_data_expanded["geo.region"]
+    df["time_spent"] = df_data_expanded.get("time_spent")
+    df["page"] = df_data_expanded.get("page")
+    df["user_agent"] = df_data_expanded.get("user_agent")
     df['event_type'] = df.apply(infer_event_type, axis=1)
-    df["page"] = df["data"].apply(lambda x: x.get("page") if x else None)
-    df["user_agent"] = df["data"].apply(lambda x: x.get("user_agent") if x else None)
+
+    print("Data after full expansion JSON:")
+    print(df.head())
 
     return df
 
 df = load_data()
+print(f"DF: {df['event_type'].head()}")
+print(df['page'].value_counts(dropna=False))
 
 
 
@@ -353,6 +391,9 @@ if users_with_carts > 0:
     fig_abandoned = plot_abandoned_carts(abandoned_users, users_with_carts)
 else:
     print("There are no users with carts.")
+    fig_abandoned = px.imshow([[0]],
+                              labels=dict(x=0.5, y=0.5, showarrow=False, font=dict(size=16)),
+                              title="No abandoned carts data")
 
 print(f"Abandoned count: {abandoned_users}")
 print(f"Total cart users: {users_with_carts}")
@@ -362,6 +403,7 @@ sales_df = get_sales_stats(session)
 fig_sales = plot_sales_bar(sales_df)
 
 df_cohort = get_cohort_dataframe(session)
+print(f"Cohort_df: {df_cohort}")
 
 fig_cohort, cohort_percent_str = plot_cohort_heatmap(df_cohort)
 fig_retention, retention_str = plot_retention_curve(df_cohort)

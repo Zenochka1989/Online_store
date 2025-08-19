@@ -27,7 +27,7 @@
       </label>
 
       <label style="color: var(--primary-color);">{{ translations.description }}:</label>
-      <div id="description" contenteditable="true" style="min-height:150px; border:1px solid #ccc; padding:6px; background-color: rgba(255, 255, 255, 0.5);"></div>
+      <div id="description" contenteditable="true" style="min-height:150px; border:1px solid #ccc; padding:6px; background-color: rgba(255, 255, 255, 0.5); color: black;"></div>
       <input type="hidden" name="description" id="hiddenDescription">
 
       <button type="button" id="openTableBuilder">{{ translations.open_table_builder }}</button>
@@ -144,7 +144,7 @@
 
 
       <label style="color: var(--primary-color);">{{ translations.size }}:
-        <select name="size" class="large-select" required>
+        <select name="size" class="large-select">
           <option value="">{{ translations.select_size }}</option>
           <option value="S">S</option>
           <option value="M">M</option>
@@ -154,7 +154,7 @@
         </select>
       </label>
       <label style="color: var(--primary-color);">{{ translations.color }}:
-        <select name="color" class="large-select" required>
+        <select name="color" class="large-select">
           <option value="">{{ translations.select_color }}</option>
           <option value="red">{{ translations.red }}</option>
           <option value="blue">{{ translations.blue }}</option>

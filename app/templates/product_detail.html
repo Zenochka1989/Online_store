@@ -47,11 +47,24 @@
     }
   </style>
 </head>
-  {% extends "base.html" %}
+{% extends "base.html" %}
 
-  {% block content %}
-    {% set p = product %}
-    <div class="product-container" style="width: 100%; height: auto; oveflow: visible; overflow-y: auto; margin: 0 auto; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px;">
+{% block content %}
+  {% set p = product %}
+  <div class="product-card" data-product-id="{{ p.id }}"
+    style="
+         width: 100%;
+          height: auto;
+           oveflow: visible;
+            overflow-y: auto;
+             margin: 0 auto;
+              padding: 16px;
+               box-sizing:border-box;
+                 display: flex;
+                  flex-direction:
+                   column; gap: 10px;"
+  >
+    <div class="product-container">
       <div class="product-images" style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
         {% for img in p.image_urls.split(';') if img %}
           <div class="zoom-container">
@@ -101,7 +114,7 @@
 
         <button class="add-to-cart-btn custom-btn" data-id="{{ p.id }}">🛒 {{ translations.add_to_cart }}</button>
     </div>
-
+  </div>
   <script>
     document.querySelectorAll('.zoom-container').forEach(container => {
       const image = container.querySelector('.zoom-image');

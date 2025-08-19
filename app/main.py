@@ -160,8 +160,8 @@ async def update_settings(
 
     if fon_image and fon_image.filename:
         settings["fon_image"] = await save_and_resize(fon_image, fon_image.filename)
-    else:
-        settings["fon_image"] = []
+    # else:
+    #     settings["fon_image"] = []
 
     settings["contact_email"] = contact_email
     settings["contact_phone"] = contact_phone
@@ -172,8 +172,7 @@ async def update_settings(
     settings["telegram_contact"] = telegram_contact
     settings["facebook_contact"] = facebook_contact
     product_subtypes = [line.strip() for line in product_subtypes_raw.splitlines() if line.strip()]
-    if product_subtypes:
-        settings["product_subtypes"] = product_subtypes
+    settings["product_subtypes"] = product_subtypes
     settings["language"] = language
     settings["currency"] = currency
     settings["about_us"] = about_us
@@ -460,7 +459,7 @@ async def add_product(
         color=color,
         stock=stock,
         product_subtype_id=subtype.id if subtype else None,
-        product_subtype=subtype.id if subtype else None,
+        product_subtype=subtype if subtype else None,
         is_deleted=False,
         popularity=0
     )

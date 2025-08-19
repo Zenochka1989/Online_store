@@ -67,55 +67,56 @@ async def add_to_cart(request: Request, product_id: int, db: Session = Depends(g
 async def view_cart(
         request: Request,
         db: Session = Depends(get_db),
-        user: User = Depends(get_current_user_optional),):
+        user: User = Depends(get_current_user_optional),
+):
 
     cart = request.session.get("cart", {})
     logging.info(f"Cart loaded from session: {cart}")
-    print("Full cart content:", cart)
+
     if not isinstance(cart, dict):
+        logging.warning("Cart in session is not a dict, resetting to empty dict")
         cart = {}
-    print("Current cart:", cart)
+
     settings = load_settings()
-    language = settings.get("language", "ru")
+    language = settings.get("language", "en")
     translations = get_translations(language)
 
     cart_items = []
     grand_total = 0
 
-    for key, item in cart.items():
-        print(f"Key: {key}, Item: {item}")
-        variant_id_str = key.split('_')[0]
+    product_ids = []
+    for key in cart.keys():
         try:
-            product_id = int(variant_id_str)
-        except (ValueError):
+            product_id = int(key.split('_')[0])
+            product_ids.append(product_id)
+        except ValueError:
+            logging.warning(f"Invalid cart key, cannot parse product_id: {key}")
             continue
 
-        product_variant = db.query(Product).filter(
-            Product.id == product_id
-        ).first()
+    products = db.query(Product).filter(Product.id.in_(product_ids)).all()
+    product_map = {product.id: product for product in products}
 
+    for key, item in cart.items():
+        try:
+            product_id = int(key.split('_')[0])
+        except ValueError:
+            continue
 
+        product_variant = product_map.get(product_id)
         if not product_variant:
-            raise HTTPException(status_code=404, detail="Product not found")
-
-        print("Keys in cart:", list(cart.keys()))
-        print("ProductVariant fetched for adding to cart:", product_variant)
-
-        name = item.get("name") if hasattr(product_variant, "name") else "unknown"
-        size = product_variant.size
-        color = product_variant.color
-        price = product_variant.price
-
-        print("Incoming cart:", cart)
-        print(f"Using name={name!r}, size={size!r}, color={color!r}")
-
-        print(f"Received size: {size!r}, color: {color!r}")
-
-
-        quantity = item.get("quantity")
-        if quantity is None:
-            print(f"⚠️ Missed element without quantity: {item}")
+            logging.warning(f"Product not found in DB for id {product_id}, skipping")
             continue
+
+        name = getattr(product_variant, "name", "unknown")
+        size = getattr(product_variant, "size", None)
+        color = getattr(product_variant, "color", None)
+        price = getattr(product_variant, "price", 0)
+
+        quantity = item.get("quantity", 1)
+        if not isinstance(quantity, int) or quantity <= 0:
+            logging.warning(f"Invalid quantity for product {product_id}: {quantity}, skipping")
+            continue
+
         total_price = price * quantity
         cart_items.append({
             "key": key,
@@ -129,20 +130,24 @@ async def view_cart(
         })
 
         grand_total += total_price
-    print(f"Cart_items: {cart_items}")
-    return templates.TemplateResponse("cart.html", {
-        "request": request,
-        "cart_items": cart_items,
-        "grand_total": grand_total,
-        "settings": settings,
-        "translations": translations,
-        "user": user
-    }, headers={
-        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
-        "Pragma": "no-cache",
-        "Expires": "0"
-    })
 
+    logging.info(f"Cart items prepared: {cart_items}")
+    return templates.TemplateResponse(
+        "cart.html",
+        {
+            "request": request,
+            "cart_items": cart_items,
+            "grand_total": grand_total,
+            "settings": settings,
+            "translations": translations,
+            "user": user
+        },
+        headers={
+            "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma": "no-cache",
+            "Expires": "0"
+        }
+    )
 
 @router.post("/update_cart")
 async def update_cart(request: Request):
