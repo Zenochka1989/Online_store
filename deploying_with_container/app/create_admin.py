@@ -1,7 +1,7 @@
-from app.security import hash_password
-from app.db import SessionLocal, Base, engine
-from app.models import User
-from app.config import settings_env
+from deploying_with_container.app.security import hash_password
+from deploying_with_container.app.db import SessionLocal, Base, engine
+from deploying_with_container.app.models import User
+from deploying_with_container.app.config import settings_env
 
 # def create_admin(username: str, password: str):
 #     db = SessionLocal()

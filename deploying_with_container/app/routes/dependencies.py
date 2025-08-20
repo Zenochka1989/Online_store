@@ -1,11 +1,11 @@
-from app.models import User, Product, ProductSubtype, OrderItem, Order, TrackingEvent
+from deploying_with_container.app.models import User, Product, ProductSubtype, OrderItem, Order, TrackingEvent
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from passlib.hash import bcrypt
 from fastapi.security import HTTPBasicCredentials, HTTPBasic
 from fastapi import HTTPException, Request, Depends
 from fastapi.security.utils import get_authorization_scheme_param
-from app.db import SessionLocal
+from deploying_with_container.app.db import SessionLocal
 from sqlalchemy import func, Integer, cast, String
 from apscheduler.schedulers.background import BackgroundScheduler
 import base64

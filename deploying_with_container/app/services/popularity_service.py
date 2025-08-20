@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from app.models import OrderItem, Product, Order
+from deploying_with_container.app.models import OrderItem, Product, Order
 from sqlalchemy import func
 def update_product_popularity(db: Session) -> int:
     popularity_data = (

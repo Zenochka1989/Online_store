@@ -1,5 +1,5 @@
 from sqlalchemy import Column, DateTime, ForeignKey, Boolean, Text, Float, Integer, String, JSON
-from app.db import Base
+from deploying_with_container.app.db import Base
 import datetime
 import enum
 from sqlalchemy.orm import relationship

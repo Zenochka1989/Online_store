@@ -2,7 +2,7 @@ from passlib.context import CryptContext
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
-from app.config import settings_env
+from deploying_with_container.app.config import settings_env
 import jwt
 from datetime import datetime, timedelta
 from dotenv import load_dotenv

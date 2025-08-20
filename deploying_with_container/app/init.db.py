@@ -1,5 +1,5 @@
 import asyncio
-from app.db import engine, Base
+from deploying_with_container.app.db import engine, Base
 
 async def init_models():
     async with engine.begin() as conn:

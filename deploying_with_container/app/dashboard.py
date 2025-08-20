@@ -4,13 +4,13 @@ from sqlalchemy import create_engine
 from sqlalchemy import func
 import plotly.express as px
 import plotly.graph_objects as go
-from app.routes.schemas import OrderStatusEnum
-from app.models import TrackingEvent, Product, OrderItem, Order, User
-from app.db import SessionLocal
-from app.routes.dependencies import load_settings
+from deploying_with_container.app.routes.schemas import OrderStatusEnum
+from deploying_with_container.app.models import TrackingEvent, Product, OrderItem, Order, User
+from deploying_with_container.app.db import SessionLocal
+from deploying_with_container.app.routes.dependencies import load_settings
 import json
 from dash import dcc, html, Dash
-from app.config import settings_env
+from deploying_with_container.app.config import settings_env
 import numpy as np
 
 

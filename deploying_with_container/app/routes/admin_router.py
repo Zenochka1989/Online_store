@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
-from app.models import User
-from app.routes.dependencies import get_db,  current_admin
-from app.services.popularity_service import update_product_popularity
+from deploying_with_container.app.models import User
+from deploying_with_container.app.routes.dependencies import get_db,  current_admin
+from deploying_with_container.app.services.popularity_service import update_product_popularity
 from sqlalchemy.orm import Session
 
 admin_router = APIRouter()

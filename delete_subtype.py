@@ -26,7 +26,7 @@ def delete_subtype_by_id(subtype_id):
         settings = load_settings()
         cleaned_subtypes = []
         for s in settings.get("product_subtypes", []):
-            # убираем лишние кавычки и скобки
+
             s_clean = s.replace("[", "").replace("]", "").replace("\"", "").replace("'", "").strip()
             if s_clean and s_clean != name_to_remove:
                 cleaned_subtypes.append(s_clean)

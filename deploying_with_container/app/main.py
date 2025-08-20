@@ -6,17 +6,17 @@ from fastapi.security import HTTPBasic
 from fastapi.templating import Jinja2Templates
 from fastapi.exceptions import RequestValidationError
 from starlette.status import HTTP_422_UNPROCESSABLE_ENTITY
-from app.routes import shop, admin_router
-from app.db import SessionLocal
-from app.routes.schemas import RegisterForm, ReviewResponse, StockItem
-from app.models import User, Review, Product, Favorite, ProductSubtype
-from app.routes.dependencies import get_db, get_current_user_optional, current_admin, load_settings, save_settings, get_translations, sync_subtypes_from_config
-from app.security import verify_password, hash_password, create_reset_token, verify_reset_token, send_reset_email
+from deploying_with_container.app.routes import shop, admin_router
+from deploying_with_container.app.db import SessionLocal
+from deploying_with_container.app.routes.schemas import RegisterForm, ReviewResponse, StockItem
+from deploying_with_container.app.models import User, Review, Product, Favorite, ProductSubtype
+from deploying_with_container.app.routes.dependencies import get_db, get_current_user_optional, current_admin, load_settings, save_settings, get_translations, sync_subtypes_from_config
+from deploying_with_container.app.security import verify_password, hash_password, create_reset_token, verify_reset_token, send_reset_email
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.wsgi import WSGIMiddleware
 from dashboard import app_dash
-from app.config import settings_env
-from app.create_admin import create_admin_if_not_exists
+from deploying_with_container.app.config import settings_env
+from deploying_with_container.app.create_admin import create_admin_if_not_exists
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from passlib.hash import bcrypt

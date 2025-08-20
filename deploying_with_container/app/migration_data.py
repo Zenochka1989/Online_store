@@ -1,7 +1,7 @@
 from sqlalchemy import Table, insert, MetaData
 import json
 from sqlalchemy import create_engine
-from app.config import settings_env
+from deploying_with_container.app.config import settings_env
 from datetime import datetime
 
 pg_engine = create_engine(settings_env.DATABASE_URL)
