@@ -12,6 +12,7 @@ import base64
 from typing import Optional
 import json
 import os
+from pathlib import Path
 
 security = HTTPBasic()
 
@@ -119,8 +120,8 @@ def make_cart_key(
 ) -> str:
     return f"{item_id}_{name}_{size or 'default'}_{color or 'default'}"
 
-
-SETTINGS_FILE = "app/settings/user_settings.json"
+BASE_DIR = Path(__file__).resolve().parent.parent
+SETTINGS_FILE = BASE_DIR/ "settings" / "user_settings.json"
 
 def load_settings():
     try:

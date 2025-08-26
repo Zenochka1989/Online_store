@@ -5,13 +5,16 @@ from sqlalchemy import func
 import plotly.express as px
 import plotly.graph_objects as go
 from deploying_with_container.app.routes.schemas import OrderStatusEnum
-from deploying_with_container.app.models import TrackingEvent, Product, OrderItem, Order, User
-from deploying_with_container.app.db import SessionLocal
+from deploying_with_container.app.db import SessionLocal, Base
+from deploying_with_container.app.models import Product, User, Order, TrackingEvent, OrderStatusEnum, OrderItem, Subtype, ProductSubtype, Favorite
 from deploying_with_container.app.routes.dependencies import load_settings
 import json
 from dash import dcc, html, Dash
 from deploying_with_container.app.config import settings_env
 import numpy as np
+from deploying_with_container.app import models
+
+
 
 
 # app = Dash(__name__)
@@ -22,6 +25,7 @@ app_dash = dash_app.server
 
 SQLALCHEMY_DATABASE_URL = settings_env.DATABASE_URL
 engine = create_engine(SQLALCHEMY_DATABASE_URL)
+Base.metadata.create_all(bind=engine)
 session = SessionLocal()
 settings = load_settings()
 

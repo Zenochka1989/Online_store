@@ -15,9 +15,9 @@ new_event = {
     "event_type": "visit",
     "timestamp": datetime.now(),
     "data": json.dumps({"ip": "51.159.195.66", "geo": {"country": "FR", "region": "Île-de-France", "city": "Paris"}}),
-    "page": "",           # обязательное поле
-    "user_agent": "",     # обязательное, если NOT NULL
-    "client_ip": "",      # обязательное, если NOT NULL
+    "page": "",
+    "user_agent": "",
+    "client_ip": "",
     "received_at": datetime.now(),
     "time_spent": 0,
     "geo": json.dumps({"lat": None, "lng": None}),

@@ -9,14 +9,15 @@ from starlette.status import HTTP_422_UNPROCESSABLE_ENTITY
 from deploying_with_container.app.routes import shop, admin_router
 from deploying_with_container.app.db import SessionLocal
 from deploying_with_container.app.routes.schemas import RegisterForm, ReviewResponse, StockItem
-from deploying_with_container.app.models import User, Review, Product, Favorite, ProductSubtype
+from deploying_with_container.app.models import User, Product, Review, Order, ProductSubtype, Favorite, Subtype, TrackingEvent, OrderStatusEnum, OrderItem
 from deploying_with_container.app.routes.dependencies import get_db, get_current_user_optional, current_admin, load_settings, save_settings, get_translations, sync_subtypes_from_config
 from deploying_with_container.app.security import verify_password, hash_password, create_reset_token, verify_reset_token, send_reset_email
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.wsgi import WSGIMiddleware
-from dashboard import app_dash
+from deploying_with_container.app.dashboard import app_dash
 from deploying_with_container.app.config import settings_env
 from deploying_with_container.app.create_admin import create_admin_if_not_exists
+from deploying_with_container.app.db import engine, Base
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from passlib.hash import bcrypt
@@ -35,8 +36,9 @@ from pydantic import ValidationError
 import logging
 from urllib.parse import urlencode
 from contextlib import asynccontextmanager
+from dotenv import load_dotenv
 
-
+load_dotenv()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -47,25 +49,28 @@ async def lifespan(app: FastAPI):
 
     yield
 
+
+Base.metadata.create_all(bind=engine)
 app = FastAPI(lifespan=lifespan)
+
 
 security = HTTPBasic()
 app.add_middleware(SessionMiddleware, secret_key=settings_env.SESSION_SECRET_KEY.get_secret_value())
-templates = Jinja2Templates(directory="app/templates")
 app.include_router(shop.router)
 app.include_router(admin_router.admin_router)
 logger = logging.getLogger(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent
+templates = Jinja2Templates(directory=BASE_DIR / "templates")
 STATIC_DIR = BASE_DIR / "static"
 UPLOAD_DIR = BASE_DIR / "static/uploads"
-os.makedirs(STATIC_DIR, exist_ok=True)
+
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 app.mount("/dashboard", WSGIMiddleware(app_dash))
 load_dotenv()
 STRIPE_PUBLIC_KEY = settings_env.STRIPE_PUBLIC_KEY
 STRIPE_SECRET_KEY = settings_env.STRIPE_SECRET_KEY
-IMAGE_DIR = "app/static/images"
+IMAGE_DIR = "deploying_with_container/app/static/images"
 stripe.api_key = STRIPE_SECRET_KEY
 MAX_SIZE = 300
 

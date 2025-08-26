@@ -18,11 +18,12 @@ class Settings(BaseSettings):
     SECRET_KEY: SecretStr
     ALGORITHM: str = "HS256"
     SESSION_SECRET_KEY: SecretStr
-
-
     DATABASE_URL: str
+    POSTGRES_USER: str
+    POSTGRES_PASSWORD: SecretStr
+    POSTGRES_DB: str
     class Config:
-        env_file = Path(__file__).parent / ".env"
+        env_file = Path(__file__).parents[2] / ".env"
         env_file_encoding = "utf-8"
 
 settings_env = Settings()

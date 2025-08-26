@@ -4,9 +4,12 @@ from deploying_with_container.app.config import settings_env
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 
+
+
 engine = create_engine(settings_env.DATABASE_URL)
 SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
 Base = declarative_base()
+
 Base.metadata.create_all(bind=engine)
 
 def sync_sequences(engine):

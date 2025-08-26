@@ -11,11 +11,13 @@ import plotly.express as px
 import pandas as pd
 import logging
 import requests
+from pathlib import Path
 
 router = APIRouter()
-templates = Jinja2Templates(directory="app/templates")
+BASE_DIR = Path(__file__).resolve().parent.parent
+templates = Jinja2Templates(directory=BASE_DIR / "templates")
 logger = logging.getLogger(__name__)
-SETTINGS_FILE = "app/settings/user_settings.json"
+SETTINGS_FILE = BASE_DIR / "settings" / "user_settings.json"
 
 
 

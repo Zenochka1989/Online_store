@@ -1,37 +1,47 @@
 version: "3.9"
 
 services:
-  web:
-    build: .
-    container_name: shop_app
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
-    volumes:
-      - .:/app
-    expose:
-      - "8000"
-    env_file:
-      - .env
-    depends_on:
-      - db
-
-  db:
+  shop_db:
     image: postgres:15
     container_name: shop_db
     restart: always
     env_file:
-      - .env
+      - .env.docker
+    ports:
+      - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - shop_db_data:/var/lib/postgresql/data
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: shop_app
+    restart: always
+    env_file:
+      - .env.docker
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./app:/usr/src/deploying_with_container/app
+    depends_on:
+      - shop_db
+    command: uvicorn deploying_with_container.app.main:app --host 0.0.0.0 --port 8000
 
   nginx:
-    image: nginx:latest
+    image: nginx:alpine
     container_name: shop_nginx
+    restart: always
     ports:
       - "80:80"
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
-      - web
+      - app
+
+
+
+
 
 #  certbot:
 #    image: certbot/certbot
@@ -43,4 +53,4 @@ services:
 #      -d yourdomain.com -d www.yourdomain.com"
 
 volumes:
-  postgres_data:
+  shop_db_data:
