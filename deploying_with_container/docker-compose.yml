@@ -24,6 +24,8 @@ services:
       - "8000:8000"
     volumes:
       - ./app:/usr/src/deploying_with_container/app
+      - ./app/settings:/usr/src/deploying_with_container/app/settings
+      - ./app/translations:/usr/src/deploying_with_container/app/translations
     depends_on:
       - shop_db
     command: uvicorn deploying_with_container.app.main:app --host 0.0.0.0 --port 8000
