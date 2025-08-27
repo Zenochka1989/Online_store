@@ -7,7 +7,6 @@ import plotly.graph_objects as go
 from deploying_with_container.app.routes.schemas import OrderStatusEnum
 from deploying_with_container.app.db import SessionLocal, Base
 from deploying_with_container.app.models import Product, User, Order, TrackingEvent, OrderStatusEnum, OrderItem, Subtype, ProductSubtype, Favorite
-from deploying_with_container.app.routes.dependencies import load_settings
 import json
 from dash import dcc, html, Dash
 from deploying_with_container.app.config import settings_env
@@ -27,7 +26,7 @@ SQLALCHEMY_DATABASE_URL = settings_env.DATABASE_URL
 engine = create_engine(SQLALCHEMY_DATABASE_URL)
 Base.metadata.create_all(bind=engine)
 session = SessionLocal()
-settings = load_settings()
+
 
 def get_sales_stats(session):
     product_counts = (
