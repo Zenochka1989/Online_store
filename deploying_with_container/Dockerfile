@@ -4,9 +4,13 @@ RUN apt-get update && apt-get install -y build-essential libpq-dev && rm -rf /va
 
 WORKDIR /usr/src/deploying_with_container
 
-COPY . .
-
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app ./app
+
+COPY app/settings/user_settings.json ./app/settings/user_settings.json
+COPY app/translations/translations.json ./app/translations/translations.json
 
 ENV PYTHONPATH=/usr/src
 
