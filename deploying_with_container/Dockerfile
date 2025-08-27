@@ -8,7 +8,7 @@ COPY . .
 
 RUN pip install --no-cache-dir -r requirements.txt
 
-ENV PYTHONPATH=/usr/src/deploying_with_container
+ENV PYTHONPATH=/usr/src
 
 
 EXPOSE 8000
