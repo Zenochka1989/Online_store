@@ -6,12 +6,9 @@ WORKDIR /usr/src/
 
 COPY . /usr/src/deploying_with_container
 
-COPY app/routes/dependencies /usr/src/deploying_with_container/app/routes/dependencies
-COPY app/settings/user_settings.json /usr/src/deploying_with_container/app/settings/user_settings.json
-COPY app/translations/translations.json /usr/src/deploying_with_container/app/translations/translations.json
+COPY . .
 
-
-RUN pip install --no-cache-dir -r /usr/src/deploying_with_container/requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
 ENV PYTHONPATH=/usr/src
 
