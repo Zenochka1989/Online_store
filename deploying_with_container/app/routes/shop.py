@@ -23,7 +23,7 @@ SETTINGS_FILE = BASE_DIR / "settings" / "user_settings.json"
 
 
 @router.post("/add-to-cart/{product_id}")
-async def add_to_cart(request: Request, product_id: int, db: Session = Depends(get_db)):
+async def add_to_cart(request: Request, product_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user_optional)):
     try:
         data = await request.json()
     except Exception:
@@ -39,6 +39,42 @@ async def add_to_cart(request: Request, product_id: int, db: Session = Depends(g
     color = data.get("color") or "default"
     price = product.price
     quantity = int(data.get("quantity", 1))
+
+    order = (
+        db.query(Order)
+        .filter(Order.user_id == user.id, Order.status == OrderStatusEnum.cart.value)
+        .first()
+    )
+    if not order:
+        order = Order(user_id=user.id, status=OrderStatusEnum.cart.value)
+        db.add(order)
+        db.commit()
+        db.refresh(order)
+
+    order_item = (
+        db.query(OrderItem)
+        .filter(
+            OrderItem.order_id == order.id,
+            OrderItem.product_id == product.id,
+            OrderItem.size == size,
+            OrderItem.color == color
+        )
+        .first()
+    )
+
+    if order_item:
+        order_item.quantity += quantity
+    else:
+        order_item = OrderItem(
+            order_id=order.id,
+            product_id=product.id,
+            quantity=quantity,
+            size=size,
+            color=color,
+        )
+        db.add(order_item)
+
+    db.commit()
 
     logging.info(f"Incoming data: {data}")
 
@@ -61,8 +97,9 @@ async def add_to_cart(request: Request, product_id: int, db: Session = Depends(g
         }
 
     request.session["cart"] = cart
+
     logging.info(f"Cart after addition: {cart}")
-    return JSONResponse(content={"cart": cart})
+    return JSONResponse(content={"cart": cart, "order_id": order.id})
 
 
 @router.get("/cart", response_class=HTMLResponse)
@@ -190,9 +227,12 @@ async def update_cart(request: Request):
 
 
 @router.post("/clear-cart")
-def clear_cart(request: Request):
+async def clear_cart(request: Request):
+    print("Cart before:", request.session.get("cart"))
     request.session["cart"] = {}
-    return RedirectResponse(url="/cart", status_code=302, headers={"Location": "/cart"})
+    print("Cart after:", request.session.get("cart"))
+    return RedirectResponse(url="/cart", status_code=302)
+
 
 
 BOT_TOKEN = settings_env.TELEGRAM_BOT_TOKEN

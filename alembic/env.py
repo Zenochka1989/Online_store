@@ -4,9 +4,9 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
-from app.db import Base
-from app.models import User
-import app.models
+from deploying_with_container.app.db import Base
+from deploying_with_container.app.models import User
+import deploying_with_container.app.models
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

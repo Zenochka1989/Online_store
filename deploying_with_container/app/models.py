@@ -81,6 +81,9 @@ class OrderItem(Base):
     size = Column(String, nullable=True)
     color = Column(String, nullable=True)
 
+    product = relationship("Product", backref="order_items")
+    order = relationship("Order", backref="order_items")
+
 class TrackingEvent(Base):
     __tablename__ = "tracking_events"
 

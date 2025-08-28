@@ -370,6 +370,25 @@ conversion_text = html.Div([
     html.P(f"Conversion: {conversion_rate}%")
 ])
 
+
+def get_cart_items(session):
+    carts = session.query(OrderItem).join(Order).filter(Order.status==OrderStatusEnum.cart.value).all()
+    df_cart = pd.DataFrame([{
+        "product_name": item.product.name,
+        "quantity": item.quantity
+    } for item in carts])
+    return df_cart
+
+df_cart = get_cart_items(session)
+if not df_cart.empty:
+    fig_cart = px.bar(df_cart, x="product_name", y="quantity", title="Products currently in carts")
+else:
+    fig_cart = px.bar(
+        pd.DataFrame({'product_name': ['No products'], 'quantity': [0]}),
+        x='product_name', y='quantity',
+        title='Products currently in carts (empty)'
+    )
+
 product_counts = (
     session.query(Product.name, func.sum(OrderItem.quantity))
     .join(OrderItem, Product.id == OrderItem.product_id)
@@ -425,6 +444,7 @@ dash_app.layout = html.Div([
     dcc.Graph(figure=fig3),
     dcc.Graph(figure=fig4),
     dcc.Graph(figure=fig_orders),
+    dcc.Graph(figure=fig_cart),
     dcc.Graph(figure=fig_monthly_revenue),
     dcc.Graph(figure=fig_ltv),
     dcc.Graph(figure=fig_cohort),
@@ -445,6 +465,7 @@ dash_app.layout = html.Div([
 #     dcc.Graph(figure=fig4),
 #     dcc.Graph(figure=fig_popular),
 #     dcc.Graph(figure=fig_orders),
+#     dcc.Graph(figure=fig_cart),
 #     dcc.Graph(figure=fig_ltv),
 #     dcc.Graph(figure=fig_cohort),
 #     dcc.Graph(figure=fig_retention),

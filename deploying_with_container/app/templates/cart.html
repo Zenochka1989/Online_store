@@ -196,9 +196,19 @@
         </form>
       </div>
 
-      <form method="post" action="/clear-cart">
+      <form id="clear-cart-form" method="post">
         <button type="submit">{{ translations.clear_cart }}</button>
       </form>
+
+      <script>
+        document.getElementById("clear-cart-form").addEventListener("submit", async function(e){
+          e.preventDefault();
+          const response = await fetch("/clear-cart", { method: "POST" });
+          if (response.ok) {
+            window.location.reload();
+          }
+        });
+      </script>
 
       <form method="post" action="/checkout" class="delivery-form">
         <div class="form-floating mb-3">
