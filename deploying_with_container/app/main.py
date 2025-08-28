@@ -13,6 +13,7 @@ from deploying_with_container.app.models import User, Product, Review, Order, Pr
 from deploying_with_container.app.routes.dependencies import get_db, get_current_user_optional, current_admin, load_settings, save_settings, get_translations, sync_subtypes_from_config
 from deploying_with_container.app.security import verify_password, hash_password, create_reset_token, verify_reset_token, send_reset_email
 from starlette.middleware.sessions import SessionMiddleware
+from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.wsgi import WSGIMiddleware
 from deploying_with_container.app.dashboard import app_dash
 from deploying_with_container.app.config import settings_env
@@ -56,6 +57,13 @@ app = FastAPI(lifespan=lifespan)
 
 security = HTTPBasic()
 app.add_middleware(SessionMiddleware, secret_key=settings_env.SESSION_SECRET_KEY.get_secret_value())
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 app.include_router(shop.router)
 app.include_router(admin_router.admin_router)
 logger = logging.getLogger(__name__)
