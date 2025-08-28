@@ -31,6 +31,7 @@
 
     .sidebar {
       position: fixed;
+      display: none;
       top: 0;
       right: -320px;
       width: 300px;
@@ -44,6 +45,7 @@
     }
 
     .sidebar.active {
+      display: block;
       right: 0;
     }
 
@@ -388,9 +390,12 @@
 
     <script>
         function toggleSidebar() {
-        document.getElementById("sidebar").classList.add("active");
-        document.getElementById("overlay").classList.add("active");
-        }
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("overlay");
+
+        sidebar.classList.toggle("active");
+        overlay.classList.toggle("active");
+      }
 
         function closeSidebar() {
         document.getElementById("sidebar").classList.remove("active");
