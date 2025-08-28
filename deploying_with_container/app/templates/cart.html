@@ -224,11 +224,31 @@
         <p style="color: var(--primary-color);">{{ translations.empty_cart }}</p>
     {% endif %}
 
-    <div class="buttons-bottom mt-4" style="display: flex; margin-bottom: 40px; margin-right: 20px; gap: 10px; justify-content: center; background-color: rgba(245, 245, 220, 0.2);">
-      <a href="/" style="margin-bottom: 40px; display: inline-block; color: CanvasText; text-decoration: underline;" title="{{ translations.home }}">
+    <div class="buttons-bottom mt-4" style="display: flex; margin-bottom: 30px; margin-right: 20px; gap: 10px; justify-content: center; background-color: rgba(245, 245, 220, 0.2);">
+      <a href="/" style="display: flex;
+                      justify-content: center;
+                      align-items: center;
+                      width: 10px;
+                      height: 20px;
+                      background-color: rgba(245, 245, 220, 0.5);
+                      color: CanvasText;
+                      text-decoration: none;
+                      border-radius: 50%;
+                      font-size: 20px;"
+         title="{{ translations.home }}">
         <i class="fas fa-house"></i>
       </a>
-      <a href="/logout" style="margin-bottom: 40px; display: inline-block; color: CanvasText; text-decoration: underline;" class="ms-3" title="{{ translations.logout }}">
+      <a href="/logout" style="display: flex;
+                      justify-content: center;
+                      align-items: center;
+                      width: 10px;
+                      height: 20px;
+                      background-color: rgba(245, 245, 220, 0.5);
+                      color: CanvasText;
+                      text-decoration: none;
+                      border-radius: 50%;
+                      font-size: 20px;"
+         class="ms-3" title="{{ translations.logout }}">
         <i class="fas fa-sign-out-alt"></i>
       </a>
     </div>

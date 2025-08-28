@@ -278,17 +278,20 @@
 
 .wrapper-login input, label {
     display: block;
-    margin-bottom: 10px;
+    margin-bottom: 20px;
+    margin-right: 20px;
     width: 100%;
     color: white;
 }
 
 .wrapper-login input {
-    padding: 10px;
+    padding: 10px 10px;
     background: #2e2e2e;
     border: none;
     border-radius: 5px;
     color: white;
+    width: calc(100% - 10px);
+    box-sizing: border-box;
 }
 
 .wrapper-login button {
