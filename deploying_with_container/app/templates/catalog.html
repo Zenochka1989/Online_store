@@ -31,19 +31,20 @@
     .sidebar {
       position: fixed;
       top: 0;
-      right: -320px;
+      right: 0;
       width: 300px;
       height: 100%;
       background-color: rgba(245, 245, 220, 0.5);
       box-shadow: -2px 0 5px rgba(0,0,0,0.2);
       padding: 20px;
-      transition: right 0.3s ease;
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
       z-index: 1000;
       overflow-y: auto;
     }
 
     .sidebar.active {
-      right: 0;
+      transform: translateX(0);
     }
 
     .close-btn {
@@ -396,9 +397,12 @@
 
     <script>
         function toggleSidebar() {
-        document.getElementById("sidebar").classList.add("active");
-        document.getElementById("overlay").classList.add("active");
-        }
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("overlay");
+
+        sidebar.classList.toggle("active");
+        overlay.classList.toggle("active");
+      }
 
         function closeSidebar() {
         document.getElementById("sidebar").classList.remove("active");
