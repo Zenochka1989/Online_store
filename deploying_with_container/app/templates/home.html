@@ -27,27 +27,35 @@
     }
 
     .overlay.active {
-      transform: translateX(0);
+      opacity: 1;
+      display: block;
     }
 
     .sidebar {
       position: fixed;
       top: 0;
-      right: 0;
+      right: -350px;
       width: 300px;
       height: 100%;
       background-color: rgba(245, 245, 220, 0.5);
       box-shadow: -2px 0 5px rgba(0,0,0,0.2);
       padding: 20px;
-      transform: translateX(100%);
-      transition: transform 0.3s ease;
+      transition: right 0.3s ease;
       z-index: 1000;
       overflow-y: auto;
     }
 
-    .sidebar.active {
-      transform: translateX(0);
+    @media (max-width: 600px) {
+      .sidebar {
+        width: 100%;
+        right: -100%;
+      }
     }
+
+    .sidebar.active {
+      right: 0;
+    }
+
 
     .open-sidebar-btn {
       position: fixed;
