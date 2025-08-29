@@ -30,6 +30,11 @@ async def add_to_cart(request: Request, product_id: int, db: Session = Depends(g
         form = await request.form()
         data = dict(form)
 
+    if user is None:
+        return JSONResponse(
+            status_code=401,
+            content={"error": "User not authenticated"}
+        )
     product = db.query(Product).filter(Product.id == product_id).first()
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")

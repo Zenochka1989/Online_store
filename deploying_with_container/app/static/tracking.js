@@ -557,10 +557,15 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         const res = await fetch(`/add-to-cart/${productId}`, {
           method: "POST",
+          credentials: "include",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-          credentials: "include"
+          body: JSON.stringify(payload)
         });
+
+        if (res.status === 401) {
+            window.location.href = "/login";
+            return;
+        }
 
         const data = await res.json();
         if (data?.cart) {
