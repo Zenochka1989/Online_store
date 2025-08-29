@@ -45,6 +45,15 @@
       overflow-y: auto;
     }
 
+
+    .sidebar:not(.active) {
+      visibility: hidden;
+    }
+
+    .sidebar.active {
+      visibility: visible;
+    }
+
     @media (max-width: 600px) {
       .sidebar {
         width: 80%;
