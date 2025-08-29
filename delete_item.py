@@ -1,8 +1,8 @@
 import pandas as pd
 
-from app.db import SessionLocal
-from app.models import Product, OrderItem, TrackingEvent
-from app.db import engine
+from deploying_with_container.app.db import SessionLocal
+from deploying_with_container.app.models import Product, OrderItem, TrackingEvent
+from deploying_with_container.app.db import engine
 
 db = SessionLocal()
 df_products = pd.read_sql("SELECT * FROM products", con=engine)

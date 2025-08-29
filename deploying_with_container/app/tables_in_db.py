@@ -1,7 +1,8 @@
 from sqlalchemy import create_engine, text, inspect
+from deploying_with_container.app.config import settings_env
 
 
-engine = create_engine("postgresql://zinaida:6Iulya1989!@localhost:5432/mydatabase")
+engine = create_engine(settings_env.DATABASE_URL)
 
 inspector = inspect(engine)
 tables = inspector.get_table_names(schema="public")

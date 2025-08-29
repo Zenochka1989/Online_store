@@ -148,8 +148,8 @@ def sync_subtypes_from_config(db: Session, config_path="user_settings.json"):
 
 base_dir = os.path.dirname(os.path.abspath(__file__))
 translations_path = os.path.join(base_dir, "..", "translations", "translations.json")
-def get_translations(language_code: str = "ru"):
+def get_translations(language_code: str = "en"):
     with open(translations_path, "r", encoding="utf-8") as f:
         all_translations = json.load(f)
-    return all_translations.get(language_code, all_translations["ru"])
+    return all_translations.get(language_code, all_translations["en"])
 

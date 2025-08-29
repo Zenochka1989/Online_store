@@ -1,5 +1,5 @@
-from app.models import ProductSubtype, Product
-from app.db import SessionLocal
+from deploying_with_container.app.models import ProductSubtype, Product
+from deploying_with_container.app.db import SessionLocal
 import ast
 from sqlalchemy import or_
 

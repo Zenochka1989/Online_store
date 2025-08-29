@@ -9,11 +9,9 @@ def update_product_popularity(db: Session) -> int:
         .all()
     )
 
-
-
     updated_count = 0
     for product_id, popularity in popularity_data:
-        print(f"Обновляется продукт {product_id}: популярность = {popularity}")
+        print(f"The product is being updated {product_id}: popularity = {popularity}")
         updated = db.query(Product).filter_by(id=product_id).update(
             {Product.popularity: popularity}
         )

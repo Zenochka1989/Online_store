@@ -32,7 +32,7 @@ from deploying_with_container.app.config import settings_env
 #     db.close()
 #
 # if __name__ == "__main__":
-#     create_admin("Roman", "121080Atma")
+#     create_admin("name", "password")
 
 
 

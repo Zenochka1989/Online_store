@@ -27,6 +27,9 @@ services:
       - ./app/settings:/usr/src/deploying_with_container/app/settings
       - ./app/translations:/usr/src/deploying_with_container/app/translations
       - ./app/static:/usr/src/deploying_with_container/app/static:ro
+      - ./app/static/uploads:/usr/src/deploying_with_container/app/static/uploads
+      - ./app/static/images:/usr/src/deploying_with_container/app/static/images
+      - ./app/static/review_uploads:/usr/src/deploying_with_container/app/static/review_uploads
     depends_on:
       - shop_db
     command: uvicorn deploying_with_container.app.main:app --host 0.0.0.0 --port 8000

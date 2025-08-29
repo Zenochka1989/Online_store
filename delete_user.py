@@ -1,5 +1,5 @@
-from app.db import SessionLocal
-from app.models import User
+from deploying_with_container.app.db import SessionLocal
+from deploying_with_container.app.models import User
 
 db = SessionLocal()
 users = db.query(User).all()

@@ -1,6 +1,6 @@
-from app.db import SessionLocal
-from app.models import Product, ProductSubtype, Subtype
-from app.routes.dependencies import load_settings, save_settings
+from deploying_with_container.app.db import SessionLocal
+from deploying_with_container.app.models import Product, ProductSubtype, Subtype
+from deploying_with_container.app.routes.dependencies import load_settings, save_settings
 
 
 def print_all_subtypes():
@@ -39,7 +39,7 @@ def delete_subtype_by_id(subtype_id):
 
 if __name__ == "__main__":
 
-    ids_to_delete = [13]
+    ids_to_delete = []
     for _id in ids_to_delete:
         delete_subtype_by_id(_id)
 

@@ -546,7 +546,7 @@ def catalog_view(
     reviews: str = ""
 ):
     settings = load_settings()
-    language = settings.get("language", "ru")
+    language = settings.get("language", "en")
     translations = get_translations(language)
 
     skip = (page - 1) * limit
@@ -562,7 +562,6 @@ def catalog_view(
     selected_subtype = subtype
 
     product_subtypes_from_db = get_product_subtypes(db)
-
 
     if search:
         query_set = query_set.filter(
@@ -637,7 +636,6 @@ def catalog_view(
     all_sizes = sorted(set(v.size for v in all_variants if v.size))
     all_colors = sorted(set(v.color for v in all_variants if v.color))
 
-
     total = query_set.count()
     products = query_set.offset(skip).limit(limit).all()
     pages = (total + limit - 1) // limit
@@ -697,7 +695,6 @@ async def create_review(
             f.write(contents)
         media_path = f"review_uploads/{filename}"
 
-
     db_review = Review(
         product_id=product_id,
         user_id=user.id,
@@ -722,7 +719,7 @@ async def get_products(
     user: User = Depends(get_current_user_optional)
 ):
     settings = load_settings()
-    language = settings.get("language", "ru")
+    language = settings.get("language", "en")
     translations = get_translations(language)
     query = db.query(Product)
     if q:
@@ -741,7 +738,7 @@ async def get_products(
 @app.get("/profile")
 def set_profile(request: Request, user: User = Depends(get_current_user_optional)):
     settings = load_settings()
-    language = settings.get("language", "ru")
+    language = settings.get("language", "en")
     translations = get_translations(language)
     return templates.TemplateResponse("profile.html", {
         "request": request,
@@ -754,7 +751,7 @@ def set_profile(request: Request, user: User = Depends(get_current_user_optional
 @app.get("/logout")
 def logout(request: Request, user: User = Depends(get_current_user_optional)):
     settings = load_settings()
-    language = settings.get("language", "ru")
+    language = settings.get("language", "en")
     translations = get_translations(language)
     request.session.clear()
     return templates.TemplateResponse("login.html", {
@@ -767,7 +764,7 @@ def logout(request: Request, user: User = Depends(get_current_user_optional)):
 @app.get("/login", response_class=HTMLResponse)
 async def login_get(request: Request, user: User = Depends(get_current_user_optional)):
     settings = load_settings()
-    language = settings.get("language", "ru")
+    language = settings.get("language", "en")
     translations = get_translations(language)
     return templates.TemplateResponse("login.html", {
         "request": request,
@@ -789,7 +786,7 @@ async def login_post(request: Request, username: str = Form(...), password: str 
 @app.get("/forgot_password", response_class=HTMLResponse)
 async def forgot_password_get(request: Request, user: User = Depends(get_current_user_optional)):
     settings = load_settings()
-    language = settings.get("language", "ru")
+    language = settings.get("language", "en")
     translations = get_translations(language)
     return templates.TemplateResponse("forgot_password.html", {
         "request": request,
@@ -819,7 +816,7 @@ async def forgot_password_post(
 @app.get("/reset-password", response_class=HTMLResponse)
 async def reset_password_get(request: Request, token: str, user: User = Depends(get_current_user_optional)):
     settings = load_settings()
-    language = settings.get("language", "ru")
+    language = settings.get("language", "en")
     translations = get_translations(language)
     return templates.TemplateResponse("reset_password.html", {
         "request": request,
@@ -844,7 +841,7 @@ async def reset_password_post(token: str = Form(...), new_password: str = Form(.
 @app.get("/register", response_class=HTMLResponse)
 async def get_register(request: Request, user: User = Depends(get_current_user_optional)):
     settings = load_settings()
-    language = settings.get("language", "ru")
+    language = settings.get("language", "en")
     translations = get_translations(language)
     return templates.TemplateResponse("register.html", {
         "request": request,
@@ -866,7 +863,7 @@ async def post_register(
     db: Session = Depends(get_db)
 ):
     settings = load_settings()
-    language = settings.get("language", "ru")
+    language = settings.get("language", "en")
     translations = get_translations(language)
     user = db.query(User).filter(User.username == username).first()
     try:
@@ -879,7 +876,6 @@ async def post_register(
         )
 
         hashed_password = bcrypt.hash(password)
-
 
         new_user = User(
             username=username,

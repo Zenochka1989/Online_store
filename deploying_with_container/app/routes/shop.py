@@ -262,7 +262,7 @@ async def checkout(
 
     grand_total = request.session.get("grand_total", 0)
     settings = load_settings()
-    language = settings.get("language", "ru")
+    language = settings.get("language", "en")
     translations = get_translations(language)
     for key, item in cart.items():
         try:
@@ -321,7 +321,7 @@ def send_telegram_notification(message: str):
 @router.get("/checkout-success", response_class=HTMLResponse)
 def checkout_success(request: Request, user: User = Depends(get_current_user_optional)):
     settings = load_settings()
-    language = settings.get("language", "ru")
+    language = settings.get("language", "en")
     translations = get_translations(language)
     return templates.TemplateResponse("checkout.html", {
         "request": request,
@@ -335,7 +335,7 @@ def checkout_success(request: Request, user: User = Depends(get_current_user_opt
 def confirm_order(order_id: int, user: User = Depends(get_current_user_optional), db: Session = Depends(get_db)):
     order = db.query(Order).filter(Order.id == order_id).first()
     settings = load_settings()
-    language = settings.get("language", "ru")
+    language = settings.get("language", "en")
     translations = get_translations(language)
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
@@ -361,7 +361,7 @@ def confirm_order(order_id: int, user: User = Depends(get_current_user_optional)
 def update_order_status(order_id: int, status_update: OrderStatusUpdate, user: User = Depends(get_current_user_optional), db: Session = Depends(get_db)):
     order = db.query(Order).filter(Order.id == order_id).first()
     settings = load_settings()
-    language = settings.get("language", "ru")
+    language = settings.get("language", "en")
     translations = get_translations(language)
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
@@ -428,10 +428,10 @@ def analytics_page(request: Request, user: User = Depends(get_current_user_optio
     event_types = db.query(TrackingEvent.event_type).all()
     event_counts = Counter([e[0] for e in event_types])
     df_events = pd.DataFrame(event_counts.items(), columns=["event", "count"])
-    fig_event = px.bar(df_events, x="event", y="count", title="События по типам")
+    fig_event = px.bar(df_events, x="event", y="count", title="Events by type")
     event_chart = fig_event.to_html(full_html=False)
     settings = load_settings()
-    language = settings.get("language", "ru")
+    language = settings.get("language", "en")
     translations = get_translations(language)
 
     page_unloads = db.query(TrackingEvent).filter(TrackingEvent.event_type == "page_unload").all()
@@ -444,7 +444,7 @@ def analytics_page(request: Request, user: User = Depends(get_current_user_optio
                 continue
 
     df_time = pd.DataFrame(times, columns=["time_spent"])
-    fig_time = px.histogram(df_time, x="time_spent", nbins=20, title="Время на странице (сек)")
+    fig_time = px.histogram(df_time, x="time_spent", nbins=20, title="Time on the page (sec)")
     time_chart = fig_time.to_html(full_html=False)
 
     return templates.TemplateResponse("analytics.html", {
@@ -473,7 +473,7 @@ def product_detail(request: Request, product_id: int, user: User = Depends(get_c
         user_favorites = {fav.product_id for fav in fav_records}
 
     settings = load_settings()
-    language = settings.get("language", "ru")
+    language = settings.get("language", "en")
     translations = get_translations(language)
 
     return templates.TemplateResponse("product_detail.html", {
@@ -491,7 +491,7 @@ def product_detail(request: Request, product_id: int, user: User = Depends(get_c
 def favorites_html(request: Request, db: Session = Depends(get_db), user=Depends(get_current_user_optional)):
     favorites = db.query(Favorite).filter_by(user_id=user.id).all()
     settings = load_settings()
-    language = settings.get("language", "ru")
+    language = settings.get("language", "en")
     translations = get_translations(language)
     return templates.TemplateResponse("favorites.html",
         {
@@ -507,7 +507,7 @@ def favorites_html(request: Request, db: Session = Depends(get_db), user=Depends
 def add_to_favorites(product_id: int, db: Session = Depends(get_db), user=Depends(get_current_user_optional)):
     existing = db.query(Favorite).filter_by(user_id=user.id, product_id=product_id).first()
     settings = load_settings()
-    language = settings.get("language", "ru")
+    language = settings.get("language", "en")
     translations = get_translations(language)
     if existing:
         raise HTTPException(status_code=400, detail="Already in favorites")
@@ -525,7 +525,7 @@ def add_to_favorites(product_id: int, db: Session = Depends(get_db), user=Depend
 def remove_from_favorites(product_id: int, db: Session = Depends(get_db), user=Depends(get_current_user_optional)):
     fav = db.query(Favorite).filter_by(user_id=user.id, product_id=product_id).first()
     settings = load_settings()
-    language = settings.get("language", "ru")
+    language = settings.get("language", "en")
     translations = get_translations(language)
     if not fav:
         raise HTTPException(status_code=404, detail="Not found in favorites")

@@ -1,13 +1,13 @@
 console.log("✅ tracking.js loaded");
 const sessionStart = Date.now();
 let currentProductId = null;
-let currentLang = localStorage.getItem("language") || "ru";
+let currentLang = localStorage.getItem("language") || "en";
 let translations = {};
 
 async function loadTranslations(lang) {
   const response = await fetch('/app/translations/translations.json');
   const allTranslations = await response.json();
-  translations = allTranslations[lang] || allTranslations["ru"];
+  translations = allTranslations[lang] || allTranslations["en"];
   currentLang = lang;
 }
 
