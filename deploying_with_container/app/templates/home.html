@@ -3,7 +3,7 @@
       xmlns="http://www.w3.org/1999/html" xmlns="http://www.w3.org/1999/html">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport", content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Onlina Store{% endblock %}</title>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <link rel="stylesheet" href="/static/style.css?v=3">
@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
   <style>
-    .overlay {
+      .overlay {
       position: fixed;
       top: 0;
       left: 0;
@@ -37,21 +37,19 @@
       top: 0;
       right: 0;
       width: 80%;
-      right: 0;
-      max-width: 300px;
       height: 100%;
       background-color: rgba(245, 245, 220, 0.5);
       box-shadow: -2px 0 5px rgba(0,0,0,0.2);
       padding: 20px;
+      transition: transform 0.3s ease-in-out;
       transform: translateX(100%);
-      transition: transform 0.3s ease;
       z-index: 1000;
       overflow-y: auto;
     }
 
     @media (max-width: 600px) {
       .sidebar {
-        width: 100%;
+        width: 80%;
         max-width: none;
       }
     }
