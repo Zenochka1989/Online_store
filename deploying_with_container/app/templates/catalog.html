@@ -37,21 +37,18 @@
       width: 80%;
       height: 100%;
       background-color: rgba(245, 245, 220, 0.5);
-      box-shadow: -2px 0 5px rgba(0,0,0,0.2);
       padding: 20px;
-      transition: transform 0.3s ease-in-out;
+      transition: transform 0.3s ease-in-out, visibility 0s 0.3s;
       transform: translateX(100%);
       z-index: 1000;
+      box-shadow: none;
       overflow-y: auto;
+      visibility: hidden;
     }
 
 
     .sidebar:not(.active) {
       visibility: hidden;
-    }
-
-    .sidebar.active {
-      visibility: visible;
     }
 
     @media (max-width: 600px) {
@@ -63,6 +60,8 @@
 
     .sidebar.active {
       transform: translateX(0);
+      visibility: visible;
+      transition: transform 0.3s ease-in-out, visibility 0s;
     }
 
     .close-btn {
