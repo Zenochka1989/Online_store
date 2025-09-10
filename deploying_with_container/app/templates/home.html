@@ -6,10 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Onlina Store{% endblock %}</title>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <link rel="stylesheet" href="/static/style.css?v=3">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=3">
-  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=3">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
   <style>
@@ -40,13 +37,14 @@
       height: 100%;
       background-color: rgba(245, 245, 220, 0.5);
       padding: 20px;
-      transition: transform 0.3s ease-in-out, visibility 0s 0.3s;
+      transition: transform 0.3s ease-in-out;
       transform: translateX(100%);
       z-index: 1000;
       box-shadow: none;
       overflow-y: auto;
       visibility: hidden;
     }
+
 
     .sidebar:not(.active) {
       visibility: hidden;
@@ -62,7 +60,7 @@
     .sidebar.active {
       transform: translateX(0);
       visibility: visible;
-      transition: transform 0.3s ease-in-out, visibility 0s;
+      box-shadow: -2px 0 5px rgba(0,0,0,0.2);
     }
 
 
@@ -422,8 +420,8 @@
    <div class="product">
                   <main class="main-content">
 
-                      <header style="text-align: center; width: 100%; max-width: 100%;">
-                        <img src="{{ settings.banner_image }}" alt="Banner" style="width: 100%; height: auto; max-width: 1200px; display: block; margin: 0 auto;">
+                      <header style="text-align: center; width: 100%; padding: 0 10px; box-sizing: border-box;">
+                        <img src="{{ settings.banner_image }}" alt="Banner" style="width: 100%; height: auto; max-width: 1200px; display: block; margin: 0 auto; border-radius: 8px;">
                       </header>
 
 

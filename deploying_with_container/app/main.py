@@ -334,7 +334,7 @@ async def create_review(
         comment: str = Form(...),
         product_id: int = Form(...),
         db: Session = Depends(get_db),
-        user=Depends(get_current_user_optional),
+        user: User = Depends(get_current_user_optional),
         media: UploadFile | None = File(None)
 ):
     media_path = None

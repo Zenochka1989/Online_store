@@ -116,6 +116,16 @@ function trackProductView(productId) {
 }
 
 
+
+function setAppHeight() {
+  const app = document.querySelector('.head');
+  app.style.minHeight = `${window.innerHeight}px`;
+}
+
+window.addEventListener('resize', setAppHeight);
+window.addEventListener('load', setAppHeight);
+
+
 document.addEventListener("DOMContentLoaded", () => {
 
 const sliders = document.querySelectorAll('.image-slider');
@@ -345,6 +355,12 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       console.log("📡 Request sent", method, url);
+
+      if (response.status === 401 || response.status === 403 || response.status === 500) {
+        console.warn("⚠️ User is not authorized, redirecting to login...");
+        window.location.href = "/login";
+        return;
+      }
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));

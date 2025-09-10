@@ -515,6 +515,7 @@ form.add-product-form button:hover {
 }
 
 .favorite-btn {
+  position: absolute;
   background: none;
   border: none;
   font-size: 22px;
@@ -638,4 +639,10 @@ form.add-product-form button:hover {
   box-sizing: border-box;
   overflow: hidden;
   border-radius: 6px;
+}
+
+
+
+* {
+  box-sizing: border-box;
 }

@@ -4,9 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <link rel="stylesheet" href="/static/style.css?v=3">
-  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=3">
-  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=3">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/css/lightbox.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <title>Catalog</title>
@@ -30,20 +27,20 @@
       pointer-events: all;
     }
 
-    .sidebar {
+     .sidebar {
       position: fixed;
       top: 0;
       right: 0;
-      width: 80%;
+      width: 50%;
       height: 100%;
-      background-color: rgba(245, 245, 220, 0.5);
+      background-color: #fff;
       padding: 20px;
-      transition: transform 0.3s ease-in-out, visibility 0s 0.3s;
-      transform: translateX(100%);
+      transform: translateX(calc(100vw + 100px));
+      visibility: hidden;
+      opacity: 0;
       z-index: 1000;
       box-shadow: none;
       overflow-y: auto;
-      visibility: hidden;
     }
 
 
@@ -51,17 +48,17 @@
       visibility: hidden;
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 800px) {
       .sidebar {
-        width: 80%;
+        width: 50%;
         max-width: none;
       }
     }
 
     .sidebar.active {
-      transform: translateX(0);
       visibility: visible;
-      transition: transform 0.3s ease-in-out, visibility 0s;
+      opacity: 1;
+      transform: translateX(0);
     }
 
     .close-btn {
@@ -426,12 +423,12 @@
         document.getElementById("overlay").classList.remove("active");
         }
     </script>
+
+
 <div class="product">
-
-      <header style="text-align: center; width: 100%; max-width: 100%;">
-        <img src="{{ settings.banner_image }}" alt="Banner" style="width: 100%; height: auto; max-width: 1200px; display: block; margin: 0 auto;">
-      </header>
-
+    <header style="text-align: center; width: 100%; padding: 0 10px; box-sizing: border-box;">
+      <img src="{{ settings.banner_image }}" alt="Banner" style="width: 100%; height: auto; max-width: 1200px; display: block; margin: 0 auto; border-radius: 8px;">
+    </header>
 
     <nav>
         <ul class="nav-icon-links" style="display: flex; gap: 20px; align-items: center; padding: 0; margin: 0; list-style: none;">

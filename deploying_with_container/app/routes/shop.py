@@ -12,6 +12,7 @@ import pandas as pd
 import logging
 import requests
 from pathlib import Path
+from urllib.parse import urlencode
 
 router = APIRouter()
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -494,6 +495,10 @@ def product_detail(request: Request, product_id: int, user: User = Depends(get_c
 
 @router.get("/favorites", response_class=HTMLResponse)
 def favorites_html(request: Request, db: Session = Depends(get_db), user=Depends(get_current_user_optional)):
+    if not user:
+        params = urlencode({"next": "/favorites", "message": "please_login"})
+        return RedirectResponse(url=f"/login?{params}")
+
     favorites = db.query(Favorite).filter_by(user_id=user.id).all()
     settings = load_settings()
     language = settings.get("language", "en")
@@ -505,17 +510,23 @@ def favorites_html(request: Request, db: Session = Depends(get_db), user=Depends
             "settings": settings,
             "user": user,
             "translations": translations
-        })
+        }
+                                      )
 
 
 @router.post("/favorites/{product_id}")
 def add_to_favorites(product_id: int, db: Session = Depends(get_db), user=Depends(get_current_user_optional)):
-    existing = db.query(Favorite).filter_by(user_id=user.id, product_id=product_id).first()
+
     settings = load_settings()
     language = settings.get("language", "en")
     translations = get_translations(language)
+
+    existing = db.query(Favorite).filter_by(user_id=user.id, product_id=product_id).first()
     if existing:
-        raise HTTPException(status_code=400, detail="Already in favorites")
+        raise HTTPException(
+            status_code=400,
+            detail="Already in favorites"
+        )
     fav = Favorite(user_id=user.id, product_id=product_id)
     db.add(fav)
     db.commit()
@@ -528,10 +539,12 @@ def add_to_favorites(product_id: int, db: Session = Depends(get_db), user=Depend
 
 @router.delete("/favorites/{product_id}")
 def remove_from_favorites(product_id: int, db: Session = Depends(get_db), user=Depends(get_current_user_optional)):
-    fav = db.query(Favorite).filter_by(user_id=user.id, product_id=product_id).first()
+
     settings = load_settings()
     language = settings.get("language", "en")
     translations = get_translations(language)
+
+    fav = db.query(Favorite).filter_by(user_id=user.id, product_id=product_id).first()
     if not fav:
         raise HTTPException(status_code=404, detail="Not found in favorites")
     db.delete(fav)
@@ -542,12 +555,6 @@ def remove_from_favorites(product_id: int, db: Session = Depends(get_db), user=D
             "settings": settings,
             "translations": translations
            }
-
-@router.get("/favorites")
-def get_favorites(db: Session = Depends(get_db), user=Depends(get_current_user_optional)):
-    favorites = db.query(Favorite).filter_by(user_id=user.id).all()
-    products = [fav.product for fav in favorites]
-    return products
 
 
 @router.get("/api/subtypes")

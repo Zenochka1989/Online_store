@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Online store{% endblock %}</title>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="/static/tracking.js?v=20250726" defer></script>
+  <script src="/static/tracking.js?v=20250731" defer></script>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans&family=Montserrat&family=Rubik&family=Lato&family=PT+Sans&family=Nunito&family=Ubuntu&family=Poppins&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="/static/style.css?v=3.1">
-  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=3">
-  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=3">
+  <link rel="stylesheet" href="/static/style.css?v=3.2">
+  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=3.8">
+  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=4.4">
   <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
   <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
   <link rel="apple-touch-icon-precomposed" href="/static/apple-touch-icon-precomposed.png">
@@ -20,17 +20,38 @@
     :root {
       --primary-color: {{ settings.primary_color }};
       --font-family: '{{ settings.font }}', sans-serif;
+      --theme: {{ settings.theme }};
     }
 
     body {
       font-family: var(--font-family) !important;
-      color: rgba(255, 255, 255, 0.9) !important;
+      color: var(--theme) !important;
+      overflow-x: hidden;
+      animation: none;
+      padding-right: 20px;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      box-sizing: border-box;
+      padding-right: 20px;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        background-attachment: scroll;
+        min-height: auto;
+      }
     }
 
     body::before {
       content: "";
-      position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
+      position: absolute;
+      inset: 0;
       background-image: url('{{ settings.fon_image }}');
       background-size: cover;
       background-position: center;
@@ -38,6 +59,9 @@
       margin: 0;
       opacity: 0.3;
       z-index: -1;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
     }
 
 
@@ -114,6 +138,19 @@
     .bar.active {
       left: 0;
     }
+
+    @media (max-width: 480px) {
+      .main-header {
+        padding: 10px;
+      }
+
+      .header-left img {
+        height: 50px;
+
+      .header-center h1.company-name {
+          font-size: 0.8rem;
+        }
+      }
 
   </style>
 </head>
@@ -228,7 +265,7 @@
       <br>
 
       <label style="color: white;
-        background-color: rgba(0, 0, 0, 0.6); /* полупрозрачный тёмный фон */
+        background-color: rgba(0, 0, 0, 0.6);
         padding: 4px 8px;
         border-radius: 4px;
         font-weight: bold;
@@ -329,19 +366,19 @@
   {% endif %}
 
 
-   <header style="display: flex; align-items: center; justify-content: space-between; padding: 40px;">
+   <header class="main-header" style="display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 60px; box-sizing: border-box; width: 100%; max-width: 100%;">
 
-    <div style="flex: 1;">
-      <img src="{{ settings.logo }}" alt="Logo" height="100" style="display: block; margin-left: 20px;">
+    <div class="header-left">
+      <img src="{{ settings.logo }}" alt="Logo" height="100" style="max-width: 30%; height: auto;">
     </div>
 
 
-    <div style="flex: 2; text-align: center;">
-      <h1 style="color: var(--primary-color); margin: 0;">{{ settings.company }}</h1>
+    <div class="header-center" style="font-size: 1 rem; margin: 0; justify-content: center;">
+      <h1 style="color: var(--primary-color);">{{ settings.company }}</h1>
     </div>
 
 
-    <div style="flex: 1;"></div>
+    <div class="header-right"></div>
   </header>
 
   <button style="color: var(--primary-color);" class="burger" id="burger-btn">&#9776;</button>

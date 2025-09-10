@@ -2,13 +2,22 @@
   display: grid;
   flex-wrap: wrap;
   margin: 0;
-  padding: 20px;
+  padding: 0;
   gap: 20px;
-  background-size: cover;
+  padding-right: 1px;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
   background-position: center;
   min-height: 100vh;
-  backdrop-filter: blur(4px);
-  background-attachment: fixed;
+  overflow-x: hidden;
   background: linear-gradient(to right, #001f4d, #004080, #3399ff);
   animation: gradientShift 15s ease infinite;
+}
+
+
+@media (max-width: 768px) {
+  .head {
+    background: linear-gradient(to right, #001f4d, #004080, #3399ff);
+    animation: none;
+  }
 }

@@ -43,6 +43,7 @@ def current_admin(request: Request, db: Session = Depends(get_db)) -> User:
 
     return user
 
+
 def get_current_user_optional(request: Request, db: Session = Depends(get_db)):
     user_id = request.session.get("user_id")
     if user_id:
@@ -51,6 +52,7 @@ def get_current_user_optional(request: Request, db: Session = Depends(get_db)):
     auth = request.headers.get("Authorization")
     if not auth:
         return None
+
     scheme, credentials = get_authorization_scheme_param(auth)
     if not credentials or scheme.lower() != "basic":
         return None
@@ -59,7 +61,9 @@ def get_current_user_optional(request: Request, db: Session = Depends(get_db)):
         username, password = decoded.split(":", 1)
     except Exception:
         return None
-    return authenticate_user(db, username, password)
+
+    user = authenticate_user(db, username, password)
+    return user or None
 
 
 from sqlalchemy import func

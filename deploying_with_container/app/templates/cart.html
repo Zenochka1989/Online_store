@@ -8,9 +8,6 @@
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans&family=Montserrat&family=Rubik&family=Lato&family=PT+Sans&family=Nunito&family=Ubuntu&family=Poppins&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="/static/style.css?v=3">
-  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=3">
-  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=3">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
   {% block extra_styles %}
     <style>
@@ -20,7 +17,9 @@
         }
 
         table {
-            width: 80%;
+            width: 100%;
+            max-width: 100%;
+            table-layout: auto;
             margin: 0 auto;
             border-collapse: collapse;
             background-color: #ccc;
@@ -102,6 +101,9 @@
         }
 
         .cart-container {
+          width: 100%;
+          max-width: 100%;
+          overflow-x: auto;
           background: rgba(245, 245, 220, 0.1);
           border: 1px solid #ddd;
           border-radius: 12px;
@@ -132,6 +134,9 @@
 
         .delivery-form input,
         .delivery-form textarea {
+          width: 100% !important;
+          max-width: 100%;
+          boc-sizing: border-box;
           padding: 10px;
           font-size: 16px;
           border: 1px solid #ccc;
@@ -163,7 +168,7 @@
     {% if cart_items %}
       <div class="cart-container">
         <form action="/update_cart" method="post">
-            <table id="cart_table">
+            <table id="cart_table" style="overflow-x: auto;">
               <thead>
                 <tr>
                   <th>{{ translations.product }}</th>
@@ -229,7 +234,7 @@
         <button type="submit">{{ translations.checkout }}</button>
       </form>
 
-      <button type="button" data-action="purchase_complete">{{ translations.complete_purchase }}</button>
+<!--      <button type="button" data-action="purchase_complete">{{ translations.complete_purchase }}</button>-->
 
     {% else %}
         <p style="color: var(--primary-color);">{{ translations.empty_cart }}</p>

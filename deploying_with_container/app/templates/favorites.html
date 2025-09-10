@@ -4,9 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Favorite products</title>
-  <link rel="stylesheet" href="/static/style.css?v=3">
-  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=3">
-  <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=3">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
@@ -14,84 +11,10 @@
 {% extends "base.html" %}
 {% block content %}
   <h2 style="margin-left: 50px">{{ translations.favorite_products }}</h2>
-  <div class="product-card">
+  <div id="products" class="product-grid">
     {% for fav in favorites %}
       {% set p = fav.product %}
-<!--      <div class="small-card">-->
-
-<!--            <form  data-product-id="{{ p.id }}"-->
-<!--                   data-favorite="{{ 1 if p.id in user_favorites else 0 }}"-->
-<!--                   class="favorite-form">-->
-<!--              <button type="button" class="favorite-btn" aria-label="Избранное">-->
-<!--                <i class="{% if p.id in user_favorites %}fas fa-heart favorite-active{% else %}far fa-heart favorite-inactive{% endif %}"></i>-->
-<!--              </button>-->
-<!--            </form>-->
-
-<!--            <div class="image-slider">-->
-<!--              <button class="prev-btn">←</button>-->
-
-<!--              <div class="slider-images">-->
-<!--                {% if p.image_urls %}-->
-<!--                    {% for img in p.image_urls.split(';') if img %}-->
-<!--                      <a href="{{ url_for('static', path='uploads/' ~ img) }}"-->
-<!--                         data-lightbox="product-{{ p.id }}"-->
-<!--                         class="{% if loop.index0 == 0 %}active{% endif %}">-->
-<!--                        <img src="{{ url_for('static', path='uploads/' ~ img) }}" class="slide-img">-->
-<!--                      </a>-->
-<!--                    {% endfor %}-->
-<!--                {% else %}-->
-<!--                    <p><em>Нет изображений</em></p>-->
-<!--                {% endif %}-->
-<!--              </div>-->
-
-<!--              <button class="next-btn">→</button>-->
-<!--            </div>-->
-
-<!--            <h3 class="product-name" style="color: var(&#45;&#45;primary-color);">{{ p.name }}</h3>-->
-<!--            <p style="color: var(&#45;&#45;primary-color);">{{ p.description }}</p>-->
-<!--            <p style="color: var(&#45;&#45;primary-color);"><strong>{{ p.price }} ₽</strong></p>-->
-
-
-<!--            <div class="product-options">-->
-<!--              {% if p.sizes %}-->
-<!--                <label style="color: #5C1A00;">Размер:-->
-<!--                  <select class="product-size" name="size">-->
-<!--                    {% for size in p.sizes.split(',') %}-->
-<!--                      <option value="{{ size }}">{{ size }}</option>-->
-<!--                    {% endfor %}-->
-<!--                  </select>-->
-<!--                </label>-->
-<!--              {% endif %}-->
-
-<!--              {% if p.colors %}-->
-<!--                <label style="color: #5C1A00;">Цвет:-->
-<!--                  <select class="product-color" name="color">-->
-<!--                    {% for color in p.colors.split(',') %}-->
-<!--                      <option value="{{ color }}">{{ color }}</option>-->
-<!--                    {% endfor %}-->
-<!--                  </select>-->
-<!--                </label>-->
-<!--              {% endif %}-->
-<!--            </div>-->
-
-
-<!--            <label style="color: var(&#45;&#45;primary-color);" >Количество:-->
-<!--              <input type="number" class="product-quantity" value="1" min="1" />-->
-<!--            </label>-->
-<!--            <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 4px;">-->
-<!--              <a href="/product/{{ p.id }}" class="details-btn" style="background-color: rgba(64, 224, 208, 0.1); color: rgb(128, 0, 128, 0.5); padding: 4px 30px; border-radius: 4px; margin-top: 4px; display: inline-block; color: var(&#45;&#45;primary-color);">Описание</a>-->
-<!--              <button class="add-to-cart-btn" data-id="{{ p.id }}">🛒 В корзину</button>-->
-<!--            </div>-->
-<!--          </div>-->
-
-
-        <form  data-product-id="{{ p.id }}"
-               data-favorite="1"
-               class="favorite-form">
-          <button type="button" class="favorite-btn" aria-label="{{ translations.favorites }}">
-            <i class="fas fa-heart favorite-active"></i>
-          </button>
-        </form>
+      <div class="product-card" data-product-id="{{ p.id }}">
 
         <div class="image-slider">
           <button class="prev-btn">←</button>
@@ -144,8 +67,11 @@
         </label>
         <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 4px;">
           <a href="/product/{{ p.id }}" class="details-btn" style="background-color: rgba(64, 224, 208, 0.1); color: rgb(128, 0, 128, 0.5); padding: 4px 30px; border-radius: 4px; margin-top: 4px; display: inline-block; color: var(--primary-color);">{{ translations.description }}</a>
-          <button class="add-to-cart-btn" data-id="{{ p.id }}">🛒 {{ translations.add_to_cart }}</button>
+           <button class="add-to-cart-btn custom-btn" data-id="{{ p.id }}">
+             🛒 {{ translations.add_to_cart }}
+           </button>
         </div>
+      </div>
     {% endfor %}
   </div>
     <div class="buttons-bottom mt-4" style="display: flex; margin-bottom: 40px; margin-right: 20px; justify-content: center; background-color: rgba(245, 245, 220, 0.2);">
