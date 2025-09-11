@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     STRIPE_SECRET_KEY: SecretStr
     TELEGRAM_BOT_TOKEN: SecretStr
     TELEGRAM_CHAT_ID: str
+    ADMIN_USERNAME: str
     ADMIN_EMAIL: EmailStr
     ADMIN_PASSWORD: SecretStr
     APP_HOST: str = "0.0.0.0"
@@ -25,5 +26,6 @@ class Settings(BaseSettings):
     class Config:
         env_file = Path(__file__).parents[2] / ".env"
         env_file_encoding = "utf-8"
+        extra = "allow"
 
 settings_env = Settings()

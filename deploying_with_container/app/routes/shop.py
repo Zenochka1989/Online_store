@@ -12,7 +12,6 @@ import pandas as pd
 import logging
 import requests
 from pathlib import Path
-from urllib.parse import urlencode
 
 router = APIRouter()
 BASE_DIR = Path(__file__).resolve().parent.parent

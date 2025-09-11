@@ -41,15 +41,19 @@ def create_admin_if_not_exists():
     Base.metadata.create_all(bind=engine)
 
     db = SessionLocal()
+    admin_username = settings_env.ADMIN_USERNAME
     admin_email = settings_env.ADMIN_EMAIL
-    admin_password = settings_env.ADMIN_PASSWORD
+    admin_password = settings_env.ADMIN_PASSWORD.get_secret_value()
 
     existing_admin = db.query(User).filter(User.email == admin_email).first()
 
     if not existing_admin:
         admin = User(
+            username=admin_username,
             email=admin_email,
-            hashed_password=hash_password(admin_password),
+            password=hash_password(admin_password),
+            country="unknown",
+            phone=00000000,
             is_admin=True
         )
         db.add(admin)
