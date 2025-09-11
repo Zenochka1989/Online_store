@@ -20,6 +20,8 @@ services:
     restart: always
     env_file:
       - .env.docker
+    environment:
+      - ENV_FILE=/usr/src/deploying_with_container/.env.docker
     ports:
       - "8000:8000"
     volumes:
