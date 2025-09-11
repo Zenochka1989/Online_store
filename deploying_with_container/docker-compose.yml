@@ -28,6 +28,7 @@ services:
       - ./app/static/uploads:/usr/src/deploying_with_container/app/static/uploads
       - ./app/static/images:/usr/src/deploying_with_container/app/static/images
       - ./app/static/review_uploads:/usr/src/deploying_with_container/app/static/review_uploads
+      - ./.env.docker:/usr/src/deploying_with_container/.env.docker
     depends_on:
       - shop_db
     command: uvicorn deploying_with_container.app.main:app --host 0.0.0.0 --port 8000
