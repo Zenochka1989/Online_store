@@ -26,6 +26,5 @@ class Settings(BaseSettings):
     class Config:
         env_file = os.getenv("ENV_FILE", Path(__file__).parents[2] / ".env")
         env_file_encoding = "utf-8"
-        extra = "allow"
 
 settings_env = Settings()
