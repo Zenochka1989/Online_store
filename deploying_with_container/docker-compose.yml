@@ -9,7 +9,7 @@ services:
       - "5432:5432"
     volumes:
       - shop_db_data:/var/lib/postgresql/data
-      - ./db_init:/docker-entrypoint-initdb.d
+      - /Users/new/Desktop/Online_store/dump.sql:/docker-entrypoint-initdb.d/dump.sql
 
   app:
     build:

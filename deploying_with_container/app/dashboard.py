@@ -282,7 +282,7 @@ def load_data():
     if "geo" in df_data_expanded.columns:
         geo_expanded = df_data_expanded["geo"].dropna().apply(pd.Series)
         geo_expanded = geo_expanded.add_prefix("geo.")
-        df = df.join(geo_expanded)
+        df = df.join(geo_expanded, rsuffix="_geo")
 
     df["ip"] = df.get("geo.ip", None)
     df["country"] = df.get("geo.country_name", None)
