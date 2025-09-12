@@ -5,8 +5,6 @@ services:
     restart: always
     env_file:
       - .env.docker
-    environment:
-      - ENV_FILE=/usr/src/deploying_with_container/.env.docker
     ports:
       - "5432:5432"
     volumes:
