@@ -271,25 +271,37 @@ def load_data():
     df = pd.read_sql("SELECT * FROM tracking_events", con=engine)
     print("source data:")
     print(df.head())
-    print(df['data'].head(10))
+    print(f"Data: {df['data'].head(10)}")
 
     df["data"] = df["data"].apply(safe_parse_data)
     df_data_expanded = pd.json_normalize(df["data"])
 
     df = df.join(df_data_expanded, rsuffix='_json')
 
-    df['received_at'] = pd.to_datetime(df['received_at'], utc=True)
-    df["geo"] = df["data"].apply(lambda x: x.get("geo") if x else {})
-    df["ip"] = df_data_expanded["geo.ip"]
-    df["country"] = df_data_expanded["geo.country_name"]
-    df["region"] = df_data_expanded["geo.region"]
+    df['received_at'] = pd.to_datetime(df['received_at'], utc=True, errors="coerce")
+    # df["geo"] = df["data"].apply(lambda x: x.get("geo") if x else {})
+    if "geo" in df_data_expanded.columns:
+        geo_expanded = df_data_expanded["geo"].dropna().apply(pd.Series)
+        geo_expanded = geo_expanded.add_prefix("geo.")
+        df = df.join(geo_expanded)
+
+    df["ip"] = df.get("geo.ip", None)
+    df["country"] = df.get("geo.country_name", None)
+    df["region"] = df.get("geo.region", None)
     df["time_spent"] = df_data_expanded.get("time_spent")
     df["page"] = df_data_expanded.get("page")
     df["user_agent"] = df_data_expanded.get("user_agent")
     df['event_type'] = df.apply(infer_event_type, axis=1)
+    # df["ip"] = df_data_expanded["geo.ip"]
+    # df["country"] = df_data_expanded["geo.country_name"]
+    # df["region"] = df_data_expanded["geo.region"]
+    # df["time_spent"] = df_data_expanded.get("time_spent")
+    # df["page"] = df_data_expanded.get("page")
+    # df["user_agent"] = df_data_expanded.get("user_agent")
+    # df['event_type'] = df.apply(infer_event_type, axis=1)
 
     print("Data after full expansion JSON:")
-    print(df.head())
+    print(f"DF: {df.head()}")
 
     return df
 
