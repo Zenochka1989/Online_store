@@ -47,14 +47,13 @@ def plot_sales_bar(df_sales):
 
 
 def get_users_with_carts(session):
-    users_with_carts = (
-        session.query(User)
-        .join(Order, User.id == Order.user_id)
-        .join(OrderItem, Order.id == OrderItem.order_id)
-        .group_by(User.id)
-        .having(func.count(OrderItem.id) > 0)
-        .all()
+    subq = (
+        session.query(OrderItem.id)
+        .join(Order, Order.id == OrderItem.order_id)
+        .filter(Order.user_id == User.id)
+        .exists()
     )
+    users_with_carts = session.query(User).filter(subq).all()
     return users_with_carts
 
 
