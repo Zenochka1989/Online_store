@@ -6,6 +6,7 @@ from deploying_with_container.app.config import settings_env
 from deploying_with_container.app.models import Product, User, Review, Order, Subtype, OrderItem, TrackingEvent, OrderStatusEnum, Favorite
 from deploying_with_container.app.routes.dependencies import make_cart_key, get_translations, update_product_popularity, get_current_user_optional, get_db, load_settings
 from deploying_with_container.app.routes.schemas import TrackingEventCreate, OrderStatusUpdate, ReviewCreate, ReviewResponse
+from urllib.parse import urlencode
 from collections import Counter
 import plotly.express as px
 import pandas as pd
