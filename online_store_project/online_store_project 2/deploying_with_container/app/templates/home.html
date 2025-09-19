@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/html" xmlns="http://www.w3.org/1999/html"
+      xmlns="http://www.w3.org/1999/html" xmlns="http://www.w3.org/1999/html">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Onlina Store{% endblock %}</title>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+      .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease-in-out;
+      z-index: 999;
+      border: none;
+    }
+
+    .overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 80%;
+      height: 100%;
+      background-color: rgba(245, 245, 220, 0.5);
+      padding: 20px;
+      transition: transform 0.3s ease-in-out;
+      transform: translateX(100%);
+      z-index: 1000;
+      box-shadow: none;
+      overflow-y: auto;
+      visibility: hidden;
+    }
+
+
+    .sidebar:not(.active) {
+      visibility: hidden;
+    }
+
+    @media (max-width: 600px) {
+      .sidebar {
+        width: 80%;
+        max-width: none;
+      }
+    }
+
+    .sidebar.active {
+      transform: translateX(0);
+      visibility: visible;
+      box-shadow: -2px 0 5px rgba(0,0,0,0.2);
+    }
+
+
+    .open-sidebar-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1000;
+    }
+
+    .close-btn {
+      position: flex;
+      top: 10px;
+      right: 5px;
+      font-size: 24px;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .sidebar form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .sidebar input,
+    .sidebar select,
+    .sidebar button {
+      width: 100%;
+      padding: 8px;
+      font-size: 12px;
+      box-sizing: border-box;
+    }
+
+
+    .favorite-form {
+      position: relative;
+    }
+
+    .favorite-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 20px;
+      z-index: 10;
+    }
+
+    .favorite-active {
+      color: red;
+    }
+
+    .favorite-inactive {
+      color: gray;
+    }
+
+    .favorite-global-count {
+      background: red;
+      color: white;
+      font-size: 14px;
+      font-weight: bold;
+      padding: 2px 7px;
+      border-radius: 50%;
+      position: fixed;
+      top: 15px;
+      right: 15px;
+      pointer-events: none;
+      z-index: 1000;
+      user-select: none;
+      display: none;
+      box-shadow: 0 0 5px rgba(0,0,0,0.3);
+    }
+
+    .subtype-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px !important;
+    }
+
+    .subtype-list li a {
+      padding: 2px 4px !important;
+      background-color: transparent !important;
+      border: none !important;
+      outline: none !important;
+      text-decoration: none !important;
+      border-radius: 0 !important;
+      color: #5C1A00 !important;
+      font-size: 14px !important;
+      transition: color 0.2s ease !important;
+    }
+
+    .subtype-list li a:hover {
+      color: #aa7942 !important;
+    }
+
+    .subtype-list li a.active {
+      color: #aa7942 !important;
+      font-weight: bold !important;
+    }
+
+    .sort-select {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+
+    .social-links a:hover {
+      color: #EEDFCC;
+      transition: color 0.3s ease;
+    }
+
+    .star-wrapper {
+      position: relative;
+      z-index: 9999;
+    }
+
+    .star-rating {
+      display: flex;
+      justify-content: center;
+      gap: 3px;
+      font-size: 18px;
+      color: gold;
+      margin-bottom: 0px;
+      margin-top: 0;
+      z-index: 5;
+    }
+
+    .star-rating i {
+      color: gold;
+      z-index: 5;
+      text-shadow: 0 0 1px #000;
+    }
+
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      max-width: 100%;
+      height: 100vh;
+      background: rgba(245, 245, 220, 0.1);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      overflow: auto;
+      z-index: 10000;
+      padding: 20px;
+    }
+    .modal.show {
+      display: block;
+    }
+
+    .modal-content {
+      background: rgba(245, 245, 220, 0.1);
+      padding: 20px;
+      border-radius: 8px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      margin: 50px auto;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      white-space: normal;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      cursor: pointer;
+      font-size: 24px;
+      color: var(--primary-color);
+    }
+
+    .review-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .review-buttons button {
+      font-size: 1.4rem;
+      padding: 8px 12px;
+      border: none;
+      background-color: transparent;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .review-buttons button:hover {
+      transform: scale(1.1);
+    }
+
+    #reviews-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    #reviews-list li {
+      margin-bottom: 15px;
+      padding: 10px;
+      background: #fff;
+      border-radius: 5px;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      white-space: normal;
+
+
+    .custom-btn {
+      background-color: rgba(64, 224, 208, 0.1);
+      color: rgba(128, 0, 128, 0.5);
+      padding: 4px 30px;
+      border-radius: 4px;
+      margin-top: 0;
+      display: inline-block;
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .custom-btn:hover {
+      background-color: rgba(64, 224, 208, 0.3);
+      color: rgba(128, 0, 128, 1);
+    }
+  </style>
+</head>
+
+{% extends "base.html" %}
+
+{% block content %}
+
+  <button class="open-sidebar-btn" onclick="toggleSidebar()">&#128269;</button>
+    <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <button class="close-btn" onclick="closeSidebar()">×</button>
+
+              <div class="filters-wrapper">
+                  <form method="get" action="/catalog">
+                    <div class="subtype-products">
+                      <label style="color: var(--primary-color); font-size: 14px;">{{ translations.product_subtype }}:</label>
+                      {% set subtypes = settings.product_subtypes if settings.product_subtypes else [] %}
+                      <ul class="subtype-list">
+                        <li>
+                          <a href="{{ url_with_filters(request, {'subtype': ''}) }}" class="{% if not selected_subtype %}active{% endif %}">{{ translations.all_products }}</a>
+                        </li>
+                        {% for subtype in product_subtypes %}
+                          <li>
+                            <a style="color: var(--primary-color);" href="{{ url_with_filters(request, {'subtype': subtype}) }}" class="{% if selected_subtype == subtype %}active{% endif %}">
+                              {{ subtype }}
+                            </a>
+                          </li>
+                        {% endfor %}
+                      </ul>
+                    </div>
+
+                    <div class="sort-container">
+                      <label for="sort-select" style="color: var(--primary-color); font-size: 14px; margin-left: 10px">{{ translations.sort }}:</label>
+                      <select id="sort-select" name="sort">
+                        <option value="" {% if sort == '' %}selected{% endif %}>{{ translations.default }}</option>
+                        <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>{{ translations.price }}: {{ translations.ascending }}</option>
+                        <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>{{ translations.price }}: {{ translations.descending }}</option>
+                        <option value="popularity_desc" {% if sort == 'popularity_desc' %}selected{% endif %}>{{ translations.popularity }}</option>
+                      </select>
+                    </div>
+                      <script>
+                        document.getElementById('sort-select').addEventListener('change', function () {
+                            const selectedSort = this.value;
+                            const url = new URL(window.location.href);
+
+                            if (selectedSort) {
+                              url.searchParams.set('sort', selectedSort);
+                            } else {
+                              url.searchParams.delete('sort');
+                            }
+                            url.searchParams.set('page', 1);
+                            window.location.href = url.toString();
+                            });
+                      </script>
+
+
+                    <div class="price-filter-container">
+                      <label style="color: var(--primary-color); font-size: 14px;">{{ translations.price_from }}:</label>
+                      <input type="number" name="price_min" value="{{ price_min or '' }}" step="0.01">
+
+                      <label style="color: var(--primary-color); font-size: 14px;">{{ translations.price_to }}:</label>
+                      <input type="number" name="price_max" value="{{ price_max or '' }}" step="0.01">
+
+                      <button type="submit">{{ translations.apply_price_filter }}</button>
+                    </div>
+
+
+
+                  <div class="filter-container">
+                      <input type="hidden" name="search" value="{{ search }}">
+
+
+                      <label for="size-select" style="color: var(--primary-color); font-size: 14px;">{{ translations.size }}:</label>
+                      <select name="size" id="size-select">
+                        <option value="">{{ translations.all_products }}</option>
+                        <option value="S" {% if selected_size == 'S' %}selected{% endif %}>S</option>
+                        <option value="M" {% if selected_size == 'M' %}selected{% endif %}>M</option>
+                        <option value="L" {% if selected_size == 'L' %}selected{% endif %}>L</option>
+                        <option value="XL" {% if selected_size == 'XL' %}selected{% endif %}>XL</option>
+                        <option value="XXL" {% if selected_size == 'XXL' %}selected{% endif %}>XXL</option>
+                      </select>
+
+
+                      <label for="color-select" style="color: var(--primary-color); font-size: 14px;">{{ translations.color }}:</label>
+                      <select name="color" id="color-select">
+                        <option value="">{{ translations.all_products }}</option>
+                        <option value="{{ translations.red }}" {% if selected_color == '{{ translations.red }}' %}selected{% endif %}>{{ translations.red }}</option>
+                        <option value="{{ translations.blue }}" {% if selected_color == '{{ translations.blue }}' %}selected{% endif %}>{{ translations.blue }}</option>
+                        <option value="{{ translations.green }}" {% if selected_color == '{{ translations.green }}' %}selected{% endif %}>{{ translations.green }}</option>
+                        <option value="{{ translations.white }}" {% if selected_color == '{{ translations.white }}' %}selected{% endif %}>{{ translations.white }}</option>
+                        <option value="{{ translations.black }}" {% if selected_color == '{{ translations.black }}' %}selected{% endif %}>{{ translations.black }}</option>
+                        <option value="{{ translations.purple }}" {% if selected_color == '{{ translations.purple }}' %}selected{% endif %}>{{ translations.purple }}</option>
+                        <option value="{{ translations.brown }}" {% if selected_color == '{{ translations.brown }}' %}selected{% endif %}>{{ translations.brown }}</option>
+                        <option value="{{ translations.orange }}" {% if selected_color == '{{ translations.orange }}' %}selected{% endif %}>{{ translations.orange }}</option>
+                        <option value="{{ translations.yellow }}" {% if selected_color == '{{ translations.yellow }}' %}selected{% endif %}>{{ translations.yellow }}</option>
+                        <option value="{{ translations.gray }}" {% if selected_color == '{{ translations.gray }}' %}selected{% endif %}>{{ translations.gray }}</option>
+                      </select>
+
+
+                        <label style="color: var(--primary-color); font-size: 14px;">{{ translations.stock_quantity }}:</label>
+                        <input type="number" name="stock" id="stock-input" min="0">
+                        <button type="submit">{{ translations.apply }}</button>
+                  </div>
+                  </form>
+              </div>
+     </div>
+    </aside>
+
+    <script>
+        function toggleSidebar() {
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("overlay");
+
+        sidebar.classList.toggle("active");
+        overlay.classList.toggle("active");
+      }
+
+        function closeSidebar() {
+        document.getElementById("sidebar").classList.remove("active");
+        document.getElementById("overlay").classList.remove("active");
+        }
+    </script>
+   <div class="product" style="background-image: url('{{ settings.fon_image }}'); background-size: cover; background-repeat: no-repeat; background-position: center;">
+                  <main class="main-content">
+
+                      <header style="text-align: center; width: 100%; padding: 0 10px; box-sizing: border-box;">
+                        <img src="{{ settings.banner_image }}" alt="Banner" style="width: 100%; height: auto; max-width: 1200px; display: block; margin: 0 auto; border-radius: 8px;">
+                      </header>
+
+
+                      {% if not products %}
+                        <p><em>{{ translations.no_products_found }}.</em></p>
+                      {% endif %}
+
+                      <nav>
+                          <ul class="nav-icon-links" style="display: flex; gap: 20px; align-items: center; padding: 0; margin: 0; list-style: none;">
+                          <li style="position: relative;">
+                            <a href="/favorites" style="position: relative;">
+                              <i class="fas fa-heart" style="font-size: 15px; vertical-align: middle; color: var(--primary-color);"></i>
+                              <button
+                                id="global-favorite-count"
+                                class="favorite-global-count"
+                                style="
+                                    display:none;
+                                    position: absolute;
+                                    top: -5px;
+                                    right: -10px;
+                                    background: red;
+                                    color: white;
+                                    border-radius: 50%;
+                                    width: 18px;
+                                    height: 18px;
+                                    font-size: 12px;
+                                    border: none;
+                                    pointer-events: none;
+                                    padding: 0;
+                                    line-height: 18px;
+                                    text-align: center;
+                                    font-weight: bold;
+                                "
+                                aria-label="Number of selected products"
+                                disabled
+                              ></button>
+                            </a>
+                          </li>
+                          <li style="position: relative;">
+                              <a href="/cart" style="position: relative;">
+                                  <i class="fas fa-shopping-cart" style="font-size: 15px; vertical-align: middle; color: var(--primary-color);"></i>
+                                    <button
+                                      id="global-cart-count"
+                                      class="cart-global-count"
+                                      style="
+                                          display: none;
+                                          position: absolute;
+                                          top: -5px;
+                                          right: -10px;
+                                          background: red;
+                                          color: white;
+                                          border-radius: 50%;
+                                          width: 18px;
+                                          height: 18px;
+                                          font-size: 12px;
+                                          border: none;
+                                          pointer-events: none;
+                                          padding: 0;
+                                          line-height: 18px;
+                                          text-align: center;
+                                          font-weight: bold;
+                                      "
+                                      aria-label="Number of items in cart"
+                                      disabled
+                                    ></button>
+                              </a>
+                          </li>
+                          <li><a href="/contact"><i class="fas fa-envelope" style="font-size: 15px; vertical-align: middle; color: var(--primary-color);"></i></a></li>
+                          <li><a href="/profile"><i class="fas fa-user" style="font-size: 15px; vertical-align: middle; color: var(--primary-color);"></i></a></li>
+                        </ul>
+                      </nav>
+
+                        <form class="search-form" action="/catalog" method="get">
+                          <div class="search-input-wrapper">
+                            <input
+                              type="text"
+                              name="search"
+                              placeholder="{{ translations.search_by_name_and_description }}..."
+                              value="{{ search if search }}"
+                            >
+                            <button type="submit" class="search-btn" aria-label="Search">
+                              <i class="fas fa-search"></i>
+                            </button>
+                          </div>
+                        </form>
+
+                        <div id="reviews-modal" class="modal">
+                          <div class="modal-content" style="max-width:600px; margin: 50px auto; background:rgba(245, 245, 220, 0.9); padding:20px; border-radius:8px; position:relative;">
+                            <span class="close-modal" style="position:absolute; top:10px; right:15px; cursor:pointer; font-size:24px; color: var(--primary-color);">&times;</span>
+                            <h3 style="color: var(--primary-color);"> ⭐{{ translations.reviews }}</h3>
+                            <div id="product-info"></div>
+                            <ul id="reviews-list"></ul>
+                          </div>
+                        </div>
+
+
+
+                          <div id="products" class="product-grid">
+                            {% for p in products %}
+                              <div class="product-card" data-product-id="{{ p.id }}">
+
+                                <form  data-product-id="{{ p.id }}"
+                                       data-favorite="{{ 1 if p.id in user_favorites else 0 }}"
+                                       class="favorite-form">
+                                  <button type="button" class="favorite-btn" aria-label="Favorite">
+                                    <i class="{% if p.id in user_favorites %}fas fa-heart favorite-active{% else %}far fa-heart favorite-inactive{% endif %}"></i>
+                                  </button>
+                                </form>
+
+                                <div class="image-slider">
+                                  <button class="prev-btn">←</button>
+
+                                  <div class="slider-images">
+                                    {% if p.image_urls %}
+                                        {% for img in p.image_urls.split(';') if img %}
+                                          <a href="{{ url_for('static', path='uploads/' ~ img) }}"
+                                             data-lightbox="product-{{ p.id }}"
+                                             class="{% if loop.index0 == 0 %}active{% endif %}">
+                                            <img src="{{ url_for('static', path='uploads/' ~ img) }}" class="slide-img">
+                                          </a>
+                                        {% endfor %}
+                                    {% else %}
+                                        <p><em>{{ translations.no_images }}</em></p>
+                                    {% endif %}
+                                  </div>
+
+                                  <button class="next-btn">→</button>
+                                </div>
+
+                                <h3 class="product-name" style="color: var(--primary-color); display: flex; justify-content: center;"> 📦 {{ p.name }}</h3>
+                                <p style="color: var(--primary-color);"><strong> 🏷️ {{ p.price }}</strong></p>
+
+
+                                <div class="product-options">
+                                  {% if p.sizes %}
+                                    <label style="color: #5C1A00;">{{ translations.size }}:
+                                      <select class="product-size" name="size">
+                                        {% for size in p.sizes.split(',') %}
+                                          <option value="{{ size }}">{{ size }}</option>
+                                        {% endfor %}
+                                      </select>
+                                    </label>
+                                  {% endif %}
+
+                                  {% if p.colors %}
+                                    <label style="color: #5C1A00;">{{ translations.color }}:
+                                      <select class="product-color" name="color">
+                                        {% for color in p.colors.split(',') %}
+                                          <option value="{{ color }}">{{ color }}</option>
+                                        {% endfor %}
+                                      </select>
+                                    </label>
+                                  {% endif %}
+                                </div>
+
+                                {% set rating = p.average_rating if p.reviews|length > 0 else 0 %}
+
+                                <div class="star-rating">
+                                  {% for i in range(1, 6) %}
+                                    {% if i <= rating|round(0, 'floor') %}
+                                      <i class="fas fa-star"></i>
+                                    {% elif i - rating < 1 %}
+                                      <i class="fas fa-star-half-alt"></i>
+                                    {% else %}
+                                      <i class="far fa-star"></i>
+                                    {% endif %}
+                                  {% endfor %}
+                                </div>
+
+                                <div class="review-buttons">
+                                  <button class="open-review-form-btn"> ➕💬</button>
+                                  <button class="show-reviews-btn" data-product-id="{{ p.id }}"> 📖</button>
+                                </div>
+
+                                    <div class="review-form-container" style="display:none; margin-top:20px;">
+                                      <form class="review-form" enctype="multipart/form-data">
+                                        <input type="hidden" name="product_id" value="{{ p.id }}">
+
+                                        <label for="rating" style="color: var(--primary-color);">{{ translations.rating }} (1-5):</label>
+                                        <select name="rating" class="rating" required>
+                                          <option value="1">1</option>
+                                          <option value="2">2</option>
+                                          <option value="3" selected>3</option>
+                                          <option value="4">4</option>
+                                          <option value="5">5</option>
+                                        </select>
+
+                                        <label for="comment" style="color: var(--primary-color);">{{ translations.comment }}:</label><br>
+                                        <textarea style="width: 100%;
+                                                        box-sizing: border-box;
+                                                        padding: 10px;
+                                                        resize: vertical;
+                                                        border: 1px solid #ccc;
+                                                        border-radius: 4px;
+                                                        font-family: inherit;
+                                                        font-size: 1rem;"
+                                                  name="comment" id="comment" rows="4" cols="40" required></textarea><br>
+
+                                        <label for="media" style="color: var(--primary-color);">{{ translations.attach_media }}:</label>
+                                        <input type="file" name="media" accept="image/*,video/*">
+
+                                        <button type="submit">{{ translations.submit_review }}</button>
+                                        <button type="button" class="cancel-review-btn">{{ translations.cancel }}</button>
+                                      </form>
+                                    </div>
+
+
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 4px;">
+                                    <a href="/product/{{ p.id }}" class="details-btn custom-btn" style="color: var(--primary-color);">
+                                      {{ translations.description }}
+                                    </a>
+                                    <button class="add-to-cart-btn custom-btn" data-id="{{ p.id }}">
+                                      🛒 {{ translations.add_to_cart }}
+                                    </button>
+                                </div>
+                              </div>
+
+
+                            {% endfor %}
+
+                            <script>
+                              window.reviewsData = {{ reviews_data_json | safe }};
+                            </script>
+
+
+                            {% if products %}
+                                <h2>{{ translations.found_products }}:</h2>
+
+                                <button id="toggle-products-btn" class="toggle-btn">
+                                  <span id="toggle-icon">▶</span> {{ translations.show_products}} ({{ products|length }})
+                                </button>
+
+                                <div id="product-list" class="product-list hidden">
+                                  {% for product in products %}
+                                    <div class="product-item compact" data-id="{{ product.id }}">
+                                      <h4 class="product-name">{{ product.name }}</h4>
+                                      <p>{{ translations.price }}: {{ product.price }} ₽</p>
+                                      <p>{{ translations.color }}: {{ product.color }} | {{ translations.size }}: {{ product.size }}</p>
+                                      <input type="hidden" class="product-color" value="{{ product.color }}">
+                                      <input type="hidden" class="product-size" value="{{ product.size }}">
+                                      <input type="hidden" class="product-quantity" value="1">
+                                      <button class="add-to-cart-btn" data-id="{{ product.id }}">
+                                        🛒 {{ translations.add_to_cart }}
+                                      </button>
+                                    </div>
+                                  {% endfor %}
+                                </div>
+                              {% else %}
+                                <p><em>{{ translations.no_products_found }}.</em></p>
+                              {% endif %}
+
+
+                          </div>
+              </main>
+    </div>
+
+          <div class="pagination">
+
+
+            {% for p in range(1, pages + 1) %}
+              <a style="color: var(--primary-color); font-size: 10px; vertical-align: middle; border: none;" href="/catalog?page={{ p }}
+              {% for s in selected_sizes %}&size={{ s }}{% endfor %}
+              {% for c in selected_colors %}&color={{ c }}{% endfor %}
+              {% if search %}&search={{ search }}{% endif %}
+              {% if sort %}&sort={{ sort }}{% endif %}
+              {% if price_min %}&price_min={{ price_min }}{% endif %}
+              {% if price_max %}&price_max={{ price_max }}{% endif %}"
+                 {% if page == p %}style="font-weight: bold;"{% endif %}>
+                {{ p }}
+              </a>
+
+            {% endfor %}
+          </div>
+    </div>
+
+  </div>
+
+      <footer>
+        <div class="social-links">
+          <a style="color: var(--primary-color); text-align: center; margin-left: 30px; border: none;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
+          <a style="color: var(--primary-color); text-align: center; margin-left: 10px; border: none;" href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
+          <a style="color: var(--primary-color); text-align: center; margin-left: 10px; border: none;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
+          <a style="color: var(--primary-color); text-align: center; margin-left: 10px; border: none;" href="https://facebook.com/your_account" target="_blank"><i class="fab fa-facebook fa-lg"></i></a>
+        </div>
+      </footer>
+
+    <div class="buttons-bottom mt-4 justify-content-center" style="display: flex; margin-bottom: 40px; margin-right: 20px; justify-content: center; background-color: rgba(245, 245, 220, 0.2);">
+      <a href="/logout" class="ms-3" style="margin-bottom: 40px; display: inline-block; color: CanvasText; text-decoration: underline;" title="{{ translations.logout }}" class="btn btn-outline-secondary">
+        <i class="fas fa-sign-out-alt"></i>
+      </a>
+    </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
+
+
+{% endblock %}
+
+</html>

@@ -1,123 +1,122 @@
-# 🛒 Custom Online store
+# 🛍️ FastAPI E-Commerce Template
 
-- Table of contents:
-- Description
-- Requirements
-- Installation
-- Configuration
-- Working with the database
-- Launching the application
-- Administration
-- Docker (optional)
-- Frequently asked questions
-- Contacts
+A modern and fully customizable e-commerce template built with **FastAPI + Jinja2 + PostgreSQL**.  
+Perfect for online shops with full admin control, product management, and a clean responsive UI.  
 
-Description
-This is a custom online store with support for multiple delivery methods, integration with Telegram, Stripe and email.
-The application is written in FastAPI, uses SQLAlchemy to work with the database, and Alembic for migrations.
+---
 
-Requirements
-- Python 3.10+
-- PostgreSQL / SQLite (default) or other DBMS with SQLAlchemy support
-Git
-- (Optional) Docker and Docker Compose
+## 🚀 Features
 
-Installation
-1. Cloning the repository
+- 🔄 Multi-language and multi-currency support  
+- 🎨 Theme customization (colors, fonts, light/dark mode)  
+- 🖼️ Upload and change logo, banner, background, and social icons  
+- 📦 Product management with image slider and options (color, size, etc.)  
+- ❤️ Wishlist and 🛒 shopping cart with global counters  
+- 🔍 Product search and advanced filters (subcategory, price, size, color, availability)  
+- ⭐ Product ratings with star calculation and reviews  
+- 📑 Sidebar with overlay and modal review windows  
+- ⚙️ Admin panel for full customization  
+- 💾 PostgreSQL database support  
+
+---
+
+## 📋 Requirements
+
+- Python **3.9+**  
+- PostgreSQL **13+**  
+- Node.js (optional, for assets build)  
+- pip / virtualenv  
+
+---
+
+## ⚙️ Installation
+
+### 1. Clone the project
 ```bash```
-   git clone https://github.com/Zenochka1989/Online_store.git
-   cd Online_store
+git clone https://Zenochka1989.com Online_store
+cd ecommerce-fastapi
 
-2. Setting up the environment
-Copy the example file .env.example to .env:
+2. Create virtual environment
 ```bash```
-   cp .env.example .env
+python -m venv venv
+source venv/bin/activate   # Linux / MacOS
+venv\Scripts\activate      # Windows
 
-Edit .env and fill in all the necessary variables:
-DATABASE_URL — database connection string. Example for PostgreSQL:
+3. Install dependencies
 ```bash```
-   DATABASE_URL=postgresql://user:password@localhost:5432/dbname
+pip install -r requirements.txt
 
-STRIPE_PUBLIC_KEY, STRIPE_SECRET_KEY - Stripe keys for payments.
-TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID - for notifications in Telegram.
-ADMIN_EMAIL, ADMIN_PASSWORD - data for the first administrator.
-EMAIL, PASSWORD_EMAIL - for sending mail (SMTP).
-SECRET_KEY - secret key for sessions and JWT.
-All other parameters are described in .env.example.
+4. Configure database
+Create PostgreSQL database:
+```sql```
+CREATE DATABASE ecommerce_db;
+Edit .env file:
+```env```
+DATABASE_URL=postgresql://username:password@localhost:5432/ecommerce_db
+SECRET_KEY=your_secret_key
 
-3. Creating a virtual environment and installing dependencies
+5. Run migrations
 ```bash```
-   python -m venv venv
-   source venv/bin/activate  # Windows: venv\Scripts\activate
-   pip install -r requirements.txt
+alembic upgrade head
 
-Working with the database
-4. Running Alembic migrations
-To create and update the database structure, use Alembic:
+6. Start development server
 ```bash```
-   alembic upgrade head
+uvicorn deploying_with_container.app.main:app --reload
 
-- If you have a new database, migrations will create all tables.
-- If the schema has changed, migrations will update the database.
-Important: If you change the DATABASE_URL, be sure to re-run the migrations.
+Open in browser:
+👉 http://127.0.0.1:8000
 
-Launching the application
-5. Starting the server in development mode
-```bash```
-   uvicorn app.main:app --host $APP_HOST --port $APP_PORT --reload
-- By default APP_HOST=0.0.0.0, APP_PORT=8000.
-- --reload is needed to automatically reload when the code changes.
+🛠️ Admin Panel
+Access the admin panel:
+👉 http://127.0.0.1:8000/admin
+Default credentials are set in .env or during first setup.
 
-6. Launch into production (example)
-It is recommended to use gunicorn with uvicorn worker:
-```bash```
-   gunicorn -k uvicorn.workers.UvicornWorker app.main:app --bind 0.0.0.0:8000 --workers 4
+🌐 Demo
+👉 Live demo available on Google Cloud: [http://34.68.215.176]
 
-Administration
-Automatic creation of an admin
-When launched for the first time, the application will create an administrator with a login and password from .env (variables ADMIN_EMAIL and ADMIN_PASSWORD).
-
-Docker (optional)
-If you want to run your application via Docker:
-7. Building a Docker image
-In the project root, create a Dockerfile (if it doesn't already exist), for example:
-    Dockerfile
-    FROM python:3.11-slim
-    
-    WORKDIR /app
-    
-    COPY requirements.txt .
-    RUN pip install --no-cache-dir -r requirements.txt
-    
-    COPY . .
-    
-    CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
-
-8. Running with Docker
-```bash```
-   docker build -t Online_store .
-   docker run -d -p 8000:8000 --env-file .env Online_store
-
-Frequently asked questions
-
-Is it possible to change the admin after the first launch?
-Yes, you can create a new administrator through the admin panel or through a script, or directly in the database.
-
-What to do if you need to change the database?
-- Update SQLAlchemy models.
-- Create migrations via Alembic:
-```bash```
-   alembic revision --autogenerate -m "Description of changes"
-   alembic upgrade head
-
-Do I need to change SECRET_KEY and Session Middleware secret_key?
-Yes, it is recommended to change the SECRET_KEY and session key for security.
-
-
-Contacts
-For questions and support, write to: zenochka.zh1989@gmail.com
+📄 License
+This template is licensed for commercial use on CodeCanyon.
 
 
 
+---
 
+```markdown
+# 🛍️ FastAPI E-Commerce Template
 
+🚀 Build your online shop in minutes with this modern **FastAPI + PostgreSQL** template.  
+It includes everything you need: product management, wishlist, shopping cart, advanced filters, reviews, admin panel, and full design customization.
+
+---
+
+## ✨ Key Features
+- Multi-language & multi-currency support  
+- Theme customization (light/dark, fonts, colors)  
+- Product management with gallery, size & color options  
+- Wishlist & cart with global counters  
+- Search and advanced filters (price, category, availability)  
+- Product reviews with star ratings  
+- Sidebar with overlay and modals  
+- Fully responsive design  
+- Admin panel for complete control  
+
+---
+
+## 🛠️ Tech Stack
+- Backend: **FastAPI**  
+- Templates: **Jinja2 + TailwindCSS**  
+- Database: **PostgreSQL**  
+- Deployment: works with Docker, VPS, Google Cloud, AWS, etc.  
+
+---
+
+## 📦 Package Includes
+- Full source code  
+- Documentation (README installation guide)  
+- SQL migrations  
+- Demo configuration  
+
+---
+
+## 🌐 Live Demo
+👉 Try before you buy: [http://34.68.215.176]

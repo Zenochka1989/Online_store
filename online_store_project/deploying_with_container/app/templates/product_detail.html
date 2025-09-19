@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/css/lightbox.min.css" rel="stylesheet" />
+  <title>{{ translations.description }}</title>
+  <style>
+    .product-container .product-country {
+      color: #444;
+      font-style: italic;
+    }
+
+    .zoom-container {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      max-width: 600px;
+      height: auto;
+    }
+
+    .zoom-image {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      transition: transform 0.6s ease;
+      transform-origin: center center;
+    }
+
+    .custom-btn:hover {
+      background-color: rgba(64, 224, 208, 0.3);
+      color: rgba(128, 0, 128, 1);
+    }
+
+    .product-description {
+      border: 0.5px solid;
+      border-radius: 8px;
+      padding: 15px;
+      background-color: rgba(255, 220, 255, 0.1);
+      font-size: 16px;
+      line-height: 1.5;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      color: var(--primary-color);
+    }
+  </style>
+</head>
+{% extends "base.html" %}
+
+{% block content %}
+  {% set p = product %}
+  <div class="product-card" data-product-id="{{ p.id }}"
+    style="
+         width: 100%;
+          height: auto;
+           oveflow: visible;
+            overflow-y: auto;
+             margin: 0 auto;
+              padding: 16px;
+               box-sizing:border-box;
+                 display: flex;
+                  flex-direction:
+                   column; gap: 10px;"
+  >
+    <div class="product-container">
+      <div class="product-images" style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+        {% for img in p.image_urls.split(';') if img %}
+          <div class="zoom-container">
+            <img src="{{ url_for('static', path='uploads/' ~ img) }}" class="zoom-image" alt="product">
+          </div>
+        {% endfor %}
+      </div>
+
+      <h3 class="product-name" style="color: var(--primary-color); display: flex; justify-content: center;">{{ p.name }}</h3>
+      <p class="product-country" style="margin: 2px 0; font-size: 0.9rem;">
+        {{ p.country }}
+      </p>
+
+      <div class="product-description" >
+        {{ p.description | safe }}
+      </div>
+
+
+      <p style="color: var(--primary-color);"><strong>{{ translations.price }}: {{ p.price }} </strong></p>
+
+
+        <input type="hidden" name="product_id" value="{{ p.id }}">
+
+        {% if p.size %}
+          <label style="color: var(--primary-color);">{{ translations.size }}:
+            <select name="size">
+              {% for size in p.size.split(',') %}
+                <option value="{{ size }}">{{ size }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        {% endif %}
+
+        {% if p.color %}
+          <label style="color: var(--primary-color);">{{ translations.color }}:
+            <select name="color">
+              {% for color in p.color.split(',') %}
+                <option value="{{ color }}">{{ translations[color]|default(color) }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        {% endif %}
+
+        <p style="color: var(--primary-color);">
+          {{ translations.stock }}: {{ p.stock }}
+        </p>
+
+        <button class="add-to-cart-btn custom-btn" data-id="{{ p.id }}">🛒 {{ translations.add_to_cart }}</button>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll('.zoom-container').forEach(container => {
+      const image = container.querySelector('.zoom-image');
+
+      container.addEventListener('mousemove', function (e) {
+        const rect = container.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        image.style.transformOrigin = `${x}% ${y}%`;
+        image.style.transform = 'scale(2)';
+      });
+
+      container.addEventListener('mouseleave', function () {
+        image.style.transform = 'scale(1)';
+        image.style.transformOrigin = 'center center';
+      });
+    });
+  </script>
+
+  <div class="buttons-bottom mt-4" style="display: flex; margin-bottom: 40px; margin-right: 20px; justify-content: center; background-color: rgba(245, 245, 220, 0.2);">
+    <a href="/catalog" style="margin-bottom: 40px; display: inline-block; color: CanvasText; text-decoration: underline;">← 🛍️{{ translations.return_to_catalog }}</a>
+  </div>
+  {% endblock %}
+</html>

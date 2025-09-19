@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cart</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="/static/tracking.js?v=20250720" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans&family=Montserrat&family=Rubik&family=Lato&family=PT+Sans&family=Nunito&family=Ubuntu&family=Poppins&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
+  {% block extra_styles %}
+    <style>
+        h2 {
+            color: #444;
+            text-align: center;
+        }
+
+        table {
+            width: 100%;
+            max-width: 100%;
+            table-layout: auto;
+            margin: 0 auto;
+            border-collapse: collapse;
+            background-color: #ccc;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+            color: #555;
+        }
+
+        th {
+            background-color: #f0f0f0;
+            color: #555;
+        }
+
+        tr:hover {
+            background-color: #f0f0f0;
+        }
+
+        input[type="number"] {
+            width: 60px;
+            padding: 5px;
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            margin: 15px auto;
+            display: block;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        p {
+            text-align: center;
+            font-size: 18px;
+        }
+
+        a {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #007BFF;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .total-summary {
+          width: fit-content;
+          margin: 20px auto;
+          background-color: #fffbe6;
+          color: #333;
+          padding: 15px 25px;
+          border: 2px solid #ffd666;
+          border-radius: 10px;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          font-size: 20px;
+        }
+
+        .total-summary i {
+          color: #faad14;
+          font-size: 24px;
+        }
+
+        .cart-container {
+          width: 100%;
+          max-width: 100%;
+          overflow-x: auto;
+          background: rgba(245, 245, 220, 0.1);
+          border: 1px solid #ddd;
+          border-radius: 12px;
+          padding: 30px;
+          width: 90%;
+          max-width: 900px;
+          margin: 0 auto 40px;
+          box-shadow: 0 0 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .delivery-form {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          width: 90%;
+          max-width: 500px;
+          margin: 30px auto;
+          padding: 20px;
+          background-color: rgba(245, 245, 220, 0.1);
+          border-radius: 12px;
+          box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        .delivery-form label {
+          font-weight: bold;
+          margin-bottom: 5px;
+        }
+
+        .delivery-form input,
+        .delivery-form textarea {
+          width: 100% !important;
+          max-width: 100%;
+          boc-sizing: border-box;
+          padding: 10px;
+          font-size: 16px;
+          border: 1px solid #ccc;
+          border-radius: 6px;
+          resize: vertical;
+        }
+
+        .delivery-form button {
+          background-color: var(--primary-color, #4CAF50);
+          color: white;
+          padding: 12px;
+          border: none;
+          border-radius: 6px;
+          cursor: pointer;
+          font-size: 16px;
+        }
+
+        .delivery-form button:hover {
+          background-color: #45a049;
+        }
+    </style>
+  {% endblock %}
+</head>
+
+{% extends "base.html" %}
+{% block content %}
+
+    <h2 style="color: var(--primary-color);">{{ translations.cart }}</h2>
+    {% if cart_items %}
+      <div class="cart-container">
+        <form action="/update_cart" method="post">
+            <table id="cart_table" style="overflow-x: auto;">
+              <thead>
+                <tr>
+                  <th>{{ translations.product }}</th>
+                  <th>{{ translations.size }}</th>
+                  <th>{{ translations.color }}</th>
+                  <th>{{ translations.price }}</th>
+                  <th>{{ translations.quantity }}</th>
+                  <th>{{ translations.total }}</th>
+                </tr>
+              </thead>
+              <tbody id="cart_items">
+                {% for item in cart_items %}
+                  <tr data-key="{{ item.key }}">
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.size if item.size != 'default' else translations.default }}</td>
+                    <td>{{ item.color if item.color != 'default' else translations.default }}</td>
+                    <td class="price">{{ item.price }}</td>
+                    <td>
+                      <input type="number" class="quantity_input" name="quantities[{{ item.key }}]" value="{{ item.quantity }}" min="1">
+                    </td>
+                    <td class="item_total">{{ item.price * item.quantity }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            <div class="total-summary">
+              <i class="fas fa-wallet"></i>
+              <span><strong>{{ translations.total }}: {{ grand_total }}</strong></span>
+            </div>
+            <button type="submit">{{ translations.update_cart }}</button>
+        </form>
+      </div>
+
+      <form id="clear-cart-form" method="post">
+        <button type="submit">{{ translations.clear_cart }}</button>
+      </form>
+
+      <script>
+        document.getElementById("clear-cart-form").addEventListener("submit", async function(e){
+          e.preventDefault();
+          const response = await fetch("/clear-cart", { method: "POST" });
+          if (response.ok) {
+            window.location.reload();
+          }
+        });
+      </script>
+
+      <form method="post" action="/checkout" class="delivery-form">
+        <div class="form-floating mb-3">
+            <label for="name">{{ translations.name }}</label>
+            <input type="text" id="name" name="name" placeholder="{{ translations.name }}" required style="width: 450px; margin: 0 auto;">
+        </div>
+
+        <div class="form-floating mb-3">
+            <label for="address">{{ translations.address }}</label>
+            <textarea id="address" name="address" placeholder="{{ translations.address }}" required style="width: 450px; margin: 0 auto;"></textarea>
+        </div>
+
+        <div class="form-floating mb-3">
+            <label for="phone">{{ translations.phone }}</label>
+            <input type="tel" id="phone" name="phone" placeholder="+" required style="width: 450px; margin: 0 auto;">
+        </div>
+        <button type="submit">{{ translations.checkout }}</button>
+      </form>
+
+<!--      <button type="button" data-action="purchase_complete">{{ translations.complete_purchase }}</button>-->
+
+    {% else %}
+        <p style="color: var(--primary-color);">{{ translations.empty_cart }}</p>
+    {% endif %}
+
+    <div class="buttons-bottom mt-4" style="display: flex; margin-bottom: 30px; margin-right: 20px; gap: 10px; justify-content: center; background-color: rgba(245, 245, 220, 0.2);">
+      <a href="/" style="display: flex;
+                      justify-content: center;
+                      align-items: center;
+                      margin-bottom: 40px;
+                      width: 10px;
+                      height: 20px;
+                      background-color: rgba(245, 245, 220, 0.5);
+                      color: CanvasText;
+                      text-decoration: none;
+                      border-radius: 50%;
+                      font-size: 20px;"
+         title="{{ translations.home }}">
+        <i class="fas fa-house"></i>
+      </a>
+      <a href="/logout" style="display: flex;
+                      justify-content: center;
+                      align-items: center;
+                      margin-bottom: 40px;
+                      width: 10px;
+                      height: 20px;
+                      background-color: rgba(245, 245, 220, 0.5);
+                      color: CanvasText;
+                      text-decoration: none;
+                      border-radius: 50%;
+                      font-size: 20px;"
+         class="ms-3" title="{{ translations.logout }}">
+        <i class="fas fa-sign-out-alt"></i>
+      </a>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
+
+{% endblock %}
+
+</html>

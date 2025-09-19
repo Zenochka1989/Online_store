@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Магазин{% endblock %}</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/static/{{ settings.theme }}.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .profile-links {
+      top: 200px;
+      right: 70px;
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+    }
+
+    .profile-links a {
+      color: var(--primary-color);
+      font-size: 15px;
+      text-decoration: none;
+      border: 1px solid var(--primary-color);
+      padding: 10px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="auth-links" style="
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  margin-top: 300px;
+  gap: 20px;
+  z-index: 9999;
+  color: var(--primary-color);
+  font-weight: 500;
+  ">
+    <a href="/login" style="color: var(--primary-color);">🗝️{{ translations.login }}</a>
+    <a href="/register" style="color: var(--primary-color);">🧑‍💻{{ translations.register }}</a>
+  </div>
+
+    <div class="buttons-bottom mt-4" style="background-color: rgba(245, 245, 220, 0.2); margin-bottom: 200px;">
+      <a href="/" style="margin-top: 5px; display: flex; justify-content: center; color: CanvasText; text-decoration: underline;" class="ms-3" title="{{ translations.home }}">
+        <i class="fas fa-house"></i>
+      </a>
+    </div>
+
+  {% if user %}
+    <div class="profile-links">
+      <a style="color: var(--primary-color);" href="/favorites">❤️</a>
+      <a style="color: var(--primary-color);" href="/cart">🛒</a>
+    </div>
+  {% else %}
+    <div class="wrapper-login">
+      <h1>{{ translations.login_title }}</h1>
+
+      <form action="/login" method="post">
+          <label for="username">{{ translations.username }}:</label>
+          <input type="text" name="username" required><br><br>
+
+          <label for="password">{{ translations.password }}:</label>
+          <input type="password" name="password" required><br><br>
+
+          <button type="submit">{{ translations.login }}</button>
+      </form>
+
+      <p>{{ error }}</p><p><a style="color: var(--primary-color);" href="/forgot_password">{{ translations.forgot_password }}?</a></p>
+
+      </div>
+
+  {% endif %}
+{% endblock %}
+</html>

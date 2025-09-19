@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update stock</title>
+</head>
+{% extends "base.html" %}
+{% block content %}
+<h2 style="padding-left: 20px; color: var(--primary-color); display: flex; justify-content: center;">{{ translations.mass_stock_update }}</h2>
+<div style="display: flex; justify-content: center;">
+  <form action="/admin/update-stock" method="post" style="margin-bottom: 30px;">
+    <div id="stock-update-list">
+      <div class="stock-update-item" style="margin-bottom: 10px;">
+        <label style="color: var(--primary-color);">Product ID: <input type="number" name="products[0][id]" required></label>
+        <label style="color: var(--primary-color);">New Stock: <input type="number" name="products[0][stock]" required></label>
+      </div>
+    </div>
+    <button type="button" onclick="addRow()">{{ translations.add_row }}</button><br><br>
+    <button type="submit">{{ translations["update"] }}</button>
+  </form>
+</div>
+
+<div class="buttons-bottom mt-4" style="display: flex; margin-bottom: 40px; margin-right: 20px; justify-content: center; gap: 10px; background-color: rgba(245, 245, 220, 0.2);">
+  <a href="/" style="margin-bottom: 40px; display: inline-block; color: CanvasText; text-decoration: underline;" title="{{ translations.home }}">
+    <i class="fas fa-house"></i>
+  </a>
+  <a href="/logout" style="margin-bottom: 40px; display: inline-block; color: CanvasText; text-decoration: underline;" class="ms-3" title="{{ translations.logout }}">
+    <i class="fas fa-sign-out-alt"></i>
+  </a>
+</div>
+
+<script>
+  let index = 1;
+  function addRow() {
+    const container = document.getElementById("stock-update-list");
+    const div = document.createElement("div");
+    div.classList.add("stock-update-item");
+    div.style.marginBottom = "10px";
+    div.innerHTML = `
+      <label>Product ID: <input type="number" name="products[${index}][id]" required></label>
+      <label>New Stock: <input type="number" name="products[${index}][stock]" required></label>
+    `;
+    container.appendChild(div);
+    index++;
+  }
+</script>
+{% endblock %}
+</html>

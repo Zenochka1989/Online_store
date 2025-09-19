@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/css/lightbox.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <title>Order status</title>
+</head>
+{% extends "base.html" %}
+{% block content %}
+  <h2>{{ translations.thenk_you_for_order }}, {{ name }}!</h2>
+  <p>{{ translations.your_order_to_address }} <strong>{{ address }}</strong> {{ translations.order_accepted }}.</p>
+  <p>{{ translations.phone }}: {{ phone }}</p>
+
+  <h3>{{ translations.order_contents }}:</h3>
+  <ul>
+    {% for item in cart %}
+      <li>{{ item.name }} ({{ item.quantity }} шт.) — {{ item.price * item.quantity }}₽</li>
+    {% endfor %}
+  </ul>
+
+  <div class="buttons-bottom mt-4" style="display: flex; margin-bottom: 40px; margin-right: 20px; justify-content: center; background-color: rgba(245, 245, 220, 0.2);">
+    <a href="/" style="margin-bottom: 40px; display: inline-block; color: CanvasText; text-decoration: underline;" class="ms-3" title="{{ translations.home }}">
+      <i class="fas fa-house"></i>
+    </a>
+  </div>
+{% endblock %}
+
+</html>

@@ -1,0 +1,21 @@
+.head {
+  display: grid;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  gap: 20px;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: linear-gradient(to right, #ffffff, #f0f0f0);
+  animation: gradientShift 15s ease infinite;
+}
+
+@media (max-width: 600px) {
+  .head {
+    background: linear-gradient(to right, #ffffff, #f0f0f0);
+    animation: none;
+  }
+}

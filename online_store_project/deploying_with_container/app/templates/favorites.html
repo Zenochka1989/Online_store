@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Favorite products</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+</head>
+{% extends "base.html" %}
+{% block content %}
+  <h2 style="margin-left: 50px">{{ translations.favorite_products }}</h2>
+  <div id="products" class="product-grid">
+    {% for fav in favorites %}
+      {% set p = fav.product %}
+      <div class="product-card" data-product-id="{{ p.id }}">
+
+        <div class="image-slider">
+          <button class="prev-btn">←</button>
+
+          <div class="slider-images">
+            {% if p.image_urls %}
+                {% for img in p.image_urls.split(';') if img %}
+                  <a href="{{ url_for('static', path='uploads/' ~ img) }}"
+                     data-lightbox="product-{{ p.id }}"
+                     class="{% if loop.index0 == 0 %}active{% endif %}">
+                    <img src="{{ url_for('static', path='uploads/' ~ img) }}" class="slide-img">
+                  </a>
+                {% endfor %}
+            {% else %}
+                <p><em>{{ translations.no_images }}</em></p>
+            {% endif %}
+          </div>
+
+          <button class="next-btn">→</button>
+        </div>
+
+        <h3 class="product-name" style="color: var(--primary-color);">{{ p.name }}</h3>
+        <p style="color: var(--primary-color);">{{ p.description }}</p>
+        <p style="color: var(--primary-color);"><strong>{{ p.price }} ₽</strong></p>
+
+        <div class="product-options">
+          {% if p.sizes %}
+            <label style="color: #5C1A00;">{{ translations.size }}:
+              <select class="product-size" name="size">
+                {% for size in p.sizes.split(',') %}
+                  <option value="{{ size }}">{{ size }}</option>
+                {% endfor %}
+              </select>
+            </label>
+          {% endif %}
+
+          {% if p.colors %}
+            <label style="color: #5C1A00;">{{ translations.color }}:
+              <select class="product-color" name="color">
+                {% for color in p.colors.split(',') %}
+                  <option value="{{ color }}">{{ color }}</option>
+                {% endfor %}
+              </select>
+            </label>
+          {% endif %}
+        </div>
+
+        <label style="color: var(--primary-color);" >{{ translations.quantity }}:
+          <input type="number" class="product-quantity" value="1" min="1" />
+        </label>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 4px;">
+          <a href="/product/{{ p.id }}" class="details-btn" style="background-color: rgba(64, 224, 208, 0.1); color: rgb(128, 0, 128, 0.5); padding: 4px 30px; border-radius: 4px; margin-top: 4px; display: inline-block; color: var(--primary-color);">{{ translations.description }}</a>
+           <button class="add-to-cart-btn custom-btn" data-id="{{ p.id }}">
+             🛒 {{ translations.add_to_cart }}
+           </button>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+    <div class="buttons-bottom mt-4" style="display: flex; margin-bottom: 40px; margin-right: 20px; justify-content: center; background-color: rgba(245, 245, 220, 0.2);">
+      <a href="/" style="margin-bottom: 40px; display: inline-block; color: CanvasText; text-decoration: underline;" title="{{ translations.home }}">
+        <i class="fas fa-house"></i>
+      </a>
+      <a href="/logout" style="margin-bottom: 40px; display: inline-block; color: CanvasText; text-decoration: underline;" class="ms-3" title="{{ translations.logout }}">
+        <i class="fas fa-sign-out-alt"></i>
+      </a>
+    </div>
+
+{% endblock %}
+</html>

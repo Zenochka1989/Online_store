@@ -1,0 +1,61 @@
+services:
+  shop_db:
+    image: postgres:15
+    container_name: shop_db
+    restart: always
+    env_file:
+      - .env.docker
+    ports:
+      - "5432:5432"
+    volumes:
+      - shop_db_data:/var/lib/postgresql/data
+      - /Users/new/Desktop/Online_store/dump.sql:/docker-entrypoint-initdb.d/dump.sql
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: shop_app
+    restart: always
+    env_file:
+      - .env.docker
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./app:/usr/src/deploying_with_container/app
+      - ./app/settings:/usr/src/deploying_with_container/app/settings
+      - ./app/translations:/usr/src/deploying_with_container/app/translations
+      - ./app/static:/usr/src/deploying_with_container/app/static:ro
+      - ./app/static/uploads:/usr/src/deploying_with_container/app/static/uploads
+      - ./app/static/images:/usr/src/deploying_with_container/app/static/images
+      - ./app/static/review_uploads:/usr/src/deploying_with_container/app/static/review_uploads
+    depends_on:
+      - shop_db
+    command: uvicorn deploying_with_container.app.main:app --host 0.0.0.0 --port 8000
+
+  nginx:
+    image: nginx:alpine
+    container_name: shop_nginx
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+
+
+
+
+
+#  certbot:
+#    image: certbot/certbot
+#    volumes:
+#      - ./certs:/etc/letsencrypt
+#    entrypoint: >
+#      sh -c "certbot certonly --standalone --non-interactive --agree-tos
+#      --email your_email@example.com
+#      -d yourdomain.com -d www.yourdomain.com"
+
+volumes:
+  shop_db_data:
