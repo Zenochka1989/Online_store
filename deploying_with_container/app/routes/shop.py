@@ -3,14 +3,15 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response, RedirectResp
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 from deploying_with_container.app.config import settings_env
-from deploying_with_container.app.models import Product, User, Review, Order, Subtype, OrderItem, TrackingEvent, OrderStatusEnum, Favorite
-from deploying_with_container.app.routes.dependencies import make_cart_key, get_translations, update_product_popularity, get_current_user_optional, get_db, load_settings
+from deploying_with_container.app.models import Product, User, Review, Order, Subtype, OrderItem, TrackingEvent, OrderStatusEnum, Favorite, Customer
+from deploying_with_container.app.routes.dependencies import make_cart_key, get_translations, update_product_popularity, get_current_user_optional, get_db, load_settings, serialize_product
 from deploying_with_container.app.routes.schemas import TrackingEventCreate, OrderStatusUpdate, ReviewCreate, ReviewResponse
 from urllib.parse import urlencode
 from collections import Counter
 import plotly.express as px
 import pandas as pd
 import logging
+import json
 import requests
 from pathlib import Path
 
@@ -251,7 +252,11 @@ async def checkout(
         user: User = Depends(get_current_user_optional),
         address: str = Form(...),
         phone: str = Form(...),
-        name: str = Form(...)
+        name: str = Form(...),
+        email: str = Form(None),
+        city: str = Form(...),
+        comment: str = Form(None),
+
 ):
 
     cart = request.session.get("cart", {})
@@ -295,11 +300,54 @@ async def checkout(
         db.add(order_item)
     db.commit()
     request.session["grand_total"] = grand_total
+
+    new_customer = Customer(
+        name=name,
+        phone=phone,
+        email=email,
+        address=address,
+        city=city,
+        comment=comment
+    )
+    db.add(new_customer)
+    db.commit()
+    db.refresh(new_customer)
+
+    items_text = "№  Название товара             Кол-во  Размер  Цвет   Сумма\n"
+    items_text += "-" * 60 + "\n"
+
+    for idx, (key, item) in enumerate(cart.items(), 1):
+        try:
+            product_id_str, size, color = key.split("_", 2)
+            product_id = int(product_id_str)
+        except ValueError:
+            continue
+
+        product = db.query(Product).filter(Product.id == product_id).first()
+        if not product:
+            continue
+
+        price = product.price
+        item_total = price * item["quantity"]
+
+        name_str = (product.name[:25] + "..") if len(product.name) > 25 else product.name.ljust(25)
+        qty_str = str(item["quantity"]).ljust(6)
+        size_str = size.ljust(6) if size != 'default' else "-".ljust(6)
+        color_str = color.ljust(6) if color != 'default' else "-".ljust(6)
+        total_str = f"{item_total} USD"
+
+        items_text += f"{str(idx).ljust(2)}  {name_str}  {qty_str}  {size_str}  {color_str}  {total_str}\n"
+
     msg = (
         f"🚚 New delivery order!\n\n"
+        f"👤 Name: {name}\n"
+        f"📞 Phone: {phone}\n"
         f"🏠 Address: {address}\n"
-        f"📞 Customer's phone number: {phone}"
-        f"👤 Customer's name: {name}"
+        f"🏙️ City: {city}\n"
+        f"✉️ Email: {email or '-'}\n"
+        f"💬 Comment: {comment or '-'}\n"
+        f"🛒 Items:\n{items_text}"
+        f"💰 Total amount: {grand_total} USD"
     )
 
     send_telegram_notification(msg)
@@ -310,7 +358,8 @@ async def checkout(
         "grand_total": grand_total,
         "settings": settings,
         "user": user,
-        "translations": translations
+        "translations": translations,
+        "customer_id": new_customer.id
     })
 
 def send_telegram_notification(message: str):
@@ -463,7 +512,15 @@ def analytics_page(request: Request, user: User = Depends(get_current_user_optio
     })
 
 @router.get("/product/{product_id}")
-def product_detail(request: Request, product_id: int, user: User = Depends(get_current_user_optional), db: Session = Depends(get_db)):
+def product_detail(
+        request: Request,
+        product_id: int,
+        user: User = Depends(get_current_user_optional),
+        db: Session = Depends(get_db),
+        limit: int = Query(10, ge=1),
+        page: int = Query(1, ge=1)
+):
+    skip = (page - 1) * limit
     product = db.query(Product).filter(Product.id == product_id).first()
     if not product:
         print("❌ Product not found in DB:", product_id)
@@ -477,12 +534,24 @@ def product_detail(request: Request, product_id: int, user: User = Depends(get_c
     if user:
         fav_records = db.query(Favorite).filter(Favorite.user_id == user.id).all()
         user_favorites = {fav.product_id for fav in fav_records}
+    query_set = db.query(Product).filter(Product.is_deleted == False)
+    products = query_set.offset(skip).limit(limit).all()
+    reviews_data = {
+        str(p.id): serialize_product(p)
+        for p in products
+    }
 
+    for p in products:
+        p.average_rating = (
+            sum(r.rating for r in p.reviews) / len(p.reviews)
+            if p.reviews else 0
+        )
     settings = load_settings()
     language = settings.get("language", "en")
     translations = get_translations(language)
 
     return templates.TemplateResponse("product_detail.html", {
+        "reviews_data_json": json.dumps(reviews_data, ensure_ascii=False),
         "request": request,
         "product": product,
         "reviews": reviews,
@@ -576,5 +645,32 @@ async def cart_count(request: Request):
     total_quantity = sum(item.get("quantity", 0) for item in cart.values())
     return {"count": total_quantity}
 
+@router.get("/delivery", response_class=HTMLResponse)
+async def delivery_info(request: Request, user=Depends(get_current_user_optional)):
+    settings = load_settings()
+    language = settings.get("language", "en")
+    translations = get_translations(language)
+    return templates.TemplateResponse(
+        "delivery.html",
+        {
+            "request": request,
+            "settings": settings,
+            "translations": translations,
+            "user": user
+        }
+    )
 
 
+@router.get("/promotions")
+async def show_promotions(request: Request, user=Depends(get_current_user_optional)):
+    settings = load_settings()
+    promotions = settings.get("promotions", [])
+    language = settings.get("language", "en")
+    translations = get_translations(language)
+    return templates.TemplateResponse("promotions.html", {
+        "request": request,
+        "promotions": promotions,
+        "settings": settings,
+        "translations": translations,
+        "user": user
+    })

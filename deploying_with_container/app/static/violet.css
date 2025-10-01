@@ -2,14 +2,14 @@
   display: grid;
   flex-wrap: wrap;
   margin: 0;
-  padding: 0px;
+  padding: 0;
   gap: 20px;
   background-size: cover;
   background-position: center;
   min-height: 100vh;
   background: linear-gradient(to right, #2e003e, #4b0082, #6a0dad);
   animation: gradientShift 15s ease infinite;
-  overflow-x: hidden;
+  overflow-x: visible;
 }
 
 @media (max-width: 600px) {

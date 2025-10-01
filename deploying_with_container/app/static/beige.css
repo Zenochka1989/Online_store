@@ -2,9 +2,8 @@
   display: grid;
   flex-wrap: wrap;
   margin: 0;
-  padding: 0px;
+  padding: 0 10px;
   gap: 20px;
-  padding-right: 1px;
   min-height: 100vh;
   background: linear-gradient(to right, #f5f5dc, #fbe7c6, #f0e5d8);
   background-size: 100% 100%;
@@ -14,6 +13,7 @@
   overflow-x: hidden;
   width: 100%;
   max-width: 100%;
+  padding-right: 20px;
 }
 
 @media (max-width: 768px) {

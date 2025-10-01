@@ -127,46 +127,33 @@ window.addEventListener('load', setAppHeight);
 
 
 document.addEventListener("DOMContentLoaded", () => {
+  const sliders = document.querySelectorAll('.image-slider');
+  console.log("Sliders found:", sliders.length);
 
-const sliders = document.querySelectorAll('.image-slider');
-console.log("Sliders found:", sliders.length);
-sliders.forEach((slider, idx) => {
-  console.log(`Slider initialization #${idx}`);
-  const imagesLinks = slider.querySelectorAll('.slider-images a');
-  console.log("  Images:", imagesLinks.length);
-  const prevBtn = slider.querySelector('.prev-btn');
-  const nextBtn = slider.querySelector('.next-btn');
-  let currentIndex = 0;
+  sliders.forEach((slider, idx) => {
+    console.log(`Slider initialization #${idx}`);
+    const imagesLinks = slider.querySelectorAll('.slider-images a');
+    console.log("  Images:", imagesLinks.length);
 
-  if (imagesLinks.length === 0) {
-    console.warn(t("no_images_in_slider"));
-    return;
-  }
+    let index = 0;
 
-  function updateSlider() {
-    imagesLinks.forEach((link, i) => {
-      link.classList.toggle('active', i === currentIndex);
-    });
-  }
+    function updateSlider() {
+      imagesLinks.forEach((link, i) => {
+        link.classList.toggle('active', i === index);
+      });
+    }
 
-  updateSlider();
+    if (imagesLinks.length > 1) {
+      setInterval(() => {
+        index = (index + 1) % imagesLinks.length;
+        updateSlider();
+      }, 7000);
+    }
 
-  if (prevBtn) {
-    prevBtn.addEventListener('click', () => {
-      currentIndex = (currentIndex - 1 + imagesLinks.length) % imagesLinks.length;
-      console.log("  prev clicked, new index:", currentIndex);
-      updateSlider();
-    });
-  }
-  if (nextBtn) {
-    nextBtn.addEventListener('click', () => {
-      currentIndex = (currentIndex + 1) % imagesLinks.length;
-      console.log("  next clicked, new index:", currentIndex);
-      updateSlider();
-    });
-  }
+    updateSlider();
+  });
 });
-});
+
 
 
 document.addEventListener("DOMContentLoaded", () => {

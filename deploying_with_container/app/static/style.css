@@ -91,26 +91,25 @@
 .head a:not(.detail-btn) {
   color: #EEDFCC;
   background: rgba(0, 0, 0, 0.8);
-  border-radius: 30px;
+  border-radius: 10px;
   text-decoration: none;
-  transition: background 0.3s ease;
+  transition: background 0.1s ease;
   margin-top: 50px;
   gap: 5px;
-  background-color: rgba(64, 224, 208, 0.1);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 0.5px solid #888;
-  text-decoration: none;
+  background: transparent;
+  border: none;
   padding: 10px 15px;
 }
 
 .head a:hover {
-  background: transparent;
+  background-color: rgba(245, 245, 220, 0.5);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 
 
-.head nav {
-  padding: 10px 20px;
+/*.head nav {
+  padding: 5px 10px;
 }
 
 .head nav ul {
@@ -120,6 +119,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  border: none;
 }
 
 .head nav li {
@@ -129,7 +129,7 @@
   color: #444;
   font-weight: 600;
   padding: 6px 12px;
-  border-radius: 4px;
+  border: none;
   border-collapse: collapse;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
@@ -184,12 +184,10 @@
   width: 100%;
   height: auto;
   aspect-ratio: auto;
-  overflow: hidden;
   margin: 0 auto;
 }
 
 .slider-images {
-  overflow-y: auto;
   max-width: 100%;
   height: auto;
   aspect-ratio: auto;
@@ -197,43 +195,42 @@
 }
 
 .image-slider .slider-images a {
-  background-color: rgba(245, 245, 220, 0.1);
-  display: none;
-  position: relative;
+  opacity: 0;
+  visibility: hidden;
+  position: absolute;
   top: 0;
   left: 0;
   width: 100%;
-  height: 100%;
-  overflow-y: auto;
+  transition: opacity 0.5s ease;
+  outline: none;
+  border: none;
+  background: none;
 }
 
 .image-slider .slider-images a img {
+  outline: none;
+  border: none;
+  box-shadow: none;
+  background: none;
   display: block;
-  width: 90%;
-  height: auto;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  overflow-y: auto;
+  display: block;
 }
 
 
 .image-slider .slider-images a.active {
-  display: block;
-  overflow-y: auto;
+  opacity: 1;
+  visibility: visible;
+  position: relative;
 }
 
 
 
 .image-slider button.prev-btn,
 .image-slider button.next-btn {
-  position: absolute;
-  top: 70%;
-  transform: translateY(-100%);
-  z-index: 10;
-  background-color: rgba(255,255,255,0.5);
-  border: none;
-  cursor: pointer;
-  font-size: 0.5rem;
-  padding: 5px 10px;
+  display: none;
 }
 
 .slide-img {
@@ -241,11 +238,14 @@
     display: block;
     align-items: center;
     width: 100%;
-    height: auto;
+    height: 250px;
+    overflow-x: auto;
 }
 
-.image-slider button.prev-btn { left: 5px; }
-.image-slider button.next-btn { right: 5px; }
+.image-slider button.prev-btn
+.image-slider button.next-btn {
+    display: none;
+}
 
 
 
@@ -268,12 +268,22 @@
 }
 
 /* style login*/
+.wrapper-login {
+    width: calc(100% - 600px);
+    margin: 0 300px;
+    min-width: 500px;
+    display: block;
+}
+
 .wrapper-login form {
     background: rgba(255, 255, 255, 0.1);
     padding: 20px;
     border-radius: 10px;
-    max-width: 400px;
-    margin: auto;
+    width: 100%;
+    max-width: 100%;
+    table-layout: fixed;
+    display: block;
+    margin: 0 auto;
 }
 
 .wrapper-login input, label {
@@ -290,8 +300,11 @@
     border: none;
     border-radius: 5px;
     color: white;
-    width: calc(100% - 10px);
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
     box-sizing: border-box;
+    display: block;
 }
 
 .wrapper-login button {
@@ -312,18 +325,20 @@
 /* style contact */
 .social-links {
   display: flex;
-  gap: 15px;
+  gap: 5px;
   flex-wrap: wrap;
+  align-items: flex-star;
 }
 
 .social-links a {
-  padding: 10px 15px;
   border: 2px solid #007bff;
   border-radius: 8px;
   text-decoration: none;
   color: #007bff;
   font-weight: bold;
   transition: all 0.3s ease;
+  align-items: flex-star;
+  margin-top: -40px;
 }
 
 .social-links a:hover {
@@ -466,10 +481,21 @@ form.add-product-form button:hover {
 .nav-text-links,
 .nav-icon-links {
   display: flex;
-  gap: 15px;
+  gap: 10px;
   list-style: none;
   padding: 0;
   margin: 0;
+  flex-wrap: wrap;
+}
+
+.nav-icon-links li {
+  min-width: 40px;
+}
+
+.nav-icon-links li i {
+  display: block;
+  font-size: 15px;
+  color: var(--primary-color);
 }
 
 .nav-text-links li a {
@@ -477,13 +503,16 @@ form.add-product-form button:hover {
   text-decoration: none;
   font-weight: 500;
   font-size: 16px;
+  min-width: 40px;
+}
 }
 
 .nav-icon-links li a {
   color: red !important;
-  font-size: 18px;
+  font-size: 12px;
   text-decoration: none;
   padding: 8px;
+  min-width: 40px;
 }
 
 .nav-icon-links li a:hover,
@@ -510,7 +539,7 @@ form.add-product-form button:hover {
 
 .favorite-form {
   position: absolute;
-  top: 10px;
+  top: 20px;
   right: 10px;
 }
 
@@ -530,59 +559,59 @@ form.add-product-form button:hover {
 
 
 
-
+/* Search form */
 .search-form {
+  position: relative;
   display: flex;
   justify-content: center;
-  margin: 20px auto;
+  margin: 40px auto;
+  margin-top: 80px;
+  width: 100%;
+  max-width: 900px;
 }
 
 .search-input-wrapper {
   position: relative;
   width: 100%;
-  max-width: 300px;
 }
 
 .search-input-wrapper input[type="text"] {
   width: 100%;
-  padding: 10px 40px 10px 14px;;
-  font-size: 15px;
+  padding: 10px 0 10px 14px;;
+  font-size: clamp(14px, 2vw, 18px);
   border: 1.5px solid var(--primary-color);
-  border-radius: 25px;
+  border-radius: 15px;
   outline: none;
-  transition: 0.3s ease;
+  transition: all 0.3s ease;
   background-color: #fff;
   color: #333;
   height: 40px;
   box-sizing: border-box;
-  transition: all 0.3s ease;
 }
 
-.search-input-wrapper input[type="text"]:focus + .search-btn {
-  box-shadow: 0 0 8px rgba(128, 0, 0, 0.4);
-  border-color: rgba(128, 0, 0, 0.8);
-  transform: translateY(-50%) scale(1.2);
-}
 
 .search-input-wrapper input[type="text"]::placeholder {
   color: #999;
 }
-
+/*
 .search-btn {
   position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
+  right: 0;
+  top: 0;
+  width: 20%;
+  height: auto;
+  border-radius: 0 25px 25px 0;
   border: none;
+  background-color: var(--primary-color, #4CAF50);
   color: rgba(0, 0, 0, 0.5);
-  pointer-events: none;
-  font-size: 18px;
+  font-size: 16px;
   cursor: pointer;
-  padding: 0;
-  line-height: 1;
-  transition: transform 0.3s ease;
 }
+
+.search-btn:hover {
+  background-color: #45a049;
+  transform: scale(1.05);
+}*/
 
 .product-card {
   display: flex;

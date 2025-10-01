@@ -157,3 +157,23 @@ def get_translations(language_code: str = "en"):
         all_translations = json.load(f)
     return all_translations.get(language_code, all_translations["en"])
 
+
+def serialize_product(p):
+    return {
+        "info": {
+            "name": p.name or "",
+            "price": p.price or 0,
+            "size": p.size or "",
+            "stock": p.stock or 0,
+            "description": p.description or ""
+        },
+        "reviews": [
+            {
+                "author_name": r.user.username if r.user else "Anonymous",
+                "rating": r.rating or 0,
+                "comment": r.comment or "",
+                "media_path": r.media_path or ""
+            }
+            for r in p.reviews
+        ]
+    }

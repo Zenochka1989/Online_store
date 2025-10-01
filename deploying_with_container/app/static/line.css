@@ -1,6 +1,6 @@
 .product-grid {
   display: block;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(1000px, 1fr));
   gap: 20px;
   padding: 20px;
 }
@@ -10,11 +10,24 @@
   display: block;
   width: 100%;
   margin-bottom: 20px;
+  background-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  border: none;
+  padding: 10px;
+  transition:
+    box-shadow 0.3s ease,
+    border 0.3s ease,
+    background-color 0.3s ease,
+    backdrop-filter 0.3s ease;
+}
+
+
+.product-card:hover {
   background-color: rgba(245, 245, 220, 0.1);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 0.5px solid rgba(0,0,0,0.01);
-  border-radius: 8px;
-  padding: 10px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.3);
 }

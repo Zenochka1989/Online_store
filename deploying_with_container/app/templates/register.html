@@ -10,12 +10,20 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <style>
         .card.custom-bg {
+            width: 100%;
+            max-width: 100%;
+            display: block;
             background: rgba(255, 255, 255, 0.1);
             backdrop-filter: blur(5px);
             border-radius: 12px;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
         }
         .bg-light {
+            width: calc(100% - 600px);
+            margin: 0 300px;
+            min-width: 500px;
+            display: block;
+            margin-top: 60px;
             background: rgba(255, 255, 255, 0.1) !important;
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
@@ -26,11 +34,21 @@
     </style>
 </head>
 {% extends "base.html" %}
-
 {% block content %}
+<body style="margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      box-sizing: border-box;
+      font-family: var(--font-family);
+      color: var(--theme);
+      overflow-x: visible;
+      display: flex;
+      ">
 <div class="bg-light">
-    <div class="container mt-5">
-        <div class="card custom-bg mx-auto" style="max-width: 500px;">
+    <div class="container-fluid mt-5">
+        <div class="card custom-bg w-100">
             <div class="card-body">
                 <h3 class="card-title text-center mb-4" style="color: var(--primary-color);">{{ translations.registration }}</h3>
 
@@ -41,7 +59,7 @@
                 <form action="/register" method="post" novalidate>
                     <div class="form-floating mb-3">
                         <input type="text" class="form-control {% if errors and errors.username %}is-invalid{% endif %}" id="username" name="username"
-                               placeholder="Логин" value="{{ form_data.username if form_data else '' }}" required>
+                               placeholder="Login" value="{{ form_data.username if form_data else '' }}" required>
                         <label for="username">{{ translations.username }}</label>
                         {% if errors and errors.username %}
                           <div class="invalid-feedback">{{ errors.username }}</div>
@@ -103,7 +121,7 @@
             </div>
         </div>
     </div>
-
+</div>
 
     <script>
         function applyPhoneMask() {
@@ -127,15 +145,34 @@
         window.onload = applyPhoneMask;
     </script>
 
-    <div class="buttons-bottom mt-4" style="display: flex; margin-bottom: 40px; margin-right: 20px; justify-content: center; background-color: rgba(245, 245, 220, 0.2);">
-      <a href="/" style="margin-bottom: 40px; display: inline-block; color: CanvasText; text-decoration: underline;" title="Главная">
-        <i class="fas fa-house"></i>
-      </a>
-      <a href="/logout" style="margin-bottom: 40px; display: inline-block; color: CanvasText; text-decoration: underline;" class="ms-3" title="Выйти">
-        <i class="fas fa-sign-out-alt"></i>
-      </a>
+    <div class="buttons-bottom mt-4" style="width: 100%;
+        min-height: 100px;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: var(--bottom-color);
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;">
+          <footer>
+            <div class="social-links" style="display: flex; gap: 5px; margin-top: -40px;">
+              <a style="color: var(--primary-color); border: none;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
+              <a style="color: var(--primary-color); border: none;" href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
+              <a style="color: var(--primary-color); border: none;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
+              <a style="color: var(--primary-color); border: none;" href="https://facebook.com/your_account" target="_blank"><i class="fab fa-facebook fa-lg"></i></a>
+            </div>
+          </footer>
+        <div class="action-links" style="margin-left: 15px; color: var(--primary-color); text-decoration: underline;">
+          <a href="/" title="{{ translations.home }}">
+            <i class="fas fa-house"></i>
+          </a>
+          <a href="/logout" title="{{ translations.logout }}">
+            <i class="fas fa-sign-out-alt"></i>
+          </a>
+        </div>
     </div>
-</div>
+</body>
 {% endblock %}
 
 </html>

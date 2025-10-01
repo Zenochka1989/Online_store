@@ -69,8 +69,13 @@ class Order(Base):
     __tablename__ = "orders"
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey("users.id"))
+    customer_id = Column(Integer, ForeignKey("customers.id"))
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
     status = Column(String, default=OrderStatusEnum.cart.value)
+
+    customer = relationship("Customer", back_populates="orders")
+    items = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan")
+
 
 class OrderItem(Base):
     __tablename__ = "order_items"
@@ -83,6 +88,20 @@ class OrderItem(Base):
 
     product = relationship("Product", backref="order_items")
     order = relationship("Order", backref="order_items")
+
+
+class Customer(Base):
+    __tablename__ = "customers"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False)
+    phone = Column(String, nullable=False)
+    email = Column(String, nullable=True)
+    address = Column(String, nullable=False)
+    city = Column(String, nullable=False)
+    comment = Column(String, nullable=True)
+
+    orders = relationship("Order", back_populates="customer")
 
 class TrackingEvent(Base):
     __tablename__ = "tracking_events"

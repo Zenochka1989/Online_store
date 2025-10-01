@@ -4,12 +4,10 @@
   <meta charset="UTF-8">
   <title>Cart</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="/static/tracking.js?v=20250720" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans&family=Montserrat&family=Rubik&family=Lato&family=PT+Sans&family=Nunito&family=Ubuntu&family=Poppins&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
-  {% block extra_styles %}
     <style>
         h2 {
             color: #444;
@@ -19,8 +17,7 @@
         table {
             width: 100%;
             max-width: 100%;
-            table-layout: auto;
-            margin: 0 auto;
+            table-layout: fixed;
             border-collapse: collapse;
             background-color: #ccc;
             box-shadow: 0 0 10px rgba(0,0,0,0.1);
@@ -29,6 +26,7 @@
         th, td {
             padding: 12px 15px;
             text-align: center;
+            word-wrap: break-word;
             border-bottom: 1px solid #ddd;
             color: #555;
         }
@@ -101,27 +99,30 @@
         }
 
         .cart-container {
-          width: 100%;
-          max-width: 100%;
-          overflow-x: auto;
+          width: calc(100% - 600px);
+          margin: 0 300px;
+          min-width: 500px;
+          margin-top: 60px;
+          height: auto;
+          display: block;
+          overflow-x: visible;
           background: rgba(245, 245, 220, 0.1);
           border: 1px solid #ddd;
           border-radius: 12px;
           padding: 30px;
-          width: 90%;
-          max-width: 900px;
-          margin: 0 auto 40px;
           box-shadow: 0 0 12px rgba(0, 0, 0, 0.05);
         }
 
         .delivery-form {
-          display: flex;
+          display: block;
           flex-direction: column;
           gap: 12px;
-          width: 90%;
-          max-width: 500px;
-          margin: 30px auto;
+          width: calc(100% - 600px);
+          transform: translateY(-60px);
+          margin: -20px 300px 40px 300px;
+          min-width: 500px;
           padding: 20px;
+          margin-top: 60px;
           background-color: rgba(245, 245, 220, 0.1);
           border-radius: 12px;
           box-shadow: 0 4px 10px rgba(0,0,0,0.08);
@@ -136,7 +137,7 @@
         .delivery-form textarea {
           width: 100% !important;
           max-width: 100%;
-          boc-sizing: border-box;
+          box-sizing: border-box;
           padding: 10px;
           font-size: 16px;
           border: 1px solid #ccc;
@@ -145,8 +146,8 @@
         }
 
         .delivery-form button {
-          background-color: var(--primary-color, #4CAF50);
-          color: white;
+          background-color: rgba(245, 245, 220, 0.1);
+          color: var(--primary-color);
           padding: 12px;
           border: none;
           border-radius: 6px;
@@ -158,18 +159,29 @@
           background-color: #45a049;
         }
     </style>
-  {% endblock %}
 </head>
 
 {% extends "base.html" %}
 {% block content %}
-
-    <h2 style="color: var(--primary-color);">{{ translations.cart }}</h2>
+<body style="margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      box-sizing: border-box;
+      font-family: var(--font-family);
+      color: var(--theme);
+      overflow-x: visible;
+      display: flex;
+      ">
+    <div style="width: 100%; margin-top: 60px;">
+        <h2 style="text-align: center; color: var(--primary-color);">{{ translations.cart }}</h2>
+    </div>
     {% if cart_items %}
-      <div class="cart-container" style="background-image: url('{{ settings.fon_image }}'); background-size: cover; background-repeat: no-repeat; background-position: center;">
+      <div class="cart-container" style="background-image: url('{{ settings.fon_image }}'); background-size: cover; background-repeat: no-repeat; background-position: center; mrgin-right: 20px;">
 
         <form action="/update_cart" method="post">
-            <table id="cart_table" style="overflow-x: auto;">
+            <table id="cart_table" style="width: 100%; table-layout: fixed;">
               <thead>
                 <tr>
                   <th>{{ translations.product }}</th>
@@ -221,16 +233,22 @@
         <div class="form-floating mb-3">
             <label for="name">{{ translations.name }}</label>
             <input type="text" id="name" name="name" placeholder="{{ translations.name }}" required style="width: 450px; margin: 0 auto;">
-        </div>
 
-        <div class="form-floating mb-3">
+            <label>Email:</label><br>
+            <input type="email" name="email"><br><br>
+
             <label for="address">{{ translations.address }}</label>
             <textarea id="address" name="address" placeholder="{{ translations.address }}" required style="width: 450px; margin: 0 auto;"></textarea>
-        </div>
 
-        <div class="form-floating mb-3">
             <label for="phone">{{ translations.phone }}</label>
             <input type="tel" id="phone" name="phone" placeholder="+" required style="width: 450px; margin: 0 auto;">
+
+            <label>Город:</label><br>
+            <input type="text" name="city" required><br><br>
+
+            <label>Комментарий:</label><br>
+            <textarea name="comment"></textarea><br><br>
+
         </div>
         <button type="submit">{{ translations.checkout }}</button>
       </form>
@@ -238,42 +256,41 @@
 <!--      <button type="button" data-action="purchase_complete">{{ translations.complete_purchase }}</button>-->
 
     {% else %}
-        <p style="color: var(--primary-color);">{{ translations.empty_cart }}</p>
+        <p style="color: var(--primary-color); margin-top: 400px;">{{ translations.empty_cart }}</p>
     {% endif %}
 
-    <div class="buttons-bottom mt-4" style="display: flex; margin-bottom: 30px; margin-right: 20px; gap: 10px; justify-content: center; background-color: rgba(245, 245, 220, 0.2);">
-      <a href="/" style="display: flex;
-                      justify-content: center;
-                      align-items: center;
-                      margin-bottom: 40px;
-                      width: 10px;
-                      height: 20px;
-                      background-color: rgba(245, 245, 220, 0.5);
-                      color: CanvasText;
-                      text-decoration: none;
-                      border-radius: 50%;
-                      font-size: 20px;"
-         title="{{ translations.home }}">
-        <i class="fas fa-house"></i>
-      </a>
-      <a href="/logout" style="display: flex;
-                      justify-content: center;
-                      align-items: center;
-                      margin-bottom: 40px;
-                      width: 10px;
-                      height: 20px;
-                      background-color: rgba(245, 245, 220, 0.5);
-                      color: CanvasText;
-                      text-decoration: none;
-                      border-radius: 50%;
-                      font-size: 20px;"
-         class="ms-3" title="{{ translations.logout }}">
-        <i class="fas fa-sign-out-alt"></i>
-      </a>
+    <div class="buttons-bottom mt-4" style="width: 100%;
+        height: 100px;
+        position: relative;
+        bottom: 0;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: var(--bottom-color);
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;">
+          <footer>
+            <div class="social-links" style="display: flex; gap: 5px; margin-top: -40px;">
+              <a style="color: var(--primary-color); border: none;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
+              <a style="color: var(--primary-color); border: none;" href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
+              <a style="color: var(--primary-color); border: none;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
+              <a style="color: var(--primary-color); border: none;" href="https://facebook.com/your_account" target="_blank"><i class="fab fa-facebook fa-lg"></i></a>
+            </div>
+          </footer>
+        <div class="action-links" style="margin-bottom: 40px; gap: 2px; color: var(--primary-color); text-decoration: underline; display: flex; align-items: center; flex-direction: row;">
+          <a href="/" title="{{ translations.home }}">
+            <i class="fas fa-house"></i>
+          </a>
+          <a href="/logout" title="{{ translations.logout }}">
+            <i class="fas fa-sign-out-alt"></i>
+          </a>
+        </div>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
-
+</body>
 {% endblock %}
 
 </html>

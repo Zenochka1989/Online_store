@@ -10,7 +10,7 @@ from deploying_with_container.app.routes import shop, admin_router
 from deploying_with_container.app.db import SessionLocal
 from deploying_with_container.app.routes.schemas import RegisterForm, ReviewResponse, StockItem
 from deploying_with_container.app.models import User, Product, Review, Order, ProductSubtype, Favorite, Subtype, TrackingEvent, OrderStatusEnum, OrderItem
-from deploying_with_container.app.routes.dependencies import get_db, get_current_user_optional, current_admin, load_settings, save_settings, get_translations, sync_subtypes_from_config
+from deploying_with_container.app.routes.dependencies import get_db, get_current_user_optional, current_admin, load_settings, save_settings, get_translations, sync_subtypes_from_config, serialize_product
 from deploying_with_container.app.security import verify_password, hash_password, create_reset_token, verify_reset_token, send_reset_email
 from starlette.middleware.sessions import SessionMiddleware
 from fastapi.middleware.cors import CORSMiddleware
@@ -25,7 +25,7 @@ from passlib.hash import bcrypt
 from sqlalchemy.orm import joinedload
 from PIL import Image
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Optional, Union
 from uuid import uuid4
 import stripe
 from sqlalchemy.sql import or_
@@ -129,9 +129,11 @@ async def update_settings(
         theme: str = Form(...),
         product_style: str = Form(...),
         primary_color: str = Form(...),
+        header_color: str = Form(...),
+        bottom_color: str = Form(...),
         font: str = Form(...),
         logo: UploadFile = File(None),
-        banner_image: UploadFile = File(None),
+        banner_images: List[UploadFile] = File(None),
         fon_image: UploadFile = File(None),
 
         contact_email: str = Form(None),
@@ -147,12 +149,16 @@ async def update_settings(
         product_subtypes_raw: str = Form(""),
         language: str = Form(...),
         currency: str = Form(...),
-        about_us: str = Form(...)
+        about_us: str = Form(...),
+        request: Request = None
 ):
+
     settings = load_settings()
     settings["theme"] = theme
     settings["product_style"] = product_style
     settings["primary_color"] = primary_color
+    settings["header_color"] = header_color
+    settings["bottom_color"] = bottom_color
     settings["font"] = font
 
     if logo and logo.filename:
@@ -162,20 +168,30 @@ async def update_settings(
         with open(logo_path, "wb") as buffer:
             buffer.write(await logo.read())
         settings["logo"] = f"/static/images/{logo.filename}"
+    print("banner_images:", banner_images)
+    for b in banner_images or []:
+        print("banner:", b.filename)
+    new_banner_files = []
 
-    if banner_image and banner_image.filename:
+    if banner_images:
         os.makedirs(IMAGE_DIR, exist_ok=True)
+        for banner in banner_images:
+            if banner and banner.filename:
+                ext = banner.filename.split('.')[-1]
+                new_filename = f"{uuid4().hex[:8]}.{ext}"  # генерируем уникальное имя
+                banner_path = os.path.join(IMAGE_DIR, new_filename)
+                with open(banner_path, "wb") as buffer:
+                    buffer.write(await banner.read())
+                new_banner_files.append(new_filename)
 
-        banner_path = os.path.join(IMAGE_DIR, banner_image.filename)
-        with open(banner_path, "wb") as buffer:
-            buffer.write(await banner_image.read())
-        settings["banner_image"] = f"/static/images/{banner_image.filename}"
 
     if fon_image and fon_image.filename:
+        os.makedirs(IMAGE_DIR, exist_ok=True)
         settings["fon_image"] = await save_and_resize(fon_image, fon_image.filename)
     # else:
     #     settings["fon_image"] = []
-
+    if new_banner_files:
+        settings["banner_images"] = new_banner_files
     settings["contact_email"] = contact_email
     settings["contact_phone"] = contact_phone
     settings["contact_address"] = contact_address
@@ -189,6 +205,49 @@ async def update_settings(
     settings["language"] = language
     settings["currency"] = currency
     settings["about_us"] = about_us
+
+    form = await request.form()
+    delivery_zones = []
+    idx = 0
+    while f"zone_name_{idx}" in form:
+        zone_name = form.get(f"zone_name_{idx}")
+        zone_time = form.get(f"zone_time_{idx}")
+        zone_cost = form.get(f"zone_cost_{idx}")
+        if zone_name and zone_time and zone_cost:
+            delivery_zones.append({
+                "zone": zone_name,
+                "time": zone_time,
+                "cost": zone_cost
+            })
+        idx += 1
+
+    settings["delivery_zones"] = delivery_zones
+
+    promotions = settings.get("promotions", [])
+    new_promotions = []
+    idx = 0
+    while f"promo_title_{idx}" in form:
+        title = form.get(f"promo_title_{idx}")
+        description = form.get(f"promo_description_{idx}")
+        image_file = form.get(f"promo_image_{idx}")
+
+        old_image = promotions[idx]["image"] if idx < len(promotions) else ""
+        image_path = old_image
+        if image_file and hasattr(image_file, "filename") and image_file.filename:
+            os.makedirs(IMAGE_DIR, exist_ok=True)
+            image_path = os.path.join(IMAGE_DIR, image_file.filename)
+            with open(image_path, "wb") as f:
+                f.write(await image_file.read())
+            image_path = f"/static/images/{image_file.filename}"
+
+        new_promotions.append({
+                "title": title,
+                "description": description,
+                "image": image_path or ""
+            })
+        idx += 1
+
+    settings["promotions"] = new_promotions
 
     save_settings(settings)
     return RedirectResponse("/", status_code=303)
@@ -220,25 +279,6 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     )
 
 
-def serialize_product(p):
-    return {
-        "info": {
-            "name": p.name or "",
-            "price": p.price or 0,
-            "size": p.size or "",
-            "stock": p.stock or 0,
-            "description": p.description or ""
-        },
-        "reviews": [
-            {
-                "author_name": r.user.username if r.user else "Anonymous",
-                "rating": r.rating or 0,
-                "comment": r.comment or "",
-                "media_path": r.media_path or ""
-            }
-            for r in p.reviews
-        ]
-    }
 
 @app.get("/", response_class=HTMLResponse)
 def homepage(
@@ -307,7 +347,7 @@ def homepage(
 
     logged_out = request.query_params.get("logged_out")
     settings = load_settings()
-    language = settings.get("language", "ru")
+    language = settings.get("language", "en")
     translations = get_translations(language)
     return templates.TemplateResponse("home.html", {
         "reviews_data_json": json.dumps(reviews_data, ensure_ascii=False),
