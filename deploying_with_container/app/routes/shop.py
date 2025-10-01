@@ -570,6 +570,7 @@ def favorites_html(request: Request, db: Session = Depends(get_db), user=Depends
 
     favorites = db.query(Favorite).filter_by(user_id=user.id).all()
     settings = load_settings()
+    promotions = settings.get("promotions", [])
     language = settings.get("language", "en")
     translations = get_translations(language)
     return templates.TemplateResponse("favorites.html",
@@ -578,10 +579,18 @@ def favorites_html(request: Request, db: Session = Depends(get_db), user=Depends
             "favorites": favorites,
             "settings": settings,
             "user": user,
-            "translations": translations
+            "translations": translations,
+            "promotions": promotions
         }
                                       )
 
+@router.get("/favorite/count")
+async def favorite_count(request: Request, db: Session = Depends(get_db), user=Depends(get_current_user_optional)):
+    favorites = db.query(Favorite).filter_by(user_id=user.id).all()
+    settings = load_settings()
+    language = settings.get("language", "en")
+    translations = get_translations(language)
+    return JSONResponse({"count": len(favorites)})
 
 @router.post("/favorites/{product_id}")
 def add_to_favorites(product_id: int, db: Session = Depends(get_db), user=Depends(get_current_user_optional)):
@@ -674,3 +683,4 @@ async def show_promotions(request: Request, user=Depends(get_current_user_option
         "translations": translations,
         "user": user
     })
+

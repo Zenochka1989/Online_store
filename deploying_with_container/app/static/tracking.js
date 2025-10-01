@@ -270,7 +270,23 @@ try {
 }
 
 
-document.addEventListener("DOMContentLoaded", updateCartCount);
+//async function updateFavoriteCount() {
+//  try {
+//    const response = await fetch("/favorites/count");
+//    const data = await response.json();
+//    const el = document.getElementById("global-favorite-count");
+//    if (data.count > 0) {
+//      el.textContent = data.count;
+//      el.style.display = 'inline-block';
+//    } else {
+//      el.style.display = 'none';
+//    }
+//  } catch (err) {
+//    console.error("Ошибка получения количества избранных:", err);
+//  }
+//}
+
+
 
 
 
@@ -377,6 +393,11 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 });
 
+
+document.addEventListener("DOMContentLoaded", () => {
+  updateCartCount();
+  updateFavoriteCount();
+});
 
 document.addEventListener("DOMContentLoaded", () => {
 console.log("Script loaded")

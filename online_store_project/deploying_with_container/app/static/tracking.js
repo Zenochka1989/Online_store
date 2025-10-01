@@ -283,7 +283,28 @@ try {
 }
 
 
-document.addEventListener("DOMContentLoaded", updateCartCount);
+async function updateFavoriteCount() {
+    try {
+      const response = await fetch("/favorites/count");
+      const data = await response.json();
+      const el = document.getElementById("global-favorite-count");
+      if (!el) return;
+
+      if (data.count > 0) {
+        el.textContent = data.count;
+        el.style.display = 'inline-block';
+      } else {
+        el.style.display = 'none';
+      }
+    } catch (err) {
+      console.error("Ошибка получения избранных:", err);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    updateCartCount();
+    updateFavoriteCount();
+  });
 
 
 
@@ -292,22 +313,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const globalCounter = document.getElementById('global-favorite-count');
 
-  function updateFavoriteCount() {
-
-    const activeFavoritesCount = document.querySelectorAll('.favorite-btn i.favorite-active').length;
-
-    if (!globalCounter) return;
-
-    if (activeFavoritesCount > 0) {
-      globalCounter.textContent = activeFavoritesCount;
-      globalCounter.style.display = 'inline-block';
-    } else {
-      globalCounter.style.display = 'none';
-    }
-  }
-
-  updateFavoriteCount();
-  updateCartCount()
+//  function updateFavoriteCount() {
+//
+//    const activeFavoritesCount = document.querySelectorAll('.favorite-btn i.favorite-active').length;
+//
+//    if (!globalCounter) return;
+//
+//    if (activeFavoritesCount > 0) {
+//      globalCounter.textContent = activeFavoritesCount;
+//      globalCounter.style.display = 'inline-block';
+//    } else {
+//      globalCounter.style.display = 'none';
+//    }
+//  }
+//
+//  updateFavoriteCount();
+//  updateCartCount()
 
   const productsBlock = document.getElementById("products");
   if (!productsBlock) {

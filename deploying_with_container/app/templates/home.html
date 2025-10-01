@@ -307,7 +307,6 @@
 </head>
 
 {% extends "base.html" %}
-
 {% block content %}
 
    <div class="product" style="background-image: url('{{ settings.fon_image }}'); background-size: cover; background-repeat: no-repeat; background-position: center; margin: 0; box-sizing: border-box;">
@@ -346,20 +345,6 @@
                         <p><em>{{ translations.no_products_found }}.</em></p>
                       {% endif %}
                       <div class="content-wrapper" style="padding: 0 20px; box-sizing: border-box; width: 100%;">
-
-<!--                        <form class="search-form" action="/catalog" method="get">-->
-<!--                          <div class="search-input-wrapper">-->
-<!--                            <input-->
-<!--                              type="text"-->
-<!--                              name="search"-->
-<!--                              placeholder="{{ translations.search_by_name_and_description }}..."-->
-<!--                              value="{{ search if search }}"-->
-<!--                            >-->
-<!--                            <button type="submit" class="search-btn" aria-label="Search">-->
-<!--                              <i class="fas fa-search"></i>-->
-<!--                            </button>-->
-<!--                          </div>-->
-<!--                        </form>-->
 
                         <button class="open-sidebar-btn" onclick="toggleSidebar()">
                           <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24">

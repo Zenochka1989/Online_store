@@ -48,13 +48,33 @@
     </div>
 </div>
 
-<div class="buttons-bottom mt-4" style="display: flex; margin-bottom: 40px; margin-right: 20px; justify-content: center; gap: 10px; background-color: rgba(245, 245, 220, 0.2);">
-    <a href="/" style="margin-bottom: 40px; display: inline-block; color: CanvasText; text-decoration: underline;" title="{{ translations.home }}">
-      <i class="fas fa-house"></i>
-    </a>
-    <a href="/logout" style="margin-bottom: 40px; display: inline-block; color: CanvasText; text-decoration: underline;" class="ms-3" title="{{ translations.logout }}">
-      <i class="fas fa-sign-out-alt"></i>
-    </a>
+<div class="buttons-bottom mt-4" style="width: 100%;
+    min-height: 100px;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--bottom-color);
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;">
+  <footer>
+    <div class="social-links" style="display: flex; gap: 5px; margin-top: -40px;">
+      <a style="color: var(--primary-color); border: none;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
+      <a style="color: var(--primary-color); border: none;" href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
+      <a style="color: var(--primary-color); border: none;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
+      <a style="color: var(--primary-color); border: none;" href="https://facebook.com/your_account" target="_blank"><i class="fab fa-facebook fa-lg"></i></a>
+    </div>
+  </footer>
+    <div class="action-links" style="margin-left: 15px; color: var(--primary-color); text-decoration: underline;">
+      <a href="/" title="{{ translations.home }}">
+        <i class="fas fa-house"></i>
+      </a>
+      <a href="/logout" title="{{ translations.logout }}">
+        <i class="fas fa-sign-out-alt"></i>
+      </a>
+    </div>
 </div>
+
 {% endblock %}
 </html>
