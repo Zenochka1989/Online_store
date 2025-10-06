@@ -738,11 +738,13 @@ async def get_products(
 @app.get("/profile")
 def set_profile(request: Request, user: User = Depends(get_current_user_optional)):
     settings = load_settings()
+    promotions = settings.get("promotions", [])
     language = settings.get("language", "en")
     translations = get_translations(language)
     return templates.TemplateResponse("profile.html", {
         "request": request,
         "settings": settings,
+        "promotions": promotions,
         "user": user,
         "translations": translations
     })

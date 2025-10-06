@@ -66,17 +66,6 @@
             font-size: 18px;
         }
 
-        a {
-            display: block;
-            text-align: center;
-            margin-top: 20px;
-            color: #007BFF;
-            text-decoration: none;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
 
         .total-summary {
           width: fit-content;
@@ -174,7 +163,7 @@
       overflow-x: visible;
       display: flex;
       ">
-    <div style="width: 100%; margin-top: 60px;">
+    <div style="width: 100%; margin-top: 50px;">
         <h2 style="text-align: center; color: var(--primary-color);">{{ translations.cart }}</h2>
     </div>
     {% if cart_items %}
@@ -272,18 +261,18 @@
         padding: 0;
         box-sizing: border-box;">
           <footer>
-            <div class="social-links" style="display: flex; gap: 5px; margin-top: -40px;">
+            <div class="social-links" style="display: flex; gap: 15px; margin-top: 10px; margin-left: 15px;">
               <a style="color: var(--primary-color); border: none;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
               <a style="color: var(--primary-color); border: none;" href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
               <a style="color: var(--primary-color); border: none;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
               <a style="color: var(--primary-color); border: none;" href="https://facebook.com/your_account" target="_blank"><i class="fab fa-facebook fa-lg"></i></a>
             </div>
           </footer>
-        <div class="action-links" style="margin-bottom: 40px; gap: 2px; color: var(--primary-color); text-decoration: underline; display: flex; align-items: center; flex-direction: row;">
-          <a href="/" title="{{ translations.home }}">
+        <div class="action-links" style="margin-right: 15px; gap: 15px; display: flex; align-items: center; flex-direction: row;">
+          <a href="/" title="{{ translations.home }}" style="color: var(--primary-color);">
             <i class="fas fa-house"></i>
           </a>
-          <a href="/logout" title="{{ translations.logout }}">
+          <a href="/logout" title="{{ translations.logout }}" style="color: var(--primary-color);">
             <i class="fas fa-sign-out-alt"></i>
           </a>
         </div>

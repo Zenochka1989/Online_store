@@ -62,30 +62,6 @@
       border-radius: 12px;
     }
 
-    .social-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap:  5px;
-      justify-content: center;
-      margin-top: 20px;
-    }
-
-    .social-links a {
-      padding: 4px 8px;
-      border: 2px solid #007bff;
-      border-radius: 10px;
-      text-decoration: none;
-      color: #EEDFCC;
-      font-weight: bold;
-      transition: all 0.3s ease;
-    }
-
-    .social-links a:hover {
-      background-color: #EEDFCC;
-      border: 1px solid currentColor;
-      border-radius: 6px;
-    }
-
     @media (max-width: 600px) {
       .contact-item {
         flex-direction: column;
@@ -257,18 +233,18 @@
     padding: 0;
     box-sizing: border-box;">
       <footer>
-        <div class="social-links" style="display: flex; gap: 5px; margin-top: -40px;">
-          <a style="color: var(--primary-color); border: none;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
-          <a style="color: var(--primary-color); border: none;" href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
-          <a style="color: var(--primary-color); border: none;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
-          <a style="color: var(--primary-color); border: none;" href="https://facebook.com/your_account" target="_blank"><i class="fab fa-facebook fa-lg"></i></a>
+        <div class="social-links" style="display: flex; gap: 15px; margin-top: 10px; margin-left: 15px; color: var(--primary-color);">
+          <a href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
+          <a href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
+          <a href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
+          <a href="https://facebook.com/your_account" target="_blank"><i class="fab fa-facebook fa-lg"></i></a>
         </div>
       </footer>
-    <div class="action-links" style="margin-left: 15px; color: var(--primary-color); text-decoration: underline;">
-      <a href="/" title="{{ translations.home }}">
+    <div class="action-links" style="margin-right: 15px; color: var(--primary-color); display: flex; flex-direction: row; gap: 15px;">
+      <a href="/" title="{{ translations.home }}" style="color: var(--primary-color);">
         <i class="fas fa-house"></i>
       </a>
-      <a href="/logout" title="{{ translations.logout }}">
+      <a href="/logout" title="{{ translations.logout }}" style="color: var(--primary-color);">
         <i class="fas fa-sign-out-alt"></i>
       </a>
     </div>

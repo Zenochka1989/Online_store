@@ -8,7 +8,7 @@
   <script src="/static/tracking.js?v=20250734" defer></script>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans&family=Montserrat&family=Rubik&family=Lato&family=PT+Sans&family=Nunito&family=Ubuntu&family=Poppins&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="/static/style.css?v=4.4">
+  <link rel="stylesheet" href="/static/style.css?v=4.8">
   <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=4.4">
   <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=5.1">
   <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
@@ -72,24 +72,6 @@
       overflow-x: visible;
     }
 
-
-    nav ul li a {
-      color: #EEDFCC;
-      transition: background-color 0.3s ease, color 0.3s ease;
-      display: flex;
-      flex-wrap: wrap;
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      gap: 15px;
-      border: none;
-    }
-    nav ul li a:hover,
-    nav ul li a:focus {
-      background-color: #EEDFCC;
-      color: inherit;
-    }
-
     .banner-section {
       width: 100%;
       overflow: visible;
@@ -109,7 +91,7 @@
       cursor: pointer;
       color: black;
       position: absolute;
-      top: 15.5%;
+      top: 15%;
       right: -15px;
       z-index: 1001;
     }
@@ -122,28 +104,34 @@
     }
 
     .burger:hover svg {
-      color: #000;
+      color: #fff;
     }
 
     .bar {
-      display: block;
+      display: flex;
       flex-direction: column;
       justify-content: center;
       position: fixed;
-      top: -100%;
-      left: 0;
-      width: 100%;
-      height: auto;
+      top: 0;
+      left: -150px;
+      width: 150px;
+      height: 100%;
       background-color: #fff;
       box-shadow: 2px 0 5px rgba(0,0,0,0.2);
       transition: left 0.3s ease-in-out;
       z-index: 1000;
     }
 
+    .bar.active {
+      left: 0;
+    }
+
     .bar ul {
+      display: flex;
+      flex-direction: column;
       gap: 20px;
       list-style: none;
-      padding: 0;
+      padding: 20px;
       margin: 0;
     }
 
@@ -153,14 +141,15 @@
 
     .bar a {
       display: block;
-      margin-top: -80px;
-      color: var(--primary-color);
+      color: black;
       text-decoration: underline;
       font-weight: 500;
+      padding: 20px 0;
+      transition: color 0.3s ease;
     }
 
-    .bar.active {
-      top: 0;
+    .bar a:hover {
+      color: #EEDFCC;
     }
 
     @media (max-width: 480px) {
@@ -186,9 +175,6 @@
     }
   }
 
-  .nav-icon-links li {
-    min-width: 40px;
-  }
 
   .favorite-global-count {
       background: red;
@@ -205,29 +191,6 @@
       user-select: none;
       display: none;
       box-shadow: 0 0 5px rgba(0,0,0,0.3);
-    }
-
-    .favorite-form {
-      position: relative;
-    }
-
-    .favorite-btn {
-      background: transparent;
-      border: none;
-      cursor: pointer;
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      font-size: 20px;
-      z-index: 10;
-    }
-
-    .favorite-active {
-      color: red;
-    }
-
-    .favorite-inactive {
-      color: gray;
     }
 
   </style>
@@ -566,6 +529,7 @@
     height: 120px;
     box-sizing: border-box;
     align-items: center;
+    justify-content: center;
     margin-top: 0px;
 ">
 
@@ -575,20 +539,25 @@
       padding-left: 5px;
       display: flex;
       align-items: center;
+      justify-content: center;
       justify-content: space-between;
       gap: 10px;
   ">
-    <div class="header-left" style="display:flex; flex-direction:column; align-items:flex-start;">
+    <div class="header-left" style="flex: 0 0 auto; display:flex; flex-direction:column; align-items:flex-start; margin-top: 50px; margin-left: 10px;">
       <a href="/">
         <img src="{{ settings.logo }}" alt="Logo" style="width:70px; height:auto; margin-bottom:5px;">
-        <h1 style="color: var(--primary-color); font-size:0.7rem; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top: -10px;">
+        <h1 style="color: var(--primary-color); font-size:0.7rem; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top: -5px;">
           {{ settings.company }}
         </h1>
       </a>
     </div>
 
 
-    <div class="header-center">
+    <div class="header-center" style="
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 5px;">
       <form class="search-form" action="/catalog" method="get">
         <div class="search-input-wrapper">
           <input
@@ -601,16 +570,21 @@
     </div>
 
 
-    <div class="header-right" style="justify-content: flex-end;
-                                    gap: 10px;
+    <div class="header-right" style="
+                                    flex: 0 0 auto;
+                                    justify-content: center;
+                                    gap: 1px;
                                     display: flex;
-                                    align-items: center;
+                                    flex-direction: column;
                                     flex-wrap: wrap;
+                                    align-items: center;
+                                    margin-right: 20px;
+                                    margin-top: 50px;
                                     ">
               <nav>
                 <ul class="nav-icon-links" style="
                 display: flex;
-                gap: 10px;
+                gap: 30px;
                 padding: 0;
                 margin: 0;
                 list-style: none;
@@ -619,7 +593,7 @@
               ">
                 <li style="position: relative;">
                   <a href="/favorites" style="position: relative;">
-                    <i class="fas fa-heart" style="font-size: 15px; vertical-align: middle; color: var(--primary-color);"></i>
+                    <i class="fas fa-heart"></i>
                     <button
                       id="global-favorite-count"
                       class="favorite-global-count"
@@ -631,13 +605,13 @@
                           background: red;
                           color: white;
                           border-radius: 50%;
-                          width: 18px;
-                          height: 18px;
-                          font-size: 12px;
+                          width: 15px;
+                          height: 15px;
+                          font-size: 10px;
                           border: none;
                           pointer-events: none;
                           padding: 0;
-                          line-height: 18px;
+                          line-height: 14px;
                           text-align: center;
                           font-weight: bold;
                           pointer-events: none;
@@ -650,7 +624,7 @@
                 </li>
                 <li style="position: relative;">
                     <a href="/cart" style="position: relative;">
-                        <i class="fas fa-shopping-cart" style="font-size: 15px; vertical-align: middle; color: var(--primary-color);"></i>
+                        <i class="fas fa-shopping-cart"></i>
                           <button
                             id="global-cart-count"
                             class="cart-global-count"
@@ -662,13 +636,13 @@
                                 background: red;
                                 color: white;
                                 border-radius: 50%;
-                                width: 18px;
-                                height: 18px;
-                                font-size: 12px;
+                                width: 15px;
+                                height: 15px;
+                                font-size: 10px;
                                 border: none;
                                 pointer-events: none;
                                 padding: 0;
-                                line-height: 18px;
+                                line-height: 14px;
                                 text-align: center;
                                 font-weight: bold;
                                 flex-wrap: wrap;
@@ -678,10 +652,28 @@
                           ></button>
                     </a>
                 </li>
-                <li><a href="/contact"><i class="fas fa-envelope" style="font-size: 15px; vertical-align: middle; color: var(--primary-color); flex-wrap: wrap;"></i></a></li>
-                <li><a href="/profile"><i class="fas fa-user" style="font-size: 15px; vertical-align: middle; color: var(--primary-color); flex-wrap: wrap;"></i></a></li>
+                <li><a href="/contact"><i class="fas fa-envelope"></i></a></li>
+                <li><a href="/profile"><i class="fas fa-user"></i></a></li>
               </ul>
             </nav>
+
+
+              <a href="tel:{{ settings.contact_phone }}">
+                <span id="contact_phone" style="
+                          display: flex;
+                          width: 80px;
+                          margin-top: 10px;
+                          box-sizing: border-box;
+                          align-items: center;
+                          gap: 15px;
+                          font-size: 15px;
+                          border: none;
+                          border-radius: 10px;">
+                  <i class="fas fa-phone-alt phone-icon"></i>
+                  {{ settings.contact_phone or '' }}
+                </span>
+              </a>
+
 
 
             <button style="color: var(--primary-color);" class="burger" id="burger-btn">
@@ -693,79 +685,19 @@
             </button>
             <nav class="bar" id="bar">
               <ul>
-                <li><a style="margin-top: -5px;" href="/catalog">{{ translations.catalog }}</a></li>
-                <li><a style="margin-top: -5px;" href="/cart">{{ translations.cart }}</a></li>
-                <li><a style="margin-top: -5px;" href="/contact">{{ translations.contact_us }}</a></li>
-                <li><a style="margin-top: -5px;" href="/register">{{ translations.register }}</a></li>
-                <li><a style="margin-top: -5px;" href="/login">{{ translations.login }}</a></li>
+                <li><a href="/catalog">{{ translations.catalog }}</a></li>
+                <li><a href="/cart">{{ translations.cart }}</a></li>
+                <li><a href="/contact">{{ translations.contact_us }}</a></li>
+                <li><a href="/register">{{ translations.register }}</a></li>
+                <li><a href="/login">{{ translations.login }}</a></li>
+                <li><a href="/delivery">Delivery</a></li>
+                <li><a href="/promotions">Promotions</a></li>
               </ul>
             </nav>
 
     </div>
   </div>
   </header>
-
-<!--  <button style="color: var(&#45;&#45;primary-color);" class="burger" id="burger-btn">-->
-<!--    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="28" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24">-->
-<!--      <circle cx="10" cy="5" r="2"/>-->
-<!--      <circle cx="10" cy="12" r="2"/>-->
-<!--      <circle cx="10" cy="19" r="2"/>-->
-<!--    </svg>-->
-<!--  </button>-->
-<!--  <nav class="bar" id="bar">-->
-<!--    <ul>-->
-<!--      <li><a style="-->
-<!--                  color: rgba(0, 0, 0, 1);-->
-<!--                  text-decoration: underline;-->
-<!--                  display: block;-->
-<!--                  padding: 10px 40px;-->
-<!--                  border: none;-->
-<!--                  border-radius: none;-->
-<!--                  margin-top: 80px;-->
-<!--                   "-->
-<!--             href="/catalog">{{ translations.catalog }}</a></li>-->
-<!--      <li><a style="-->
-<!--                  color: rgba(0, 0, 0, 1);-->
-<!--                  text-decoration: underline;-->
-<!--                  display: block;-->
-<!--                  padding: 10px 40px;-->
-<!--                  border: none;-->
-<!--                  border-radius: none;-->
-<!--                  margin-top: 80px;-->
-<!--                   "-->
-<!--              href="/cart">{{ translations.cart }}</a></li>-->
-<!--      <li><a style="-->
-<!--                  color: rgba(0, 0, 0, 1);-->
-<!--                  text-decoration: underline;-->
-<!--                  display: block;-->
-<!--                  padding: 10px 40px;-->
-<!--                  border: none;-->
-<!--                  border-radius: none;-->
-<!--                  margin-top: 80px;-->
-<!--                   "-->
-<!--              href="/contact">{{ translations.contact_us }}</a></li>-->
-<!--      <li><a style="-->
-<!--                  color: rgba(0, 0, 0, 1);-->
-<!--                  text-decoration: underline;-->
-<!--                  display: block;-->
-<!--                  padding: 10px 40px;-->
-<!--                  border: none;-->
-<!--                  border-radius: none;-->
-<!--                  margin-top: 80px;-->
-<!--                   "-->
-<!--              href="/register">{{ translations.register }}</a></li>-->
-<!--      <li><a style="-->
-<!--                  color: rgba(0, 0, 0, 8);-->
-<!--                  text-decoration: underline;-->
-<!--                  display: block;-->
-<!--                  padding: 10px 40px;-->
-<!--                  border: none;-->
-<!--                  border-radius: none;-->
-<!--                  margin-top: 80px;-->
-<!--                   "-->
-<!--              href="/login">{{ translations.login }}</a></li>-->
-<!--    </ul>-->
-<!--  </nav>-->
 
   <script>
     document.getElementById('burger-btn').addEventListener('click', function () {
@@ -781,25 +713,26 @@
 
 
   <nav class="main-nav" style="
+    width: 100%;
     display: flex;
     justify-content: center;
-    gap: 30px;
+    gap: 20px;
     padding: 0;
     margin: 0;
     align-items: center;
-    height: 30px;
+    height: 20px;
     box-sizing: border-box;
-    margin-top: -40px;
+    margin-top: -20px;
     border: none;
     outline: none;
   ">
-    <a href="/catalog" style="color: var(--primary-color); text-decoration: none;">{{ translations.catalog }}</a>
-    <a href="/cart" style="color: var(--primary-color); text-decoration: none;">{{ translations.cart }}</a>
-    <a href="/contact" style="color: var(--primary-color); text-decoration: none;">{{ translations.contact_us }}</a>
-    <a href="/register" style="color: var(--primary-color); text-decoration: none;">{{ translations.register }}</a>
-    <a href="/login" style="color: var(--primary-color); text-decoration: none;">{{ translations.login }}</a>
-    <a href="/delivery" style="color: var(--primary-color); text-decoration: none;">{{ translations.delivery }}</a>
-    <a href="/promotions" style="color: var(--primary-color); text-decoration: none;">{{ translations.promotions }}</a>
+    <a href="/catalog">{{ translations.catalog }}</a>
+    <a href="/cart">{{ translations.cart }}</a>
+    <a href="/contact">{{ translations.contact_us }}</a>
+    <a href="/register">{{ translations.register }}</a>
+    <a href="/login">{{ translations.login }}</a>
+    <a href="/delivery">Delivery</a>
+    <a href="/promotions">Promotions</a>
   </nav>
 
   {% block content %}{% endblock %}

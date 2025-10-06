@@ -32,28 +32,66 @@
   </style>
 </head>
 {% extends "base.html" %}
-
 {% block content %}
-  <div class="auth-links" style="
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  margin-top: 300px;
-  gap: 20px;
-  z-index: 9999;
-  color: var(--primary-color);
-  font-weight: 500;
-  ">
-    <a href="/login" style="color: var(--primary-color);">🗝️{{ translations.login }}</a>
-    <a href="/register" style="color: var(--primary-color);">🧑‍💻{{ translations.register }}</a>
-  </div>
+<body style="margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      box-sizing: border-box;
+      font-family: var(--font-family);
+      color: var(--theme);
+      overflow-x: visible;
+      display: flex;
+      ">
 
-    <div class="buttons-bottom mt-4" style="background-color: rgba(245, 245, 220, 0.2); margin-bottom: 200px;">
-      <a href="/" style="margin-top: 5px; display: flex; justify-content: center; color: CanvasText; text-decoration: underline;" class="ms-3" title="{{ translations.home }}">
-        <i class="fas fa-house"></i>
-      </a>
-    </div>
+  <div class="promotions-wrapper" style="
+      width: calc(100% - 80px);
+      margin: 0 40px;
+      min-width: 500px;
+      height: auto;
+      overflow: hidden;
+      position: relative;
+      box-sizing: border-box;
+      background-color: #fff8f5;
+      border: 2px solid #ff6f61;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  ">
+      <div class="promotions-container" style="
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 20px;
+            width: 100%;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            scroll-snap-type: x mandatory;
+      ">
+          {% for promo in promotions %}
+              <div class="promo-card" style="
+                      flex: 0 0 100%;
+                      max-width: 100%;
+                      border-radius: 10px;
+                      overflow: hidden;
+                      text-align: center;
+                      background-color: #ffffff;
+                      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                      transition: transform 0.3s, box-shadow 0.3s;
+                      scroll-snap-align: start;
+                  " onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 6px 15px rgba(0,0,0,0.2)';"
+                     onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.1)';">
+
+                  {% if promo.image %}
+                      <img src="{{ promo.image }}" alt="{{ promo.title }}" style="width:100%; height:300px; border-radius:5px; object-fit:cover;">
+                  {% endif %}
+                  <h3 style="margin: 10px 0;">{{ promo.title }}</h3>
+                  <p style="padding: 0 10px 10px 10px;">{{ promo.description }}</p>
+              </div>
+          {% else %}
+              <p>Акции пока отсутствуют.</p>
+          {% endfor %}
+      </div>
+  </div>
 
   {% if user %}
     <div class="profile-links">
@@ -78,6 +116,35 @@
 
       </div>
 
+    <div class="buttons-bottom mt-4" style="width: 100%;
+        height: 100px;
+        position: relative;
+        bottom: 0;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: var(--bottom-color);
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;">
+          <footer>
+            <div class="social-links" style="display: flex; gap: 15px; margin-top: 10px; margin-left: 15px;">
+              <a style="color: var(--primary-color); border: none;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
+              <a style="color: var(--primary-color); border: none;" href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
+              <a style="color: var(--primary-color); border: none;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
+              <a style="color: var(--primary-color); border: none;" href="https://facebook.com/your_account" target="_blank"><i class="fab fa-facebook fa-lg"></i></a>
+            </div>
+          </footer>
+        <div class="action-links" style="margin-right: 15px; gap: 15px; display: flex; align-items: center; flex-direction: row;">
+          <a href="/" title="{{ translations.home }}" style="color: var(--primary-color);">
+            <i class="fas fa-house"></i>
+          </a>
+          <a href="/register" style="color: var(&#45;&#45;primary-color);">🧑‍💻</a>
+        </div>
+    </div>
   {% endif %}
+
+</body>
 {% endblock %}
 </html>

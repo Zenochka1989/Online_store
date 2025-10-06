@@ -40,15 +40,19 @@
         color: #2c3e50;
     }
 
-    map {
-      width: calc(100% - 80px);
-      margin: 0 40px;
-      margin-bottom: 60px;
-      display: block;
-      height: 400px;
-      border: none;
-      border-radius: 12px;
+    .phone-icon {
+      animation: ring 1s infinite;
     }
+
+    @keyframes ring {
+      0% { transform: rotate(0deg); }
+      20% { transform: rotate(15deg); }
+      40% { transform: rotate(-15deg); }
+      60% { transform: rotate(10deg); }
+      80% { transform: rotate(-10deg); }
+      100% { transform: rotate(0deg); }
+    }
+
   </style>
 </head>
 {% extends "base.html" %}
@@ -67,13 +71,53 @@
 <div style="width: 100%; display: flex; justify-content: center; align-items: center;">
     <h2 style="text-align: center; margin-bottom: 20px;">Условия доставки</h2>
 </div>
-<iframe
-    class="map"
-    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2624.999253238522!2d2.292292615674927!3d48.85837307928705!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47e66f10df3e0f7f%3A0x4218f6c1a9e2d1d3!2z0J_RgNC40LLQtdGCLCDQkNC-0YHQvy4uLg!5e0!3m2!1sru!2sru&hl=en"
-    allowfullscreen=""
-    loading="lazy"
-    referrerpolicy="no-referrer-when-downgrade">
-</iframe>
+<div style="
+      width: calc(100% - 120px);
+      margin: 0 60px;
+      padding: 20px;
+      margin-top: 50px;
+      height: auto;
+      background-color: rgba(245, 245, 220, 0.1);
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      border: 0.5px solid;
+">
+    <iframe style="
+          width: 100%;
+          margin-bottom: 60px;
+          display: block;
+          height: 400px;
+          border: none;
+          border-radius: 12px;
+    "
+        class="map"
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2624.999253238522!2d2.292292615674927!3d48.85837307928705!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47e66f10df3e0f7f%3A0x4218f6c1a9e2d1d3!2z0J_RgNC40LLQtdGCLCDQkNC-0YHQvy4uLg!5e0!3m2!1sru!2sru&hl=en"
+        allowfullscreen=""
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade">
+    </iframe>
+    <strong>{{ translations.phone }}:</strong>
+      <a style="color: var(--primary-color);" href="tel:{{ settings.contact_phone }}">
+        <p id="contact_phone" style="
+                  display: block;
+                  width: calc(100% - 10px);
+                  box-sizing: border-box;
+                  margin: 0 5px;
+                  margin-top: 10px;
+                  align-items: center;
+                  gap: 10px;
+                  font-size: 25px;
+                  padding: 10px 15px;
+                  border: none;
+                  border-radius: 10px;
+                  transition: all 0.3s ease;
+                  color: var(--primary-color);
+                  background-color: rgba(64, 224, 208, 0.05);">
+          <i class="fas fa-phone-alt phone-icon"></i>
+          {{ settings.contact_phone or '' }}
+        </p>
+      </a>
+</div>
 <div class="delivery-container" style="display: flex; flex-wrap: wrap; gap: 20px; justify-content: center;">
 
     {% for zone in settings.delivery_zones or [] %}
@@ -93,7 +137,9 @@
 </div>
 
 <div class="buttons-bottom mt-4" style="width: 100%;
-    min-height: 100px;
+    height: 100px;
+    position: relative;
+    bottom: 0;
     width: 100%;
     display: flex;
     justify-content: space-between;
@@ -102,19 +148,19 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;">
-  <footer>
-    <div class="social-links" style="display: flex; gap: 5px; margin-top: -40px;">
-      <a style="color: var(--primary-color); border: none;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
-      <a style="color: var(--primary-color); border: none;" href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
-      <a style="color: var(--primary-color); border: none;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
-      <a style="color: var(--primary-color); border: none;" href="https://facebook.com/your_account" target="_blank"><i class="fab fa-facebook fa-lg"></i></a>
-    </div>
-  </footer>
-    <div class="action-links" style="margin-left: 15px; color: var(--primary-color); text-decoration: underline;">
-      <a href="/" title="{{ translations.home }}">
+      <footer>
+        <div class="social-links" style="display: flex; gap: 15px; margin-top: 10px; margin-left: 15px;">
+          <a style="color: var(--primary-color); border: none;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
+          <a style="color: var(--primary-color); border: none;" href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
+          <a style="color: var(--primary-color); border: none;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
+          <a style="color: var(--primary-color); border: none;" href="https://facebook.com/your_account" target="_blank"><i class="fab fa-facebook fa-lg"></i></a>
+        </div>
+      </footer>
+    <div class="action-links" style="margin-right: 15px; gap: 15px; display: flex; align-items: center; flex-direction: row;">
+      <a href="/" title="{{ translations.home }}" style="color: var(--primary-color);">
         <i class="fas fa-house"></i>
       </a>
-      <a href="/logout" title="{{ translations.logout }}">
+      <a href="/logout" title="{{ translations.logout }}" style="color: var(--primary-color);">
         <i class="fas fa-sign-out-alt"></i>
       </a>
     </div>

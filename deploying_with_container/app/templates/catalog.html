@@ -172,10 +172,6 @@
       padding-right: 20px;
     }
 
-    .social-links a:hover {
-      color: #EEDFCC;
-      transition: color 0.3s ease;
-    }
 
     .star-wrapper {
       position: relative;
@@ -298,8 +294,19 @@
   </style>
 </head>
 {% extends "base.html" %}
-
 {% block content %}
+<body style="margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      gap: 20px;
+      box-sizing: border-box;
+      font-family: var(--font-family);
+      color: var(--theme);
+      overflow-x: visible;
+      display: flex;
+      ">
 <button class="open-sidebar-btn" onclick="toggleSidebar()">&#128269;</button>
     <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
 
@@ -702,22 +709,22 @@
     padding: 0;
     box-sizing: border-box;">
       <footer>
-        <div class="social-links" style="display: flex; gap: 5px; margin-top: -40px;">
+        <div class="social-links" style="display: flex; gap: 15px; margin-top: 10px; margin-left: 15px;">
           <a style="color: var(--primary-color); border: none;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
           <a style="color: var(--primary-color); border: none;" href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
           <a style="color: var(--primary-color); border: none;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
           <a style="color: var(--primary-color); border: none;" href="https://facebook.com/your_account" target="_blank"><i class="fab fa-facebook fa-lg"></i></a>
         </div>
       </footer>
-    <div class="action-links" style="margin-left: 15px; color: var(--primary-color); text-decoration: underline;">
-      <a href="/" title="{{ translations.home }}">
+    <div class="action-links" style="margin-right: 15px; color: var(--primary-color);">
+      <a href="/" title="{{ translations.home }}" style="color: var(--primary-color); border: none; margin-right: 15px;">
         <i class="fas fa-house"></i>
       </a>
-      <a href="/logout" title="{{ translations.logout }}">
+      <a href="/logout" title="{{ translations.logout }}" style="color: var(--primary-color); border: none;">
         <i class="fas fa-sign-out-alt"></i>
       </a>
     </div>
 </div>
-
+</body>
 {% endblock %}
 </html>

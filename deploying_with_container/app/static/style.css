@@ -1,74 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Open+Sans:wght@400;600&display=swap');
 
-/*.filters-wrapper {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 20px;
-  padding: 10px 20px;
-  background-color: #f9f9f9;
-  border-radius: 8px;
-  margin-bottom: 10px;
-  justify-content: space-between;
-}
-
-.filters-wrapper form,
-.sort-container {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  justify-content: space-between;
-}
-
-.filters-wrapper form label {
-  margin-right: 5px;
-  color: #5C1A00 !important;
-}
-
-.filters-wrapper input[type="number"],
-.filters-wrapper select {
-  padding: 4px;
-  min-width: 100px;
-}
-
-.filters-wrapper button {
-  padding: 6px 12px;
-  background-color: #bc8f8f;
-  border: none;
-  color: white;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.filters-wrapper button:hover {
-  background-color: #a97c7c;
-}*/
-
-
-
 
 .product-options label select {
     color: #000 !important;
 }
-
-
-
-/*.head {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  gap: 15px;
-  background-size: cover;
-  background-position: center;
-  color: var(--text-color) !important;
-  /*background-color: var(--background-color) !important;*/
- /* min-height: 100vh;
-  backdrop-filter: blur(4px);
-  background-attachment: fixed;
-  /*background: linear-gradient(to right, #ffd6e8, #c4f0f0, #bde0fe);*/
-  /*animation: gradientShift 15s ease infinite;
-}*/
-
 
 .head h1 {
   font-family: 'Playfair Display', serif;
@@ -86,71 +21,6 @@
   color: #444;
   text-align: center;
 }
-
-
-.head a:not(.detail-btn) {
-  color: #EEDFCC;
-  background: rgba(0, 0, 0, 0.8);
-  border-radius: 10px;
-  text-decoration: none;
-  transition: background 0.1s ease;
-  margin-top: 50px;
-  gap: 5px;
-  background: transparent;
-  border: none;
-  padding: 10px 15px;
-}
-
-.head a:hover {
-  background-color: rgba(245, 245, 220, 0.5);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-}
-
-
-/*.head nav {
-  padding: 5px 10px;
-}
-
-.head nav ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  border: none;
-}
-
-.head nav li {
-  display: inline;
-  text-decoration: none;
-  white-space: nowrap;
-  color: #444;
-  font-weight: 600;
-  padding: 6px 12px;
-  border: none;
-  border-collapse: collapse;
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-.head nav ul li a:hover,
-.head nav ul li a:focus {
-  background-color: rgba(0, 0, 0, 0.3);
-  color: blue;
-  outline: none;
-}
-
-/*body::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 100%;
-  background: rgba(0, 0, 0, 0.1);
-  z-index: -1;
-}*/
 
 
 .buttons-bottom mt-4 {
@@ -322,33 +192,6 @@
   text-decoration: none;
 }
 
-/* style contact */
-.social-links {
-  display: flex;
-  gap: 5px;
-  flex-wrap: wrap;
-  align-items: flex-star;
-}
-
-.social-links a {
-  border: 2px solid #007bff;
-  border-radius: 8px;
-  text-decoration: none;
-  color: #007bff;
-  font-weight: bold;
-  transition: all 0.3s ease;
-  align-items: flex-star;
-  margin-top: -40px;
-}
-
-.social-links a:hover {
-  background-color: #007bff;
-  color: #fff;
-}
-
-
-
-
 .hidden {
 display: none;
 }
@@ -468,97 +311,6 @@ form.add-product-form button:hover {
 }
 
 
-
-.navbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 20px;
-  background-color: #fff;
-  flex-wrap: wrap;
-}
-
-.nav-text-links,
-.nav-icon-links {
-  display: flex;
-  gap: 10px;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  flex-wrap: wrap;
-}
-
-.nav-icon-links li {
-  min-width: 40px;
-}
-
-.nav-icon-links li i {
-  display: block;
-  font-size: 15px;
-  color: var(--primary-color);
-}
-
-.nav-text-links li a {
-  color: #EEDFCC;
-  text-decoration: none;
-  font-weight: 500;
-  font-size: 16px;
-  min-width: 40px;
-}
-}
-
-.nav-icon-links li a {
-  color: red !important;
-  font-size: 12px;
-  text-decoration: none;
-  padding: 8px;
-  min-width: 40px;
-}
-
-.nav-icon-links li a:hover,
-.nav-text-links li a:hover {
-  background-color: #EEDFCC;
-  border: 1px solid currentColor;
-  border-radius: 6px;
-}
-
-
-@media (max-width: 768px) {
-  .navbar {
-    align-items: stretch;
-  }
-
-  .nav-text-links,
-  .nav-icon-links {
-    justify-content: center;
-    flex-wrap: wrap;
-    margin-top: 10px;
-  }
-}
-
-
-.favorite-form {
-  position: absolute;
-  top: 20px;
-  right: 10px;
-}
-
-.favorite-btn {
-  position: absolute;
-  background: none;
-  border: none;
-  font-size: 22px;
-  cursor: pointer;
-  color: #ccc;
-  transition: color 0.2s;
-}
-
-.favorite-btn:hover {
-  color: red;
-}
-
-
-
 /* Search form */
 .search-form {
   position: relative;
@@ -592,33 +344,6 @@ form.add-product-form button:hover {
 
 .search-input-wrapper input[type="text"]::placeholder {
   color: #999;
-}
-/*
-.search-btn {
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 20%;
-  height: auto;
-  border-radius: 0 25px 25px 0;
-  border: none;
-  background-color: var(--primary-color, #4CAF50);
-  color: rgba(0, 0, 0, 0.5);
-  font-size: 16px;
-  cursor: pointer;
-}
-
-.search-btn:hover {
-  background-color: #45a049;
-  transform: scale(1.05);
-}*/
-
-.product-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 30px;
-  padding: 20px 0;
 }
 
 .small-card {
@@ -674,4 +399,58 @@ form.add-product-form button:hover {
 
 * {
   box-sizing: border-box;
+}
+
+
+a {
+  color: var(--primary-color);
+  text-decoration: none;
+}
+
+a:hover,
+a:focus {
+  color: #fff;
+  transition: color 0.3s ease;
+}
+
+.main-nav a:hover {
+    color: #fff;
+    transition: color 0.3s ease;
+}
+
+.social-links a:hover {
+    color: red;
+    transition: color 0.3s ease;
+}
+
+a i {
+  color: var(--primary-color);
+  transition: color 0.3s ease;
+}
+
+a:hover i {
+  color: #EEDFCC;
+}
+
+a:active {
+  color: #fff;
+}
+
+a:visited {
+  color: var(--primary-color);
+}
+
+
+.phone-icon {
+  display: inline-block;
+  animation: ring 1s infinite;
+}
+
+@keyframes ring {
+  0%   { transform: rotate(0deg); }
+  20%  { transform: rotate(15deg); }
+  40%  { transform: rotate(-15deg); }
+  60%  { transform: rotate(10deg); }
+  80%  { transform: rotate(-10deg); }
+  100% { transform: rotate(0deg); }
 }

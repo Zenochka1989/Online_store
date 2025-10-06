@@ -66,7 +66,7 @@
 
     .open-sidebar-btn {
       position: absolute;
-      top: 16%;
+      top: 15.5%;
       right: 19px;
       z-index: 1000;
       background: none;
@@ -77,7 +77,7 @@
     }
 
     .open-sidebar-btn:hover {
-      color: #000;
+      color: #fff;
     }
 
     .close-btn {
@@ -106,18 +106,17 @@
     }
 
     .favorite-form {
-      position: relative;
+      position:absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 20;
     }
 
     .favorite-btn {
       background: transparent;
       border: none;
       cursor: pointer;
-      position: absolute;
-      top: 10px;
-      right: 10px;
       font-size: 20px;
-      z-index: 10;
     }
 
     .favorite-active {
@@ -179,11 +178,6 @@
       padding-right: 20px;
     }
 
-    .social-links a:hover {
-      color: #EEDFCC;
-      transition: color 0.3s ease;
-    }
-
     .star-wrapper {
       position: absolute;
       z-index: 9999;
@@ -196,7 +190,7 @@
       gap: 3px;
       font-size: 12px;
       color: gold;
-      margin-top: -40px;
+      margin-top: -20px;
       left: 10px;
       z-index: 5;
     }
@@ -308,8 +302,19 @@
 
 {% extends "base.html" %}
 {% block content %}
-
-   <div class="product" style="background-image: url('{{ settings.fon_image }}'); background-size: cover; background-repeat: no-repeat; background-position: center; margin: 0; box-sizing: border-box;">
+<body style="margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      gap: 20px;
+      box-sizing: border-box;
+      font-family: var(--font-family);
+      color: var(--theme);
+      overflow-x: visible;
+      display: flex;
+      ">
+   <div class="product" style="background-image: url('{{ settings.fon_image }}'); background-size: cover; background-repeat: no-repeat; background-position: center; margin-top: -14px; box-sizing: border-box;">
                   <main class="main-content">
                     <div class="slider-container" style="padding: 0; margin: 0; box-sizing: border-box;">
                       <div class="slider" style="width: 100%; height: 400px; position: relative; overflow: visible;">
@@ -483,14 +488,6 @@
                             {% for p in products %}
                               <div class="product-card" data-product-id="{{ p.id }}">
 
-                                <form  data-product-id="{{ p.id }}"
-                                       data-favorite="{{ 1 if p.id in user_favorites else 0 }}"
-                                       class="favorite-form">
-                                  <button type="button" class="favorite-btn" aria-label="Favorite">
-                                    <i class="{% if p.id in user_favorites %}fas fa-heart favorite-active{% else %}far fa-heart favorite-inactive{% endif %}"></i>
-                                  </button>
-                                </form>
-
                                 <div class="image-slider">
                                   <button class="prev-btn">←</button>
 
@@ -505,6 +502,14 @@
                                         <p><em>{{ translations.no_images }}</em></p>
                                     {% endif %}
                                   </div>
+
+                                  <form data-product-id="{{ p.id }}"
+                                        data-favorite="{{ 1 if p.id in user_favorites else 0 }}"
+                                        class="favorite-form">
+                                    <button type="button" class="favorite-btn" aria-label="Favorite">
+                                      <i class="{% if p.id in user_favorites %}fas fa-heart favorite-active{% else %}far fa-heart favorite-inactive{% endif %}"></i>
+                                    </button>
+                                  </form>
 
                                   <button class="next-btn">→</button>
 
@@ -523,7 +528,7 @@
                                     </div>
 
                                     <div style="
-                                                margin-top: -55px;
+                                                margin-top: -38px;
                                                 position: absolute;
                                                 right: 0;
                                                 border: none;
@@ -539,7 +544,7 @@
 
                                 <div class="product-header" style="display: flex;
                                                                   justify-content: space-between;
-                                                                  margin-top: -10px;
+                                                                  margin-top: 0px;
                                                                   align-items: center;
                                                                   width: 100%;
                                                                   gap: 10px;
@@ -656,15 +661,15 @@
         padding: 0;
         box-sizing: border-box;">
           <footer>
-            <div class="social-links" style="display: flex; gap: 5px; margin-top: -40px;">
+            <div class="social-links" style="display: flex; gap: 15px; margin-top: 10px; margin-left: 15px;">
               <a style="color: var(--primary-color); border: none;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
               <a style="color: var(--primary-color); border: none;" href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
               <a style="color: var(--primary-color); border: none;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
               <a style="color: var(--primary-color); border: none;" href="https://facebook.com/your_account" target="_blank"><i class="fab fa-facebook fa-lg"></i></a>
             </div>
           </footer>
-        <div class="action-links" style="margin-left: 15px; color: var(--primary-color); text-decoration: underline;">
-          <a href="/logout" title="{{ translations.logout }}">
+        <div class="action-links" style="margin-right: 15px; color: var(--primary-color); text-decoration: underline;">
+          <a href="/logout" title="{{ translations.logout }}" style="color: var(--primary-color);">
             <i class="fas fa-sign-out-alt"></i>
           </a>
         </div>
@@ -672,7 +677,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
 
-
+</body>
 {% endblock %}
 
 </html>
