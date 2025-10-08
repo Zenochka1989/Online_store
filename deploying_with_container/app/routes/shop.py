@@ -244,7 +244,8 @@ async def clear_cart(request: Request):
 
 BOT_TOKEN = settings_env.TELEGRAM_BOT_TOKEN
 CHAT_ID = settings_env.TELEGRAM_CHAT_ID
-
+print("BOT_TOKEN:", BOT_TOKEN)
+print("CHAT_ID:", CHAT_ID)
 @router.post("/checkout")
 async def checkout(
         request: Request,
@@ -271,8 +272,9 @@ async def checkout(
     db.commit()
     db.refresh(order)
 
-    grand_total = request.session.get("grand_total", 0)
+    grand_total = 0
     settings = load_settings()
+    promotions = settings.get("promotions", [])
     language = settings.get("language", "en")
     translations = get_translations(language)
     for key, item in cart.items():
@@ -313,7 +315,7 @@ async def checkout(
     db.commit()
     db.refresh(new_customer)
 
-    items_text = "№  Название товара             Кол-во  Размер  Цвет   Сумма\n"
+    items_text = "№  Product name       Quantity  Size  Color   Total amount\n"
     items_text += "-" * 60 + "\n"
 
     for idx, (key, item) in enumerate(cart.items(), 1):
@@ -334,7 +336,7 @@ async def checkout(
         qty_str = str(item["quantity"]).ljust(6)
         size_str = size.ljust(6) if size != 'default' else "-".ljust(6)
         color_str = color.ljust(6) if color != 'default' else "-".ljust(6)
-        total_str = f"{item_total} USD"
+        total_str = f"{item_total}"
 
         items_text += f"{str(idx).ljust(2)}  {name_str}  {qty_str}  {size_str}  {color_str}  {total_str}\n"
 
@@ -347,7 +349,7 @@ async def checkout(
         f"✉️ Email: {email or '-'}\n"
         f"💬 Comment: {comment or '-'}\n"
         f"🛒 Items:\n{items_text}"
-        f"💰 Total amount: {grand_total} USD"
+        f"💰 Total amount: {grand_total}"
     )
 
     send_telegram_notification(msg)
@@ -357,9 +359,11 @@ async def checkout(
         "request": request,
         "grand_total": grand_total,
         "settings": settings,
+        "promotions": promotions,
         "user": user,
         "translations": translations,
-        "customer_id": new_customer.id
+        "customer_id": new_customer.id,
+        "settings_env": settings_env
     })
 
 def send_telegram_notification(message: str):
@@ -367,9 +371,11 @@ def send_telegram_notification(message: str):
     payload = {
         "chat_id": CHAT_ID,
         "text": message,
-        "parse_mode": "Markdown"
+        "parse_mode": "HTML"
     }
     response = requests.post(url, data=payload)
+    print("Telegram status:", response.status_code)
+    print("Telegram response:", response.text)
     return response.ok
 
 

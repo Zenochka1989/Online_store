@@ -21,7 +21,7 @@
       overflow-x: visible;
       display: flex;
       ">
-<h2 style="text-align: center; width: 100%; margin-bottom: 30px;">Акции</h2>
+<h2 style="text-align: center; width: 100%; margin-bottom: 30px;">{{ translations.promotions }}</h2>
 <div class="promotions-wrapper" style="
     width: 90%;
     max-width: 100%;
@@ -55,7 +55,7 @@
                 <p style="padding: 0 10px 10px 10px;">{{ promo.description }}</p>
             </div>
         {% else %}
-            <p>Акции пока отсутствуют.</p>
+            <p>{{ translations.no_promotions }}.</p>
         {% endfor %}
     </div>
 </div>
@@ -73,7 +73,7 @@
     padding: 0;
     box-sizing: border-box;">
       <footer>
-        <div class="social-links" style="display: flex; gap: 15px; margin-top: 10px; margin-left: 15px;">
+        <div class="social-links" style="display: flex; gap: 15px; margin-left: 15px;">
           <a style="color: var(--primary-color); border: none;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
           <a style="color: var(--primary-color); border: none;" href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
           <a style="color: var(--primary-color); border: none;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>

@@ -420,44 +420,44 @@
 
       <br>
 
-      <h3 style="color:white; margin-top:20px;">Зоны доставки</h3>
+      <h3 style="color:white; margin-top:20px;">{{ translations.delivery_zones }}</h3>
       <div id="delivery-zones-container">
         {% for zone in settings.delivery_zones or [] %}
           {% set idx = loop.index0 %}
           <div class="delivery-zone-item" style="margin-bottom:10px; border:1px solid #ccc; padding:10px; border-radius:6px;">
-            <label>Зона: <input type="text" name="zone_name_{{ idx }}" value="{{ zone.zone }}"></label>
-            <label>Время доставки: <input type="text" name="zone_time_{{ idx }}" value="{{ zone.time }}"></label>
-            <label>Стоимость: <input type="text" name="zone_cost_{{ idx }}" value="{{ zone.cost }}"></label>
-            <button type="button" onclick="removeZone(this)">Удалить</button>
+            <label>{{ translations.zone }}: <input type="text" name="zone_name_{{ idx }}" value="{{ zone.zone }}"></label>
+            <label>{{ translations.delivery_time }}: <input type="text" name="zone_time_{{ idx }}" value="{{ zone.time }}"></label>
+            <label>{{ translations.cost }}: <input type="text" name="zone_cost_{{ idx }}" value="{{ zone.cost }}"></label>
+            <button type="button" onclick="removeZone(this)">{{ translations.delete }}</button>
           </div>
         {% endfor %}
       </div>
 
-      <button type="button" onclick="addZone()">Добавить зону</button>
+      <button type="button" onclick="addZone()">{{ translations.add_zone }}</button>
       <br><br>
 
-      <h3 style="color:white; margin-top:40px;">Акции</h3>
+      <h3 style="color:white; margin-top:40px;">{{ translations.promotions }}</h3>
       <div id="promotions-container">
           {% for promo in settings.promotions or [] %}
               {% set idx = loop.index0 %}
               <div class="promotion-item" style="margin-bottom:10px; border:1px solid #ccc; padding:10px; border-radius:6px;">
-                  <label>Название акции:
+                  <label>{{ translations.promotion_name }}:
                       <input type="text" name="promo_title_{{ idx }}" value="{{ promo.title }}">
                   </label>
-                  <label>Описание:
+                  <label>{{ translations.description }}:
                       <input type="text" name="promo_description_{{ idx }}" value="{{ promo.description }}">
                   </label>
-                  <label>Изображение:
+                  <label>{{ translations.image }}:
                       <input type="file" name="promo_image_{{ idx }}">
                       {% if promo.image %}
                           <img src="{{ promo.image }}" alt="Promo" style="height:50px; margin-left:10px;">
                       {% endif %}
                   </label>
-                  <button type="button" onclick="removePromo(this)">Удалить</button>
+                  <button type="button" onclick="removePromo(this)">{{ translations.delete }}</button>
               </div>
           {% endfor %}
       </div>
-      <button type="button" onclick="addPromo()">Добавить акцию</button>
+      <button type="button" onclick="addPromo()">{{ translations.add_promotion }}</button>
 
 
       <br><br>
@@ -475,16 +475,16 @@
       div.className = "delivery-zone-item";
       div.style = "margin-bottom: 10px; border:1px solid #ccc; padding:10px; border-radius:6px;";
       div.innerHTML = `
-        <label>Зона:
+        <label>Zone:
           <input type="text" name="zone_name_${zoneIndex}" value="">
         </label>
-        <label>Время доставки:
+        <label>Delivery time:
           <input type="text" name="zone_time_${zoneIndex}" value="">
         </label>
-        <label>Стоимость:
+        <label>Cost:
           <input type="text" name="zone_cost_${zoneIndex}" value="">
         </label>
-        <button type="button" onclick="removeZone(this)">Удалить</button>
+        <button type="button" onclick="removeZone(this)">Delete</button>
       `;
       container.appendChild(div);
       zoneIndex++;
@@ -503,10 +503,10 @@
       div.className = 'promotion-item';
       div.style = "margin-bottom:10px; border:1px solid #ccc; padding:10px; border-radius:6px;";
       div.innerHTML = `
-          <label>Название акции: <input type="text" name="promo_title_${idx}"></label>
-          <label>Описание: <input type="text" name="promo_description_${idx}"></label>
-          <label>Изображение: <input type="file" name="promo_image_${idx}"></label>
-          <button type="button" onclick="removePromo(this)">Удалить</button>
+          <label>Name of the promotion: <input type="text" name="promo_title_${idx}"></label>
+          <label>Description: <input type="text" name="promo_description_${idx}"></label>
+          <label>Image: <input type="file" name="promo_image_${idx}"></label>
+          <button type="button" onclick="removePromo(this)">Delete</button>
       `;
       container.appendChild(div);
   }
@@ -690,8 +690,8 @@
                 <li><a href="/contact">{{ translations.contact_us }}</a></li>
                 <li><a href="/register">{{ translations.register }}</a></li>
                 <li><a href="/login">{{ translations.login }}</a></li>
-                <li><a href="/delivery">Delivery</a></li>
-                <li><a href="/promotions">Promotions</a></li>
+                <li><a href="/delivery">{{ translations.delivery }}</a></li>
+                <li><a href="/promotions">{{ translations.promotions }}</a></li>
               </ul>
             </nav>
 
@@ -731,12 +731,11 @@
     <a href="/contact">{{ translations.contact_us }}</a>
     <a href="/register">{{ translations.register }}</a>
     <a href="/login">{{ translations.login }}</a>
-    <a href="/delivery">Delivery</a>
-    <a href="/promotions">Promotions</a>
+    <a href="/delivery">{{ translations.delivery }}</a>
+    <a href="/promotions">{{ translations.promotions }}</a>
   </nav>
 
   {% block content %}{% endblock %}
-
 
 </body>
 </html>

@@ -87,7 +87,6 @@
   </style>
 </head>
 {% extends "base.html" %}
-
 {% block content %}
   {% set p = product %}
   <div class="product-card" data-product-id="{{ p.id }}"
@@ -223,8 +222,18 @@
     });
   </script>
 
-  <div class="buttons-bottom mt-4" style="display: flex; margin-bottom: 40px; margin-right: 20px; justify-content: center; background-color: rgba(245, 245, 220, 0.2);">
-    <a href="/catalog" style="margin-bottom: 40px; display: inline-block; color: CanvasText; text-decoration: underline;">← 🛍️{{ translations.return_to_catalog }}</a>
+  <div class="buttons-bottom mt-4" style="width: 100%;
+    min-height: 100px;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 100px;
+    background-color: var(--bottom-color);
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;">
+    <a href="/catalog" style="margin-left: 15px; display: inline-block; color: var(--primary-color); text-decoration: underline;">← 🛍️ {{ translations.return_to_catalog }}</a>
   </div>
   {% endblock %}
 </html>

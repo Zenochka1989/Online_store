@@ -14,13 +14,13 @@
         }
 
         #payment-form {
-            max-width: 600px;
-            margin: 0 auto;
+            width: calc(100% - 160px);
+            margin: 0 80px;
+            min_width: 500px;
             background-color: #ffffff;
             padding: 30px;
             border-radius: 10px;
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-            width: 100%;
             box-sizing: border-box;
         }
 
@@ -61,9 +61,74 @@
 </head>
 {% extends "base.html" %}
 {% block content %}
+<body style="margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      gap: 20px;
+      box-sizing: border-box;
+      font-family: var(--font-family);
+      color: var(--theme);
+      overflow-x: visible;
+      display: flex;
+      ">
 
+  <div class="promotions-wrapper" style="
+      width: calc(100% - 80px);
+      margin: 0 40px;
+      margin-bottom: 50px;
+      min-width: 500px;
+      height: 200px;
+      overflow: hidden;
+      position: relative;
+      box-sizing: border-box;
+      background-color: #fff8f5;
+      border: 2px solid #ff6f61;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  ">
+      <div class="promotions-container" style="
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 20px;
+            width: 100%;
+            height: 200px;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            scroll-snap-type: x mandatory;
+      ">
+          {% for promo in promotions %}
+              <div class="promo-card" style="
+                      flex: 0 0 100%;
+                      max-width: 100%;
+                      border-radius: 10px;
+                      max-height: 200px;
+                      overflow-y: auto;
+                      text-align: center;
+                      background-color: #ffffff;
+                      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                      transition: transform 0.3s, box-shadow 0.3s;
+                      scroll-snap-align: start;
+                  " onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 6px 15px rgba(0,0,0,0.2)';"
+                     onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.1)';">
+
+                  {% if promo.image %}
+                      <img src="{{ promo.image }}" alt="{{ promo.title }}" style="width:100%; border-radius:5px; object-fit:cover;">
+                  {% endif %}
+                  <h3 style="margin: 10px 0;">{{ promo.title }}</h3>
+                  <p style="padding: 0 10px 10px 10px;">{{ promo.description }}</p>
+              </div>
+          {% else %}
+              <p>{{ translations.no_promotions }}.</p>
+          {% endfor %}
+      </div>
+  </div>
+
+  <div class="name" style="display: flex; flex-direction: column; justify-content: center">
     <h2 style="color: var(--primary-color);">{{ translations.order_payment }}</h2>
-    <p style="color: var(--primary-color);">{{ translations.amount_to_pay }}: <strong>{{ grand_total }} </strong></p>
+    <p style="color: var(--primary-color); margin-top: 100px;">{{ translations.amount_to_pay }}: <strong>{{ grand_total }} </strong></p>
+  </div>
 
 
     <form action="/create-payment-intent" method="POST" id="payment-form">
@@ -78,7 +143,7 @@
 
     <nav>
         <ul>
-          <li><a href="/catalog">🛍️{{ translations.go_to_catalog }}</a></li>
+          <li><a style="margin-bottom: 40px;" href="/catalog">🛍️ {{ translations.go_to_catalog }}</a></li>
         </ul>
     </nav>
 
@@ -87,7 +152,7 @@
 
 <script src="https://js.stripe.com/v3/"></script>
 <script>
-    var stripe = Stripe('pk_test_51ROZuBIptfHvbpcmWV2DcqcrwO3iux0sjkXEfDmuvKt6syVV78ZBS1CgrysB5B7AKw61IMFQLVMbHpalJZsvIrFR00aCng9w2k');
+    var stripe = Stripe("{{ settings_env.STRIPE_PUBLIC_KEY }}");
     var elements = stripe.elements();
     var card = elements.create('card');
     card.mount('#card-element');
@@ -139,5 +204,6 @@
     });
 </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
-    {% endblock %}
+</body>
+{% endblock %}
 </html>

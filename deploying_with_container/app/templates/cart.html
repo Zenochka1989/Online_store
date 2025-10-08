@@ -223,19 +223,19 @@
             <label for="name">{{ translations.name }}</label>
             <input type="text" id="name" name="name" placeholder="{{ translations.name }}" required style="width: 450px; margin: 0 auto;">
 
-            <label>Email:</label><br>
+            <label style="margin-top: 15px;">{{ translations.email }}:</label>
             <input type="email" name="email"><br><br>
 
             <label for="address">{{ translations.address }}</label>
             <textarea id="address" name="address" placeholder="{{ translations.address }}" required style="width: 450px; margin: 0 auto;"></textarea>
 
-            <label for="phone">{{ translations.phone }}</label>
+            <label style="margin-top: 15px;" for="phone">{{ translations.phone }}</label>
             <input type="tel" id="phone" name="phone" placeholder="+" required style="width: 450px; margin: 0 auto;">
 
-            <label>Город:</label><br>
-            <input type="text" name="city" required><br><br>
+            <label style="margin-top: 15px;">{{ translations.city }}:</label>
+            <input type="text" name="city" required><br>
 
-            <label>Комментарий:</label><br>
+            <label style="margin-top: 15px;">{{ translations.comment }}:</label>
             <textarea name="comment"></textarea><br><br>
 
         </div>
@@ -261,7 +261,7 @@
         padding: 0;
         box-sizing: border-box;">
           <footer>
-            <div class="social-links" style="display: flex; gap: 15px; margin-top: 10px; margin-left: 15px;">
+            <div class="social-links" style="display: flex; gap: 15px; margin-left: 15px;">
               <a style="color: var(--primary-color); border: none;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
               <a style="color: var(--primary-color); border: none;" href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
               <a style="color: var(--primary-color); border: none;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
