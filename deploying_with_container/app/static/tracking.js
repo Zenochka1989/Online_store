@@ -270,23 +270,6 @@ try {
 }
 
 
-//async function updateFavoriteCount() {
-//  try {
-//    const response = await fetch("/favorites/count");
-//    const data = await response.json();
-//    const el = document.getElementById("global-favorite-count");
-//    if (data.count > 0) {
-//      el.textContent = data.count;
-//      el.style.display = 'inline-block';
-//    } else {
-//      el.style.display = 'none';
-//    }
-//  } catch (err) {
-//    console.error("Ошибка получения количества избранных:", err);
-//  }
-//}
-
-
 
 
 
@@ -436,7 +419,7 @@ console.log("Script loaded")
         const info = productData.info || {};
         console.log("ProductData", productData)
         productInfoDiv.innerHTML = `
-          <h2 style="color: var(--primary-color);">${info.name || 'The product name is missing'}</h2>
+          <h2 style="color: black;">${info.name || 'The product name is missing'}</h2>
           <p><strong>Price:</strong> ${info.price || '—'}</p>
           <p><strong>Size:</strong> ${info.size || '—'}</p>
           <p><strong>Stock:</strong> ${info.stock || '—'}</p>

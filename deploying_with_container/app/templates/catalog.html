@@ -492,9 +492,7 @@
               <div class="slider-images">
                 {% if p.image_urls %}
                     {% for img in p.image_urls.split(';') if img %}
-                      <a href="{{ url_for('static', path='uploads/' ~ img) }}"
-                         data-lightbox="product-{{ p.id }}"
-                         class="{% if loop.index0 == 0 %}active{% endif %}">
+                      <a href="/product/{{ p.id }}" class="{% if loop.index0 == 0 %}active{% endif %}">
                         <img src="{{ url_for('static', path='uploads/' ~ img) }}" class="slide-img">
                       </a>
                     {% endfor %}

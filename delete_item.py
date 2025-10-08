@@ -27,4 +27,4 @@ def delete_item(product_name: str):
     print(f"Product '{product_name}' successfully deleted.")
 
 if __name__ == "__main__":
-    delete_item("Grand Touring X-Line")
+    delete_item("Warm vegetable ratatouille")
