@@ -95,7 +95,7 @@
           html += '<tr>';
           for (let c = 0; c < cols; c++) {
             if (hasHeader && r === 0) {
-              html += `<th style="border:1px solid #ccc; padding:6px; text-align:center;">${c === 0 ? 'Size' : 'Column ' + c}</th>`;
+              html += `<th contenteditable="true" style="border:1px solid #ccc; padding:6px; text-align:center;">${c === 0 ? 'Size' : 'Column ' + c}</th>`;
             } else {
               html += `<td contenteditable="true" style="border:1px solid #ccc; padding:6px; text-align:center;"></td>`;
             }

@@ -11,15 +11,15 @@
   position: relative;
   background-color: transparent;
   border: none;
-  padding: 15px;
+  padding: 20px;
   box-shadow: none;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   height: auto;
   width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
+  margin: 0;
+  box-sizing: border-box;
   transition:
     transform 0.2s ease,
     border 0.2s ease,

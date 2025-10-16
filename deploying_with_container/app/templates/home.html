@@ -314,42 +314,24 @@
       overflow-x: visible;
       display: flex;
       ">
+
    <div class="product" style="background-image: url('{{ settings.fon_image }}'); background-size: cover; background-repeat: no-repeat; background-position: center; margin-top: -14px; box-sizing: border-box;">
                   <main class="main-content">
-                    <div class="slider-container" style="padding: 0; margin: 0; box-sizing: border-box;">
-                      <div class="slider" style="width: 100%; height: 400px; position: relative; overflow: visible;">
-                        {% for banner in settings.banner_images %}
-                          <div class="slide" style="width: 100%; height: 100%; display: none;">
-                            <img src="{{ url_for('static', path='images/' ~ banner) }}" alt="Banner" style="width: 100%; height: 100%; object-fit: cover; display: block;">
-                          </div>
-                        {% endfor %}
+                      <div class="slider-container">
+                        <div class="slider">
+                          {% for banner in settings.banner_images %}
+                            <div class="slide">
+                              <img src="{{ url_for('static', path='images/' ~ banner) }}"
+                                   alt="Banner">
+                            </div>
+                          {% endfor %}
+                        </div>
                       </div>
-                    </div>
-
-                      <script>
-                        let index = 0;
-                        const slides = document.querySelectorAll(".slide");
-
-                        function showSlide(i) {
-                          slides.forEach((slide, idx) => {
-                            slide.style.display = idx === i ? "block" : "none";
-                          });
-                        }
-
-                        function nextSlide() {
-                          index = (index + 1) % slides.length;
-                          showSlide(index);
-                        }
-
-                        showSlide(index);
-                        setInterval(nextSlide, 3000);
-                      </script>
-
 
                       {% if not products %}
                         <p><em>{{ translations.no_products_found }}.</em></p>
                       {% endif %}
-                      <div class="content-wrapper" style="padding: 0 20px; box-sizing: border-box; width: 100%;">
+                      <div class="content-wrapper" style="padding: 0 20px; box-sizing: border-box; width: 100%; margin-top: 20px;">
 
                         <button class="open-sidebar-btn" onclick="toggleSidebar()">
                           <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24">
@@ -632,7 +614,7 @@
 
 
             {% for p in range(1, pages + 1) %}
-              <a style="color: var(--primary-color); font-size: 10px; vertical-align: middle; border: none;" href="/catalog?page={{ p }}
+              <a style="color: var(--primary-color); font-size: 10px; vertical-align: middle; border: none;" href="/?page={{ p }}
               {% for s in selected_sizes %}&size={{ s }}{% endfor %}
               {% for c in selected_colors %}&color={{ c }}{% endfor %}
               {% if search %}&search={{ search }}{% endif %}

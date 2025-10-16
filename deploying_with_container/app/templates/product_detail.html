@@ -88,6 +88,18 @@
 </head>
 {% extends "base.html" %}
 {% block content %}
+<body style="margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      gap: 20px;
+      box-sizing: border-box;
+      font-family: var(--font-family);
+      color: var(--theme);
+      overflow-x: visible;
+      display: flex;
+      ">
   {% set p = product %}
   <div class="product-card" data-product-id="{{ p.id }}"
     style="
@@ -236,5 +248,6 @@
     box-sizing: border-box;">
     <a href="/catalog" style="margin-left: 15px; display: inline-block; color: var(--primary-color); text-decoration: underline;">← 🛍️ {{ translations.return_to_catalog }}</a>
   </div>
-  {% endblock %}
+</body>
+{% endblock %}
 </html>

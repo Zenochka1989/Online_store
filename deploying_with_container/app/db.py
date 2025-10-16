@@ -12,6 +12,12 @@ Base = declarative_base()
 
 Base.metadata.create_all(bind=engine)
 
+try:
+    with engine.connect() as conn:
+        print("Connection successful!")
+except Exception as e:
+    print("Connection error:", e)
+
 def sync_sequences(engine):
     with Session(engine) as session:
         for table_name, table in Base.metadata.tables.items():
