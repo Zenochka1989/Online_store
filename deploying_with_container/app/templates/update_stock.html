@@ -5,8 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Update stock</title>
 </head>
-
+{% extends "base.html" %}
 {% block content %}
+<body style="margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      box-sizing: border-box;
+      font-family: var(--font-family);
+      color: var(--theme);
+      overflow-x: visible;
+      display: flex;
+      ">
 <h2 style="padding-left: 20px; color: var(--primary-color); display: flex; justify-content: center;">{{ translations.mass_stock_update }}</h2>
 <div style="display: flex; justify-content: center;">
   <form action="/admin/update-stock" method="post" style="margin-bottom: 30px;">
@@ -21,13 +32,33 @@
   </form>
 </div>
 
-<div class="buttons-bottom mt-4" style="display: flex; margin-bottom: 40px; margin-right: 20px; justify-content: center; gap: 10px; background-color: rgba(245, 245, 220, 0.2);">
-  <a href="/" style="margin-bottom: 40px; display: inline-block; color: CanvasText; text-decoration: underline;" title="{{ translations.home }}">
-    <i class="fas fa-house"></i>
-  </a>
-  <a href="/logout" style="margin-bottom: 40px; display: inline-block; color: CanvasText; text-decoration: underline;" class="ms-3" title="{{ translations.logout }}">
-    <i class="fas fa-sign-out-alt"></i>
-  </a>
+<div class="buttons-bottom mt-4" style="width: 100%;
+    min-height: 100px;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 100px;
+    background-color: var(--bottom-color);
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;">
+      <footer>
+        <div class="social-links" style="display: flex; gap: 15px; margin-left: 15px;">
+          <a style="color: var(--primary-color); border: none;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
+          <a style="color: var(--primary-color); border: none;" href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
+          <a style="color: var(--primary-color); border: none;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
+          <a style="color: var(--primary-color); border: none;" href="https://facebook.com/your_account" target="_blank"><i class="fab fa-facebook fa-lg"></i></a>
+        </div>
+      </footer>
+    <div class="action-links" style="margin-right: 15px; color: var(--primary-color);">
+      <a href="/" title="{{ translations.home }}" style="color: var(--primary-color); border: none; margin-right: 15px;">
+        <i class="fas fa-house"></i>
+      </a>
+      <a href="/logout" title="{{ translations.logout }}" style="color: var(--primary-color); border: none;">
+        <i class="fas fa-sign-out-alt"></i>
+      </a>
+    </div>
 </div>
 
 <script>
@@ -45,5 +76,6 @@
     index++;
   }
 </script>
+</body>
 {% endblock %}
 </html>
