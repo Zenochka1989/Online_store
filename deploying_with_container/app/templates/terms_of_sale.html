@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Terms of sale</title>
+</head>
+{% extends "base.html" %}
+{% block content %}
+<body style="margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      box-sizing: border-box;
+      font-family: var(--font-family);
+      color: var(--theme);
+      overflow-x: visible;
+      display: flex;
+      ">
+<div style="max-width: 900px;
+    width: 90%;
+    padding: 40px 20px;
+    text-align: justify;
+    color: var(--primary-color);
+    line-height: 1.6;">
+    <h2>{{ translations.sales_terms }}</h2>
+    <p style="color: var(--primary-color);">Buyer – an individual, a visitor to the Site, who accepts the terms of this Agreement and intends to order or purchase, or who orders or purchases, the Goods solely for personal, family, household and other needs not related to the implementation of entrepreneurial activities.</p>
+    <p style="color: var(--primary-color);">An order is a request sent by the Buyer to the Seller, which expresses a firm intention to purchase a specific product (service), sets out the requirements necessary for making a purchase in the online store, the terms of its delivery to the address specified by the Buyer or by picking up the Product from any store of the retail chain.</p>
+    <p style="color: var(--primary-color);">Product – perfumery and cosmetic products, accessories and other goods offered for sale in the online store.</p>
+    <p style="color: var(--primary-color);">Personal account – a section of the online store, accessible to the user after registration, through which the latter manages his account.</p>
+    <h2>General Provisions</h2>
+    <ul>
+        <li>The subject of this Agreement is to provide the Buyer with the opportunity to purchase for personal, family, household and other needs not related to entrepreneurial activities, Goods presented in stationary stores and in the catalog of the website of the Online Store</li>
+        <li>By registering on the website and placing orders, the Buyer agrees to the terms of sale of the Products set forth below (hereinafter referred to as the Terms of Sale of Products or the Offer). If the Buyer disagrees with this public offer, they must immediately stop using the service and leave the Website.</li>
+        <li>The Agreement shall enter into force (is deemed concluded and accepted) upon the Buyer's submission of the Order, which must include:
+    the Buyer's address, last name, first name, patronymic (if any), and contact telephone number, or the Buyer's designated recipient's address, delivery method, and delivery address;
+    the name, quantity, and price of the Product.</li>
+    </ul>
+    <h2>Registration on the Site</h2>
+    <ul>
+        <li>Registration on the Website is carried out at https://... and is mandatory for placing an Order.</li>
+        <li>The Seller is not responsible for the accuracy and correctness of the information provided by the Buyer during registration and order placement.</li>
+        <li>The Buyer undertakes not to disclose the login and password provided by the Buyer during registration to third parties. If the Buyer has any concerns regarding the security of their login and password or the possibility of their unauthorized use by third parties, the Buyer undertakes to immediately notify the Seller by sending a corresponding email from their personal account or by email.</li>
+        <li>The Buyer is responsible for all possible negative consequences in the event of the transfer of the login and password, or the Personal Account credentials.</li>
+    </ul>
+    <h2>Product and purchase procedure.</h2>
+    <ul>
+        <li>The Seller ensures that the Products listed on the Website are available in its warehouse. The photographs accompanying the Product are merely illustrative and may differ from the actual Product's appearance. The descriptions/specifications accompanying the Product are not intended to be exhaustive and may contain typos. For more information about the Product, the Buyer should contact Customer Support or the hotline.</li>
+        <li>If the Goods ordered by the Buyer are not available in the Seller's warehouse, the latter has the right to exclude the specified Goods from the Order / cancel the Buyer's Order by notifying the Buyer by calling the Seller's hotline operator or by sending a corresponding e-mail to the address specified by the Buyer during registration.</li>
+        <li>In case of partial or full cancellation of a prepaid Order, the cost of the cancelled Product shall be returned by the Seller to the Buyer in the same manner in which the Product was paid for.</li>
+        <li>After placing an Order on the Website, the Buyer receives the Order details via email to the address provided by the Buyer during registration. The manager handling the Order clarifies the details and agrees on a delivery date, which depends on the availability of the ordered Products in the Seller's warehouse or at the store selected for pickup, and the time required for processing and delivery.</li>
+        <li>Up-to-date delivery information is posted in the Buyer's Personal Account.</li>
+    </ul>
+    <p style="color: var(--primary-color);">Familiarization with a sample of the Product and its delivery</p>
+    <ul>
+        <li>The methods, as well as approximate delivery times and costs for the Goods, are indicated on the Website in the "Delivery" section.</li>
+        <li>Delays in delivery are possible due to extraordinary and unavoidable circumstances.</li>
+        <li>Upon delivery, the Product is handed over to the Buyer or a third party who has reviewed a sample of the Product and is specified in the Order as the recipient (hereinafter, the Buyer and third party are referred to as the "Recipient"). Partial redemption, i.e., refusal of a portion of the Product upon receipt of the Order, is not possible. Cancellation is only possible for the entire Order.</li>
+        <li>To prevent fraud and to fulfill its obligations, the person delivering the Goods has the right to request an identification document from the Recipient upon delivery and to indicate the type and number of the document provided by the Recipient on the Order receipt. The Seller guarantees the confidentiality and protection of the Recipient's personal data.</li>
+        <li>Ownership of the Goods shall pass to the Buyer from the moment of delivery of the Goods and the latter's payment of the full price for the Goods.</li>
+        <p style="color: var(--primary-color);">The risk of accidental loss or damage to the Product passes to the Buyer upon delivery of the Product and the Recipient's signature on the delivery documents and acceptance of the sample. In the event of non-delivery of the Product, the Seller will reimburse the Buyer for the full cost of the prepaid Order and delivery upon receipt of confirmation from the Delivery Service of the Product's loss or return to the Seller's warehouse.</p>
+        <li>The delivery cost for each Order is calculated individually, based on the region and delivery method, as well as (if necessary) the form of payment, and is indicated on the Website when placing the Order.</li>
+        <p style="color: var(--primary-color);">By accepting and paying for the Goods, the Recipient confirms that he/she has personally examined a sample of the Goods before making the purchase.</p>
+    </ul>
+    <h2>Payment procedure</h2>
+    <ul>
+        <li>The price of the product is indicated on the website in national currency ... and includes value added tax.</li>
+        <li>The price of a Product on the Website may be changed unilaterally by the Seller. However, the price of the Product ordered by the Buyer is not subject to change.</li>
+        <p style="color: var(--primary-color);">In the event of a technical failure resulting in an incorrect price for the Product ordered by the Buyer, the Seller will notify the Buyer so that they can confirm the Order at the corrected price or cancel the Order. If the Buyer cannot be contacted, the Order is considered canceled. If the Order has been paid, the Seller will refund the amount paid to the Buyer using the same payment method.</p>
+        <li>Payment methods for the Goods and payment restrictions are indicated on the Website in the "Payment Methods" section.</li>
+        <li>The Seller reserves the right to offer discounts on Products and establish a bonus program. The types of discounts, bonuses, and the accrual procedures are specified on the Website and may be changed unilaterally by the Seller.</li>
+    </ul>
+    <h2>Return of goods and money</h2>
+    <ul>
+        <li>Return of Goods of proper quality.</li>
+        <p style="color: var(--primary-color);">A product of proper quality is considered to be one that has retained its marketable appearance and consumer properties.</p>
+        <li>Return of goods of inadequate quality.</li>
+        <li>A defective product is a product that contains defects. A defective product is defined as its non-compliance with mandatory requirements stipulated by law, or the terms of the Agreement, or the purposes for which such a product is typically used, or the purposes of which the Seller was informed by the Buyer upon entering into the Agreement.</li>
+        <p style="color: var(--primary-color);">Any difference in design or layout elements from the description stated on the Website is not an indication of poor quality.</p>
+        <li>The appearance and completeness of the Goods, as well as the completeness of the entire Order, must be checked by the Buyer at the time of delivery of the Goods.</li>
+        <li>Upon delivery of the Product, the Buyer signs the delivery receipt, confirming that they have inspected the sample, that the item is complete, and that there are no complaints regarding its quantity or appearance. After receiving the Product, no complaints regarding its external defects, quantity, completeness, or presentation will be accepted.</li>
+        <li>If the Buyer refuses the goods, the Seller shall return to the Buyer the amount of money paid by the latter no later than 7 (seven) days from the date of the Buyer's submission of the relevant demand, and if an examination is necessary - 14 (fourteen) days.</li>
+        <li>Refunds are made using the bank details specified in the return application.</li>
+    </ul>
+    <h2>Responsibility</h2>
+    <ul>
+        <li>The Seller shall not be liable for any damage caused to the Buyer due to improper use of the Goods purchased from the Online Store.</li>
+        <li>If the Buyer has any questions or complaints, they should contact the Seller by sending a claim (request, application) to the legal address, by email, or through the feedback form in their personal account, or by other available means. The parties will attempt to resolve any disputes that arise through negotiations. If agreement is not reached, the dispute will be resolved in court.</li>
+    </ul>
+    <h2>Confidentiality and information security</h2>
+    <ul>
+        <li>When processing the personal data of Buyers collected on the website of the online store, the Seller is guided by the Law "On the Protection of Personal Data" and the Policy on the Processing and Protection of Personal Data of the Seller, posted on the website.</li>
+        <li>When registering on the Website, the Buyer provides the following personal data: Last name, First name, contact telephone number, email address, password for accessing the Website and other data specified in the Policy on the processing and protection of personal data.</li>
+        <li>By providing their personal data to the Seller, the Buyer agrees to their processing by the Seller, including for the purposes of the Seller's promotion of goods and services, as well as the transfer of personal data to third parties engaged by the Seller to fulfill obligations to the Buyer under the Agreement.</li>
+        <li>The Seller uses the Buyer's personal data:
+
+    for registration on the Website;
+
+    to fulfill its obligations to the Buyer;
+
+    to evaluate and analyze the Website's performance;
+
+    to determine the winner of promotions held by the Seller.</li>
+        <li>The Seller reserves the right to send informational messages, including advertising messages, to the Buyer's email and mobile phone with their consent. The Buyer has the right to refuse to receive advertising and other information without providing a reason. Service messages informing the Buyer about their order and its processing stages are sent automatically and cannot be rejected by the Buyer.</li>
+        <li>The Seller shall not be liable for information provided by the Buyer on the Website in a publicly accessible form.</li>
+    </ul>
+    <h2>Additional terms and conditions</h2>
+    <ul>
+        <li>The Seller has the right to assign or otherwise transfer its rights and obligations arising from its relationship with the Buyer to third parties.</li>
+        <li>The online store and its services may be temporarily partially or completely unavailable due to maintenance or other repairs, or for any other technical reasons. The Seller's technical support team reserves the right to periodically perform necessary maintenance or other repairs, with or without prior notice to Buyers.</li>
+        <li>If a court finds any provision of this Agreement invalid, this shall not render the remaining provisions invalid.</li>
+    </ul>
+</div>
+<div class="buttons-bottom mt-4" style="width: 100%;
+        height: 100px;
+        position: relative;
+        bottom: 0;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: var(--bottom-color);
+        margin: 0;
+        padding: 0 15px;
+        box-sizing: border-box;">
+      <footer>
+        <div class="social-links" style="display: flex; gap: 15px;">
+          <a style="color: var(--primary-color); border: none;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
+          <a style="color: var(--primary-color); border: none;" href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
+          <a style="color: var(--primary-color); border: none;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
+          <a style="color: var(--primary-color); border: none;" href="https://facebook.com/your_account" target="_blank"><i class="fab fa-facebook fa-lg"></i></a>
+        </div>
+
+        <div class="info-links" style="
+          position: absolute;
+          left: 50%;
+          transform: translateX(-50%);
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 50px;
+          margin-top: -20px;
+        ">
+          <a href="/payment-methods" style="color: var(--primary-color); text-decoration: none;">{{ translations.payment_methods }}</a>
+          <a href="/terms-of-sale" style="color: var(--primary-color); text-decoration: none;">{{ translations.sales_terms }}</a>
+          <a href="/return-policy" style="color: var(--primary-color); text-decoration: none;">{{ translations.return_policy }}</a>
+        </div>
+      </footer>
+    <div class="action-links" style="gap: 15px; display: flex; align-items: center; flex-direction: row;">
+      <a href="/" title="{{ translations.home }}" style="color: var(--primary-color);">
+        <i class="fas fa-house"></i>
+      </a>
+      <a href="/logout" title="{{ translations.logout }}" style="color: var(--primary-color);">
+        <i class="fas fa-sign-out-alt"></i>
+      </a>
+    </div>
+</div>
+</body>
+{% endblock %}
+</html>

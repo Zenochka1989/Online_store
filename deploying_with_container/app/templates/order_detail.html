@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Order detail</title>
+</head>
+{% extends "base.html" %}
+{% block content %}
+<body style="margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      box-sizing: border-box;
+      font-family: var(--font-family);
+      color: var(--theme);
+      overflow-x: visible;
+      display: flex;
+      ">
+
+  <div style="width: 80%;">
+    <h2 style="text-align: center; color: var(--primary-color);">{{ translations.order }} №{{ order.id }}</h2>
+    <p style="text-align: center; color: var(--primary-color);">{{ translations.order_status }} №{{ order.id }}</p>
+
+    <div style="text-align: center; margin-top: 10px; color: gray;">
+      {{ translations.created }}: {{ order.created_at.strftime("%d.%m.%Y %H:%M") }}
+    </div>
+
+    <div class="progress-container" style="display: flex; justify-content: center; align-items: center; position: relative; width: 100%;">
+      <div style="position: relative; text-align: center; width: 100%; background-color: #e0e0e0;"></div>
+
+      {% set steps = ["placed", "paid", "shipped", "delivered"] %}
+      {% set step_icons = {
+          "placed": "🛒",
+          "paid": "💰",
+          "shipped": "🚚",
+          "delivered": "📦"
+      } %}
+      {% set status_colors = {
+          "placed": "#ff9800",
+          "paid": "#2196f3",
+          "shipped": "#673ab7",
+          "delivered": "#4caf50"
+      } %}
+      {% set current_index = steps.index(order.status) if order.status in steps else 0 %}
+
+
+      <div class="progress-container" style="display: flex; justify-content: center; align-items: center; margin: 50px 0; position: relative; gap: 60px;">
+         <div style="position: absolute; top: 50%; left: 10%; right: 10%; height: 6px; background-color: #e0e0e0; transform: translateY(-50%); z-index: 1;"></div>
+
+          {% for step in steps %}
+            {% set index = loop.index0 %}
+            <div style="position: relative; z-index: 2; text-align: center; width: 20%;">
+              <div style="
+                margin: 0 auto;
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                background-color: {% if index <= current_index %}{{ status_colors[step] }}{% else %}#ccc{% endif %};
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: white;
+                font-weight: bold;
+                font-size: 20px;
+              ">
+                {{ step_icons[step] }}
+              </div>
+              <p style="margin-top: 8px; font-size: 14px; color: {% if index <= current_index %}{{ status_colors[step] }}{% else %}gray{% endif %};">
+                {% if step == "placed" %}{{ translations.created }}{% elif step == "paid" %}{{ translations.paid }}{% elif step == "shipped" %}{{ translations.shipped }}{% elif step == "delivered" %}{{ translations.delivered }}{% endif %}
+              </p>
+            </div>
+          {% endfor %}
+      </div>
+    </div>
+
+    <div style="margin-top: 40px;">
+      <h3>{{ translations.order_contents }}:</h3>
+      <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+          <tr style="background-color: var(--bottom-color); color: var(--primary-color);">
+            <th style="padding: 10px; text-align: left;">{{ translations.product }}</th>
+            <th style="padding: 10px; text-align: left;">{{ translations.quantity }}</th>
+            <th style="padding: 10px; text-align: left;">{{ translations.size }}</th>
+            <th style="padding: 10px; text-align: left;">{{ translations.color }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in order.items %}
+          <tr style="border-bottom: 1px solid #ddd;">
+            <td style="padding: 8px;">{{ item.product.name }}</td>
+            <td style="padding: 8px;">{{ item.quantity }}</td>
+            <td style="padding: 8px;">{{ item.size or '-' }}</td>
+            <td style="padding: 8px;">{{ item.color or '-' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-bottom: 40px;">
+      <h3 style="color: var(--primary-color)">{{ translations.update_history }}:</h3>
+      {% if order.tracking_history %}
+        <ul style="list-style: none; padding: 0; color: var(--primary-color)">
+          {% for t in order.tracking_history %}
+          <li style="padding: 8px 0; border-bottom: 1px solid #ddd;">
+            <strong>{{ t.status }}</strong> — {{ t.comment or "-" }}<br>
+            <small style="color: gray;">{{ t.timestamp.strftime("%d.%m.%Y %H:%M") }}</small>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>{{ translations.no_tracking }}.</p>
+      {% endif %}
+    </div>
+
+    <div style="text-align: center; margin-top: 50px;">
+      <a href="/my-orders" style="color: var(--primary-color); text-decoration: underline;">← {{ translations.back_to_orders }}</a>
+    </div>
+  </div>
+
+</body>
+{% endblock %}
+</html>

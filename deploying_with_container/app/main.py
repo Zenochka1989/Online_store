@@ -8,8 +8,8 @@ from fastapi.exceptions import RequestValidationError
 from starlette.status import HTTP_422_UNPROCESSABLE_ENTITY
 from deploying_with_container.app.routes import shop, admin_router
 from deploying_with_container.app.db import SessionLocal
-from deploying_with_container.app.routes.schemas import RegisterForm, ReviewResponse, StockItem
-from deploying_with_container.app.models import User, Product, Review, Order, ProductSubtype, Favorite, Subtype, TrackingEvent, OrderStatusEnum, OrderItem
+from deploying_with_container.app.routes.schemas import RegisterForm, ReviewResponse, StockItem, UpdateOrderStatus
+from deploying_with_container.app.models import User, Product, Review, Order, ProductSubtype, Favorite, Customer, Subtype, TrackingEvent, OrderStatusEnum, OrderItem, OrderTracking
 from deploying_with_container.app.routes.dependencies import get_db, get_current_user_optional, current_admin, load_settings, save_settings, get_translations, sync_subtypes_from_config, serialize_product
 from deploying_with_container.app.security import verify_password, hash_password, create_reset_token, verify_reset_token, send_reset_email
 from starlette.middleware.sessions import SessionMiddleware
@@ -964,37 +964,188 @@ async def post_register(
 
 
 @app.post("/create-payment-intent")
-async def create_payment_intent(request: Request):
-    cart = request.session.get("cart", {})
-    import pprint
-    pprint.pprint(cart)
+async def create_payment_intent(request: Request, db: Session = Depends(get_db)):
+    data = await request.json()
+    order_id = data.get("order_id")
+
+    order = db.query(Order).filter(Order.id == order_id).first()
+    if not order:
+        return JSONResponse(status_code=404, content={"error": "The order not found"})
+
+
+    total_amount = 0
+    for item in order.items:
+        total_amount += item.product.price * item.quantity
+
+    total_amount_cents = int(total_amount * 100)
 
     settings = load_settings()
     currency = settings.get("currency", "usd")
-
-    if not cart:
-        return JSONResponse(status_code=400, content={"error": " The cart is empty"})
-
-    total_amount = 0
-
-    for key, item in cart.items():
-        price = item.get("price", 0)
-        quantity = item.get("quantity", 1)
-        total_amount += price * quantity
-
-    total_amount_cents = int(total_amount * 100)
 
     try:
         intent = stripe.PaymentIntent.create(
             amount=total_amount_cents,
             currency=currency,
-            payment_method_types=["card"]
+            payment_method_types=["card"],
+            metadata={"order_id": str(order.id)}
         )
-
         return {"client_secret": intent.client_secret}
 
     except Exception as e:
         return JSONResponse(status_code=500, content={"error": str(e)})
+
+@app.post("/stripe-webhook")
+async def stripe_webhook(request: Request, db: Session = Depends(get_db)):
+    payload = await request.body()
+    sig_header = request.headers.get("stripe-signature")
+    endpoint_secret = "YOUR_STRIPE_WEBHOOK_SECRET"
+
+    try:
+        event = stripe.Webhook.construct_event(payload, sig_header, endpoint_secret)
+    except stripe.error.SignatureVerificationError:
+        raise HTTPException(status_code=400, detail="Invalid signature")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    if event["type"] == "payment_intent.succeeded":
+        payment_intent = event["data"]["object"]
+        await handle_successful_payment(payment_intent, db)
+
+    return {"status": "success"}
+
+
+async def handle_successful_payment(payment_intent, db: Session):
+    order_id = payment_intent.get("metadata", {}).get("order_id")
+    if not order_id:
+        return
+
+    order = db.query(Order).filter(Order.id == order_id).first()
+    if not order:
+        return
+
+    order.status = OrderStatusEnum.paid.value
+
+    tracking = OrderTracking(
+        order_id=order.id,
+        status=OrderStatusEnum.paid.value,
+        comment="Payment received successfully"
+    )
+    db.add(tracking)
+    db.commit()
+
+
+@app.get("/my-orders", response_class=HTMLResponse)
+async def my_orders(request: Request, db: Session = Depends(get_db), user: User = Depends(get_current_user_optional)):
+    if not user:
+        return RedirectResponse(url="/login")
+
+    orders = db.query(Order).filter(Order.user_id == user.id).order_by(Order.created_at.desc()).all()
+
+    settings = load_settings()
+    language = settings.get("language", "en")
+    translations = get_translations(language)
+    return templates.TemplateResponse(
+        "my_orders.html",
+        {"request": request,
+         "orders": orders,
+         "settings": settings,
+         "translations": translations,
+         "user": user
+         }
+    )
+
+@app.get("/order/{order_id}", response_class=HTMLResponse)
+async def order_detail(order_id: int, request: Request, db: Session = Depends(get_db), user:User = Depends(get_current_user_optional)):
+    order = db.query(Order).filter(Order.id == order_id).first()
+    tracking = db.query(OrderTracking).filter(OrderTracking.order_id == order_id).all()
+    settings = load_settings()
+    language = settings.get("language", "en")
+    translations = get_translations(language)
+    return templates.TemplateResponse(
+        "order_detail.html",
+        {"request": request,
+         "order": order,
+         "tracking": tracking,
+         "user": user,
+         "settings": settings,
+         "translations": translations
+         }
+    )
+
+
+@app.post("/admin/orders/{order_id}/update-status")
+async def update_order_status(
+    request: Request,
+    order_id: int,
+    status_data: UpdateOrderStatus,
+    user: User = Depends(get_current_user_optional),
+    db: Session = Depends(get_db),
+):
+    settings = load_settings()
+    language = settings.get("language", "en")
+    translations = get_translations(language)
+
+    data = await request.json()
+    status = data.get("status")
+    comment = data.get("comment", "")
+
+    order = db.query(Order).filter(Order.id == order_id).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    order.status = status_data.status
+    db.add(order)
+
+    tracking = OrderTracking(
+        order_id=order.id,
+        status=status,
+        comment=comment
+    )
+    db.add(tracking)
+    db.commit()
+
+    return JSONResponse(content={"message": f"Статус заказа №{order.id} обновлён на '{status}'"})
+
+@app.get("/admin/orders/{order_id}/update-status", response_class=HTMLResponse)
+async def get_update_order_status(order_id: int, request: Request, db: Session = Depends(get_db), user: User = Depends(get_current_user_optional)):
+    if not user.is_admin:
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    order = db.query(Order).filter(Order.id == order_id).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    settings = load_settings()
+    language = settings.get("language", "en")
+    translations = get_translations(language)
+
+    return templates.TemplateResponse("admin_order_status.html", {
+        "request": request,
+        "order": order,
+        "user": user,
+        "settings": settings,
+        "translations": translations
+    })
+
+
+@app.get("/admin/orders", response_class=HTMLResponse)
+async def admin_orders(request: Request, db: Session = Depends(get_db),
+                       user: User = Depends(get_current_user_optional)):
+    if not user.is_admin:
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    orders = db.query(Order).all()
+    settings = load_settings()
+    language = settings.get("language", "en")
+    translations = get_translations(language)
+
+    return templates.TemplateResponse("admin_order.html", {
+        "request": request,
+        "orders": orders,
+        "user": user,
+        "settings": settings,
+        "translations": translations
+    })
 
 @app.get("/contact", response_class=HTMLResponse)
 def get_contact(request: Request, user: User = Depends(get_current_user_optional)):
@@ -1009,3 +1160,38 @@ def get_contact(request: Request, user: User = Depends(get_current_user_optional
     })
 
 
+@app.get("/payment-methods", response_class=HTMLResponse)
+async def payment_methods(request: Request, user: User = Depends(get_current_user_optional)):
+    settings = load_settings()
+    language = settings.get("language", "en")
+    translations = get_translations(language)
+    return templates.TemplateResponse("payment_methods.html", {
+        "request": request,
+        "settings": settings,
+        "user": user,
+        "translations": translations
+    })
+
+@app.get("/terms-of-sale", response_class=HTMLResponse)
+async def terms_of_sale(request: Request, user: User = Depends(get_current_user_optional)):
+    settings = load_settings()
+    language = settings.get("language", "en")
+    translations = get_translations(language)
+    return templates.TemplateResponse("terms_of_sale.html", {
+        "request": request,
+        "settings": settings,
+        "user": user,
+        "translations": translations
+    })
+
+@app.get("/return-policy", response_class=HTMLResponse)
+async def return_policy(request: Request, user: User = Depends(get_current_user_optional)):
+    settings = load_settings()
+    language = settings.get("language", "en")
+    translations = get_translations(language)
+    return templates.TemplateResponse("return_policy.html", {
+        "request": request,
+        "settings": settings,
+        "user": user,
+        "translations": translations
+    })

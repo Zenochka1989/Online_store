@@ -61,9 +61,12 @@ class OrderStatusEnum(str, Enum):
     placed = "placed"
     paid = "paid"
     shipped = "shipped"
+    delivered = "delivered"
+    canceled = "canceled"
 
-class OrderStatusUpdate(BaseModel):
-    status: OrderStatusEnum
+class UpdateOrderStatus(BaseModel):
+    status: str
+    comment: str | None = None
 
 
 class ReviewCreate(BaseModel):

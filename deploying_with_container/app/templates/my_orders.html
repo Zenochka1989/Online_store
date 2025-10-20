@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My orders</title>
+</head>
+{% extends "base.html" %}
+{% block content %}
+<body style="margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      box-sizing: border-box;
+      flex-direction: column;
+      font-family: var(--font-family);
+      color: var(--theme);
+      overflow-x: visible;
+      display: flex;
+      ">
+<h2 style="text-align: center; color: var(--primary-color);">{{ translations.my_orders }}</h2>
+
+{% if orders %}
+<table border="1" cellpadding="8" cellspacing="0" style="width: calc(100% - 80px); margin: 0 40px; min-width: 500px;">
+  <thead>
+    <tr>
+      <th>{{ translations.order_id }}</th>
+      <th>{{ translations.date }}</th>
+      <th>{{ translations.status }}</th>
+      <th>{{ translations.action }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for order in orders %}
+    <tr>
+      <td>{{ order.id }}</td>
+      <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td>{{ order.status }}</td>
+      <td>
+        <a href="/order/{{ order.id }}">{{ translations.view_track }}</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>{{ translations.no_orders }}.</p>
+{% endif %}
+</body>
+{% endblock %}
+</html>

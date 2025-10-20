@@ -63,7 +63,8 @@ class OrderStatusEnum(str, enum.Enum):
     placed = "placed"
     paid = "paid"
     shipped = "shipped"
-
+    delivered = "delivered"
+    canceled = "canceled"
 
 class Order(Base):
     __tablename__ = "orders"
@@ -75,7 +76,7 @@ class Order(Base):
 
     customer = relationship("Customer", back_populates="orders")
     items = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan")
-
+    tracking_history = relationship("OrderTracking", back_populates="order", cascade="all, delete-orphan")
 
 class OrderItem(Base):
     __tablename__ = "order_items"
@@ -87,8 +88,19 @@ class OrderItem(Base):
     color = Column(String, nullable=True)
 
     product = relationship("Product", backref="order_items")
-    order = relationship("Order", backref="order_items")
+    order = relationship("Order", back_populates="items")
 
+
+class OrderTracking(Base):
+    __tablename__ = "order_tracking"
+
+    id = Column(Integer, primary_key=True)
+    order_id = Column(Integer, ForeignKey("orders.id", ondelete="CASCADE"))
+    status = Column(String, nullable=False)
+    timestamp = Column(DateTime, default=datetime.datetime.utcnow)
+    comment = Column(String, nullable=True)
+
+    order = relationship("Order", back_populates="tracking_history")
 
 class Customer(Base):
     __tablename__ = "customers"

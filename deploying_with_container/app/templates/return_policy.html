@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Return policy</title>
+</head>
+{% extends "base.html" %}
+{% block content %}
+<body style="margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      box-sizing: border-box;
+      font-family: var(--font-family);
+      color: var(--theme);
+      overflow-x: visible;
+      display: flex;
+      ">
+<div style="max-width: 900px;
+    width: 90%;
+    padding: 40px 20px;
+    text-align: justify;
+    color: var(--primary-color);
+    line-height: 1.6;">
+    <h2 style="color: var(--primary-color);">Return of goods</h2>
+    <h2 style="color: var(--primary-color);">Is it possible to return an order?</h2>
+    <p style="color: var(--primary-color);">In the case of returning goods of proper quality, the following conditions must be met: the goods must not have been used, the factory packaging must not have been opened, and all protective seals and labels on the goods must be preserved.</p>
+    <h2>When can I return my order?</h2>
+    <p style="color: var(--primary-color);">Goods of proper quality can be returned or exchanged within 14 calendar days from the date of purchase. Defective goods can be returned within one month from the date of purchase.</p>
+    <h2>Where can I return an order?</h2>
+    <p style="color: var(--primary-color);">Return of goods of proper and improper quality is possible only in a retail store.
+
+    To do this, you should contact a consultant in the store, presenting the product itself and the receipt confirming the purchase of the product.</p>
+    <h2>When will the money be returned?</h2>
+    <p style="color: var(--primary-color);">The refund will be credited to the customer's card within 10 days of return approval. The actual refund time depends on the card issuer.</p>
+</div>
+<div class="buttons-bottom mt-4" style="width: 100%;
+        height: 100px;
+        position: relative;
+        bottom: 0;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: var(--bottom-color);
+        margin: 0;
+        padding: 0 15px;
+        box-sizing: border-box;">
+      <footer>
+        <div class="social-links" style="display: flex; gap: 15px;">
+          <a style="color: var(--primary-color); border: none;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
+          <a style="color: var(--primary-color); border: none;" href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
+          <a style="color: var(--primary-color); border: none;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
+          <a style="color: var(--primary-color); border: none;" href="https://facebook.com/your_account" target="_blank"><i class="fab fa-facebook fa-lg"></i></a>
+        </div>
+
+        <div class="info-links" style="
+          position: absolute;
+          left: 50%;
+          transform: translateX(-50%);
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 50px;
+          margin-top: -20px;
+        ">
+          <a href="/payment-methods" style="color: var(--primary-color); text-decoration: none;">{{ translations.payment_methods }}</a>
+          <a href="/terms-of-sale" style="color: var(--primary-color); text-decoration: none;">{{ translations.sales_terms }}</a>
+          <a href="/return-policy" style="color: var(--primary-color); text-decoration: none;">{{ translations.return_policy }}</a>
+        </div>
+      </footer>
+    <div class="action-links" style="gap: 15px; display: flex; align-items: center; flex-direction: row;">
+      <a href="/" title="{{ translations.home }}" style="color: var(--primary-color);">
+        <i class="fas fa-house"></i>
+      </a>
+      <a href="/logout" title="{{ translations.logout }}" style="color: var(--primary-color);">
+        <i class="fas fa-sign-out-alt"></i>
+      </a>
+    </div>
+</div>
+</body>
+{% endblock %}
+</html>

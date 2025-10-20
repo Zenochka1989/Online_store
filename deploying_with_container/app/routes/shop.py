@@ -3,9 +3,9 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response, RedirectResp
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 from deploying_with_container.app.config import settings_env
-from deploying_with_container.app.models import Product, User, Review, Order, Subtype, OrderItem, TrackingEvent, OrderStatusEnum, Favorite, Customer
+from deploying_with_container.app.models import Product, User, Review, Order, Subtype, OrderItem, TrackingEvent, OrderStatusEnum, OrderTracking, Favorite, Customer
 from deploying_with_container.app.routes.dependencies import make_cart_key, get_translations, update_product_popularity, get_current_user_optional, get_db, load_settings, serialize_product
-from deploying_with_container.app.routes.schemas import TrackingEventCreate, OrderStatusUpdate, ReviewCreate, ReviewResponse
+from deploying_with_container.app.routes.schemas import TrackingEventCreate, UpdateOrderStatus, ReviewCreate, ReviewResponse
 from urllib.parse import urlencode
 from collections import Counter
 import plotly.express as px
@@ -13,6 +13,7 @@ import pandas as pd
 import logging
 import json
 import requests
+import datetime
 from pathlib import Path
 
 router = APIRouter()
@@ -267,7 +268,20 @@ async def checkout(
     if not user:
         return RedirectResponse(url="/login", status_code=302)
 
-    order = Order(user_id=user.id)
+    customer = db.query(Customer).filter(Customer.phone == phone).first()
+    if not customer:
+        customer = Customer(
+            name=name, phone=phone, email=email, address=address, city=city, comment=comment
+        )
+        db.add(customer)
+        db.commit()
+        db.refresh(customer)
+
+    order = Order(
+        customer_id=customer.id,
+        status=OrderStatusEnum.placed.value,
+        created_at=datetime.datetime.utcnow()
+    )
     db.add(order)
     db.commit()
     db.refresh(order)
@@ -302,6 +316,14 @@ async def checkout(
         db.add(order_item)
     db.commit()
     request.session["grand_total"] = grand_total
+
+    tracking = OrderTracking(
+        order_id=order.id,
+        status=OrderStatusEnum.placed.value,
+        comment="The order has been created and is awaiting payment"
+    )
+    db.add(tracking)
+    db.commit()
 
     new_customer = Customer(
         name=name,
@@ -390,55 +412,6 @@ def checkout_success(request: Request, user: User = Depends(get_current_user_opt
         "settings": settings,
         "translations": translations
     })
-
-
-@router.put("/orders/{order_id}/confirm")
-def confirm_order(order_id: int, user: User = Depends(get_current_user_optional), db: Session = Depends(get_db)):
-    order = db.query(Order).filter(Order.id == order_id).first()
-    settings = load_settings()
-    language = settings.get("language", "en")
-    translations = get_translations(language)
-    if not order:
-        raise HTTPException(status_code=404, detail="Order not found")
-
-    if order.status != "cart":
-        raise HTTPException(status_code=400, detail="Order already confirmed or processed")
-
-    order.status = OrderStatusEnum.confirmed.value
-    db.commit()
-    db.refresh(order)
-
-    return {
-        "message": "Order confirmed",
-        "order_id": order.id,
-        "new_status": order.status,
-        "user": user,
-        "settings": settings,
-        "translations": translations
-    }
-
-
-@router.put("/orders/{order_id}/status")
-def update_order_status(order_id: int, status_update: OrderStatusUpdate, user: User = Depends(get_current_user_optional), db: Session = Depends(get_db)):
-    order = db.query(Order).filter(Order.id == order_id).first()
-    settings = load_settings()
-    language = settings.get("language", "en")
-    translations = get_translations(language)
-    if not order:
-        raise HTTPException(status_code=404, detail="Order not found")
-
-    order.status = status_update.status.value
-    db.commit()
-    db.refresh(order)
-
-    return {
-        "message": "Order status updated",
-        "order_id": order.id,
-        "new_status": order.status,
-        "user": user,
-        "settings": settings,
-        "translations": translations
-    }
 
 
 @router.post("/track")

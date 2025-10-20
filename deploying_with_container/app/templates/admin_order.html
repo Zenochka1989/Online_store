@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin order</title>
+</head>
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ translations.order_list }}</h2>
+<table>
+  <thead>
+    <tr>
+      <th>{{ translations.order_id }}</th>
+      <th>{{ translations.client }}</th>
+      <th>{{ translations.status }}</th>
+      <th>{{ translations.action }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for order in orders %}
+    <tr>
+      <td>{{ order.id }}</td>
+      <td>{{ order.customer.name }}</td>
+      <td>{{ order.status }}</td>
+      <td>
+        <a href="/admin/orders/{{ order.id }}/update-status">{{ translations.update_status }}</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<div class="buttons-bottom mt-4" style="width: 100%;
+    min-height: 100px;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--bottom-color);
+    margin: 0;
+    padding: 0 15px;
+    box-sizing: border-box;">
+      <footer style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="social-links" style="display: flex; gap: 15px;">
+          <a style="color: var(--primary-color); border: none;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
+          <a style="color: var(--primary-color); border: none;" href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
+          <a style="color: var(--primary-color); border: none;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
+          <a style="color: var(--primary-color); border: none;" href="https://facebook.com/your_account" target="_blank"><i class="fab fa-facebook fa-lg"></i></a>
+        </div>
+
+        <div class="info-links" style="
+          position: absolute;
+          left: 50%;
+          transform: translateX(-50%);
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 50px;
+        ">
+          <a href="/payment-methods" style="color: var(--primary-color); text-decoration: none;">Способы оплаты</a>
+          <a href="/terms-of-sale" style="color: var(--primary-color); text-decoration: none;">Условия продажи</a>
+          <a href="/return-policy" style="color: var(--primary-color); text-decoration: none;">Политика возврата</a>
+        </div>
+      </footer>
+    <div class="action-links" style="color: var(--primary-color); text-decoration: underline;">
+      <a href="/" title="{{ translations.home }}" style="color: var(--primary-color);">
+        <i class="fas fa-house"></i>
+      </a>
+
+      <a href="/logout" title="{{ translations.logout }}" style="color: var(--primary-color);">
+        <i class="fas fa-sign-out-alt"></i>
+      </a>
+    </div>
+</div>
+{% endblock %}
+</html>

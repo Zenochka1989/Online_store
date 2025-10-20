@@ -29,6 +29,37 @@
       justify-content: center;
       border-radius: 4px;
     }
+
+    .tooltip {
+      position: relative;
+      display: inline-block;
+      text-decoration: none;
+      font-size: 28px;
+    }
+
+    .tooltip-text {
+      visibility: hidden;
+      opacity: 0;
+      width: max-content;
+      background: none;
+      color: var(--primary-color);;
+      text-align: center;
+      border-radius: 8px;
+      padding: 6px 10px;
+      position: absolute;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      transition: opacity 0.3s ease;
+      white-space: nowrap;
+      font-size: 14px;
+      z-index: 10;
+    }
+
+    .tooltip:hover .tooltip-text {
+      visibility: visible;
+      opacity: 1;
+    }
   </style>
 </head>
 {% extends "base.html" %}
@@ -96,9 +127,19 @@
   </div>
 
   {% if user %}
-    <div class="profile-links" style="margin-bottom: 100px;">
-      <a style="color: var(--primary-color);" href="/favorites">❤️</a>
-      <a style="color: var(--primary-color);" href="/cart">🛒</a>
+    <div class="profile-links" style="margin-bottom: 100px; display: flex; gap: 20px; justify-content: center;">
+      <a href="/favorites" class="tooltip" style="color: var(--primary-color);">
+        ❤️
+        <span class="tooltip-text">{{ translations.favorites }}</span>
+      </a>
+      <a href="/cart" class="tooltip" style="color: var(--primary-color);">
+        🛒
+        <span class="tooltip-text">{{ translations.cart }}</span>
+      </a>
+      <a href="/my-orders" class="tooltip" style="color: var(--primary-color);">
+        📦
+        <span class="tooltip-text">{{ translations.my_orders }}</span>
+      </a>
     </div>
   {% else %}
     <div class="wrapper-login">
@@ -137,8 +178,23 @@
               <a style="color: var(--primary-color); border: none;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
               <a style="color: var(--primary-color); border: none;" href="https://facebook.com/your_account" target="_blank"><i class="fab fa-facebook fa-lg"></i></a>
             </div>
+
+            <div class="info-links" style="
+              position: absolute;
+              left: 50%;
+              transform: translateX(-50%);
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              gap: 50px;
+              margin-top: -20px;
+            ">
+              <a href="/payment-methods" style="color: var(--primary-color); text-decoration: none;">{{ translations.payment_methods }}</a>
+              <a href="/terms-of-sale" style="color: var(--primary-color); text-decoration: none;">{{ translations.sales_terms }}</a>
+              <a href="/return-policy" style="color: var(--primary-color); text-decoration: none;">{{ translations.return_policy }}</a>
+            </div>
           </footer>
-        <div class="action-links" style="margin-right: 15px; gap: 15px; display: flex; align-items: center; flex-direction: row;">
+        <div class="action-links" style="gap: 15px; display: flex; align-items: center; flex-direction: row;">
           <a href="/" title="{{ translations.home }}" style="color: var(--primary-color);">
             <i class="fas fa-house"></i>
           </a>

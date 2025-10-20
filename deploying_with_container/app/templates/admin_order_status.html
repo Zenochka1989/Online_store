@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin update status</title>
+</head>
+{% extends "base.html" %}
+{% block content %}
+<div style="width: 700px; margin: 50px auto; font-family: var(--font-family); color: var(--theme);">
+  <h2 style="text-align: center;">{{ translations.order_status_update }} №{{ order.id }}</h2>
+
+  <div style="margin-bottom: 30px; padding: 15px; border: 1px solid #ccc; border-radius: 10px; background-color: #f9f9f9;">
+    <p><strong>{{ translations.client }}:</strong> {{ order.customer.name if order.customer else "Не указан" }}</p>
+    <p><strong>{{ translations.phone }}:</strong> {{ order.customer.phone if order.customer else "Не указан" }}</p>
+    <p><strong>{{ translations.created }}:</strong> {{ order.created_at.strftime("%d.%m.%Y %H:%M") }}</p>
+    <p><strong>{{ translations.current_status }}:</strong> {{ order.status }}</p>
+  </div>
+
+  <div style="margin-bottom: 40px; position: relative;">
+    <div style="position: absolute; top: 50%; left: 10%; right: 10%; height: 6px; background-color: #e0e0e0; transform: translateY(-50%); z-index: 1;"></div>
+
+    {% set steps = ["placed", "paid", "shipped", "delivered"] %}
+    {% set status_colors = {
+        "placed": "#ff9800",
+        "paid": "#2196f3",
+        "shipped": "#673ab7",
+        "delivered": "#4caf50"
+    } %}
+    {% set current_index = steps.index(order.status) if order.status in steps else 0 %}
+
+    <div style="display: flex; justify-content: space-between; position: relative; z-index: 2;">
+      {% for step in steps %}
+      <div style="text-align: center; width: 25%;">
+        <div style="
+          margin: 0 auto;
+          width: 35px;
+          height: 35px;
+          border-radius: 50%;
+          background-color: {% if loop.index0 <= current_index %}{{ status_colors[step] }}{% else %}#ccc{% endif %};
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: white;
+          font-weight: bold;">
+          {{ loop.index }}
+        </div>
+        <p style="margin-top: 8px; font-size: 14px; color: {% if loop.index0 <= current_index %}{{ status_colors[step] }}{% else %}gray{% endif %};">
+          {% if step == "placed" %}{{ translations.created }}{% elif step == "paid" %}{{ translations.paid }}{% elif step == "shipped" %}{{ translations.shipped }}{% elif step == "delivered" %}{{ translations.delivered }}{% endif %}
+        </p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div style="margin-bottom: 40px;">
+    <h3 style="color: var(--primary-color)">{{ translations.order_contents }}:</h3>
+    <table style="width: 100%; border-collapse: collapse;">
+      <thead>
+        <tr style="background-color: #f0f0f0;">
+          <th style="padding: 8px; text-align: left;">{{ translations.product }}</th>
+          <th style="padding: 8px; text-align: left;">{{ translations.quantity }}</th>
+          <th style="padding: 8px; text-align: left;">{{ translations.size }}</th>
+          <th style="padding: 8px; text-align: left;">{{ translations.color }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in order.items %}
+        <tr style="border-bottom: 1px solid #ddd; color: var(--primary-color)">
+          <td>{{ item.product.name }}</td>
+          <td>{{ item.quantity }}</td>
+          <td>{{ item.size or "-" }}</td>
+          <td>{{ item.color or "-" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-bottom: 40px;">
+    <h3 style="color: var(--primary-color)">{{ translations.update_history }}:</h3>
+    {% if order.tracking_history %}
+      <ul style="list-style: none; padding: 0; color: var(--primary-color)"">
+        {% for t in order.tracking_history %}
+        <li style="padding: 8px 0; border-bottom: 1px solid #ddd;">
+          <strong>{{ t.status }}</strong> — {{ t.comment or "-" }}<br>
+          <small style="color: gray;">{{ t.timestamp.strftime("%d.%m.%Y %H:%M") }}</small>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>{{ translations.no_tracking }}.</p>
+    {% endif %}
+  </div>
+
+  <form id="update-status-form">
+    <label for="status">{{ translations.status }}:</label>
+    <select id="status" name="status" required>
+      <option value="placed" {% if order.status == "placed" %}selected{% endif %}>{{ translations.created }}</option>
+      <option value="paid" {% if order.status == "paid" %}selected{% endif %}>{{ translations.paid }}</option>
+      <option value="shipped" {% if order.status == "shipped" %}selected{% endif %}>{{ translations.shipped }}</option>
+      <option value="delivered" {% if order.status == "delivered" %}selected{% endif %}>{{ translations.delivered }}</option>
+    </select>
+
+    <label for="comment">{{ translations.comment }}:</label>
+    <textarea id="comment" name="comment"></textarea>
+
+    <button type="submit">{{ translations.update_status }}</button>
+  </form>
+
+  <div id="result" style="margin-top: 20px;"></div>
+
+  <script>
+    document.getElementById("update-status-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const status = document.getElementById("status").value;
+      const comment = document.getElementById("comment").value;
+
+      const response = await fetch(`/admin/orders/{{ order.id }}/update-status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status, comment })
+      });
+
+      const result = await response.json();
+      document.getElementById("result").innerText = result.message || JSON.stringify(result);
+    });
+  </script>
+</div>
+{% endblock %}
+</html>

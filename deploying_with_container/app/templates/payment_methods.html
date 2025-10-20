@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment methods</title>
+</head>
+{% extends "base.html" %}
+{% block content %}
+<body style="margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      box-sizing: border-box;
+      font-family: var(--font-family);
+      color: var(--theme);
+      overflow-x: visible;
+      display: flex;
+      ">
+<div style="
+    max-width: 900px;
+    width: 90%;
+    padding: 40px 20px;
+    text-align: justify;
+    color: var(--primary-color);
+    line-height: 1.6;
+  ">
+  <h2 style="width: 100%; text-align: center; color: var(--primary-color);">{{ translations.payment_methods }}</h2>
+    <ul>
+        <li style="color: var(--primary-color);">Payment security is ensured by the acquiring bank, which operates using modern protocols and technologies developed by the Visa, Visa Secure, MasterCard, and MasterCard ID Check payment systems. Confidential cardholder data is processed at the acquiring bank's processing center, which is PCI DSS-certified. The security of transmitted information is ensured by modern internet security protocols.</li>
+    </ul>
+  <p style="color: var(--primary-color);">Cases of payment refusal:</p>
+    <ul style="color: var(--primary-color);">
+      <li>The Company accepts only Cards, Transactions on which are carried out via the Internet using 3D Secure technology, the condition regarding this must be posted on the Company’s Internet resource;</li>
+      <li>The bank card is not intended for making payments via the Internet, which you can find out by contacting your Bank;</li>
+      <li>There are insufficient funds to pay on your bank card. You can find out more about the available funds on your bank card by contacting the bank that issued your bank card;</li>
+      <li>bank card details entered incorrectly;</li>
+      <li>The bank card's expiration date has expired. The expiration date is typically printed on the front of the card (the month and year until which the card is valid). You can find out more about the card's expiration date by contacting the bank that issued the card.</li>
+    </ul>
+    <p style="color: var(--primary-color);">The personal information you provide (name, address, phone number, email, and bank card number) is confidential and will not be disclosed. Your credit card information is transmitted encrypted and is not stored on our web server.
+
+        If you choose to pay by credit card after confirming your order, you will be redirected to the bank's website. You will need to enter your card details: cardholder name, card number, expiration date, and the three-digit CVV2/CVC2 code from the back of the card. After successful authorization, click the "Return to store" button. You will be redirected to the shopping cart page. You can track your order status in your Personal Account under "Order History."</p>
+</div>
+<div class="buttons-bottom mt-4" style="width: 100%;
+        height: 100px;
+        position: relative;
+        bottom: 0;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: var(--bottom-color);
+        margin: 0;
+        padding: 0 15px;
+        box-sizing: border-box;">
+      <footer>
+        <div class="social-links" style="display: flex; gap: 15px;">
+          <a style="color: var(--primary-color); border: none;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
+          <a style="color: var(--primary-color); border: none;" href="https://www.youtube.com/your_account" target="_blank"><i class="fab fa-youtube fa-lg"></i></a>
+          <a style="color: var(--primary-color); border: none;" href="https://t.me/your_account" target="_blank"><i class="fab fa-telegram fa-lg"></i></a>
+          <a style="color: var(--primary-color); border: none;" href="https://facebook.com/your_account" target="_blank"><i class="fab fa-facebook fa-lg"></i></a>
+        </div>
+
+        <div class="info-links" style="
+          position: absolute;
+          left: 50%;
+          transform: translateX(-50%);
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 50px;
+          margin-top: -20px;
+        ">
+          <a href="/payment-methods" style="color: var(--primary-color); text-decoration: none;">{{ translations.payment_methods }}</a>
+          <a href="/terms-of-sale" style="color: var(--primary-color); text-decoration: none;">{{ translations.sales_terms }}</a>
+          <a href="/return-policy" style="color: var(--primary-color); text-decoration: none;">{{ translations.return_policy }}</a>
+        </div>
+      </footer>
+    <div class="action-links" style="gap: 15px; display: flex; align-items: center; flex-direction: row;">
+      <a href="/" title="{{ translations.home }}" style="color: var(--primary-color);">
+        <i class="fas fa-house"></i>
+      </a>
+      <a href="/logout" title="{{ translations.logout }}" style="color: var(--primary-color);">
+        <i class="fas fa-sign-out-alt"></i>
+      </a>
+    </div>
+</div>
+</body>
+{% endblock %}
+</html>
