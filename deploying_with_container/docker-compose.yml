@@ -22,13 +22,13 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./app:/usr/src/deploying_with_container/app
-      - ./app/settings:/usr/src/deploying_with_container/app/settings
-      - ./app/translations:/usr/src/deploying_with_container/app/translations
-      - ./app/static:/usr/src/deploying_with_container/app/static
-      - ./app/static/uploads:/usr/src/deploying_with_container/app/static/uploads
-      - ./app/static/images:/usr/src/deploying_with_container/app/static/images
-      - ./app/static/review_uploads:/usr/src/deploying_with_container/app/static/review_uploads
+      - ./app:/app
+      - ./app/settings:/app/settings
+      - ./app/translations:/app/translations
+      - ./app/static:/app/static
+      - ./app/static/uploads:/app/static/uploads
+      - ./app/static/images:/app/static/images
+      - ./app/static/review_uploads:/app/static/review_uploads
     depends_on:
       - shop_db
     command: uvicorn deploying_with_container.app.main:app --host 0.0.0.0 --port 8000
