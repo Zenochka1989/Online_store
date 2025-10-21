@@ -9,20 +9,7 @@ services:
       - "5432:5432"
     volumes:
       - shop_db_data:/var/lib/postgresql/data
-
-  shop_db_init:
-    image: postgres:15
-    depends_on:
-      - shop_db
-    env_file:
-      - .env.docker
-    volumes:
-      - /Users/new/Desktop/Online_store/backup.sql:/backup.sql
-    entrypoint: >
-      sh -c "export POSTGRES_USER=${POSTGRES_USER} POSTGRES_DB=${POSTGRES_DB};
-              until pg_isready -h shop_db -U $POSTGRES_USER; do sleep 2; done;
-              psql -h shop_db -U $POSTGRES_USER -d $POSTGRES_DB -f /backup.sql"
-    restart: "no"
+      - ./backup.sql:/docker-entrypoint-initdb.d/backup.sql
 
   app:
     build:
