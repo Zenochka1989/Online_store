@@ -31,7 +31,6 @@ services:
       - ./app/static/review_uploads:/usr/src/deploying_with_container/app/static/review_uploads
     depends_on:
       - shop_db
-      - shop_db_init
     command: uvicorn deploying_with_container.app.main:app --host 0.0.0.0 --port 8000
 
   nginx:
