@@ -78,7 +78,7 @@ app.mount("/dashboard", WSGIMiddleware(app_dash))
 load_dotenv()
 STRIPE_PUBLIC_KEY = settings_env.STRIPE_PUBLIC_KEY
 STRIPE_SECRET_KEY = settings_env.STRIPE_SECRET_KEY
-IMAGE_DIR = "deploying_with_container/app/static/images"
+IMAGE_DIR = STATIC_DIR / "images"
 stripe.api_key = STRIPE_SECRET_KEY
 MAX_SIZE = 300
 

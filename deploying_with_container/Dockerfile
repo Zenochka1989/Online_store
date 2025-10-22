@@ -12,11 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 
-COPY app/settings/user_settings.json /usr/src/deploying_with_container/app/settings/user_settings.json
-COPY app/translations/translations.json /usr/src/deploying_with_container/app/translations/translations.json
-
-
-ENV PYTHONPATH=/usr/src
+ENV PYTHONPATH=/usr/src/deploying_with_container
 
 
 EXPOSE 8000
