@@ -23,7 +23,7 @@ services:
       - "8000:8000"
     volumes:
       - ./app:/usr/src/deploying_with_container/app
-      - ./app/templates/src/deploying_with_container/app/templates
+      - ./app/templates:/usr/src/deploying_with_container/app/templates
       - ./app/settings:/usr/src/deploying_with_container/app/settings
       - ./app/translations:/usr/src/deploying_with_container/app/translations
       - ./app/static:/usr/src/deploying_with_container/app/static
