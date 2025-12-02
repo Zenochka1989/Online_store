@@ -19,9 +19,9 @@
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
         }
         .bg-light {
-            width: calc(100% - 600px);
-            margin: 0 300px;
-            min-width: 500px;
+            width: 80%;
+            margin: 0 auto;
+            min-width: 300px;
             display: block;
             margin-top: 60px;
             background: rgba(255, 255, 255, 0.1) !important;
@@ -146,15 +146,17 @@
     </script>
 
     <div class="buttons-bottom mt-4" style="width: 100%;
-        min-height: 100px;
-        width: 100%;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        background-color: var(--bottom-color);
-        margin: 0;
-        padding: 0 15px;
-        box-sizing: border-box;">
+    min-height: 100px;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    background-color: var(--bottom-color);
+    margin: 0;
+    padding: 20px 30px;
+    box-sizing: border-box;
+    flex-wrap: wrap;
+    row-gap: 20px;">
           <footer style="display: flex; flex-direction: column; gap: 10px;">
             <div class="social-links" style="display: flex; gap: 15px;">
               <a style="color: var(--primary-color); border: none;" href="https://instagram.com/your_account" target="_blank"><i class="fab fa-instagram fa-lg"></i></a>
@@ -164,20 +166,20 @@
             </div>
 
             <div class="info-links" style="
-              position: absolute;
-              left: 50%;
-              transform: translateX(-50%);
               display: flex;
-              justify-content: center;
-              align-items: center;
-              gap: 50px;
-            ">
+                flex-wrap: wrap;
+                justify-content: center;
+                align-items: center;
+                gap: 25px;
+                width: 100%;
+                text-align: center;
+              ">
               <a href="/payment-methods" style="color: var(--primary-color); text-decoration: none;">{{ translations.payment_methods }}</a>
               <a href="/terms-of-sale" style="color: var(--primary-color); text-decoration: none;">{{ translations.sales_terms }}</a>
               <a href="/return-policy" style="color: var(--primary-color); text-decoration: none;">{{ translations.return_policy }}</a>
             </div>
           </footer>
-        <div class="action-links" style="color: var(--primary-color); text-decoration: underline;">
+        <div class="action-links" style="color: var(--primary-color); text-decoration: underline; display: flex; gap: 20px; flex-wrap: wrap; justify-content: flex-end;">
           <a href="/" title="{{ translations.home }}" style="color: var(--primary-color);">
             <i class="fas fa-house"></i>
           </a>
@@ -187,6 +189,7 @@
           </a>
         </div>
     </div>
+
 </body>
 {% endblock %}
 

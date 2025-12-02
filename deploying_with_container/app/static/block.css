@@ -2,8 +2,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(550px, 1fr));
   gap: 20px;
-  padding: 20px;
-  flex-wrap: wrap;
+  box-sizing: border-box;
 }
 
 
@@ -15,10 +14,10 @@
   box-shadow: none;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
   height: auto;
   width: 100%;
-  margin: 0;
+  margin: 0 auto;
+  overflow-y: visible !important;
   box-sizing: border-box;
   transition:
     transform 0.2s ease,
@@ -38,15 +37,3 @@
 }
 
 
-
-@media (max-width: 600px) {
-  .product-grid {
-    grid-template-columns: 1fr;
-    padding: 10px;
-    gap: 15px;
-  }
-
-  .product-card {
-    padding: 10px;
-  }
-}

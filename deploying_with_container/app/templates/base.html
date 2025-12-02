@@ -8,8 +8,8 @@
   <script src="/static/tracking.js?v=20250736" defer></script>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans&family=Montserrat&family=Rubik&family=Lato&family=PT+Sans&family=Nunito&family=Ubuntu&family=Poppins&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="/static/style.css?v=5.1">
-  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=4.4">
+  <link rel="stylesheet" href="/static/style.css?v=5.4">
+  <link rel="stylesheet" href="/static/{{ settings.theme }}.css?v=4.5">
   <link rel="stylesheet" href="/static/{{ settings.product_style }}.css?v=5.1">
   <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
   <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
@@ -90,9 +90,9 @@
       border: none;
       cursor: pointer;
       color: black;
-      position: absolute;
-      top: 15%;
-      right: -15px;
+      position: flex;
+      top: 62%;
+      right: -11px;
       z-index: 1001;
     }
 
@@ -153,27 +153,14 @@
     }
 
     @media (max-width: 480px) {
-      .main-header {
-        padding: 10px;
+      .logo-img {
+        width: 50px;
       }
-
-      .header-left img {
-        height: 50px;
-
-      .header-center h1.company-name {
-          font-size: 0.8rem;
-        }
+      .company-name {
+        width: 50px;
+        font-size: 0.8rem;
       }
-
-    @media (max-width: 480px) {
-    .logo-img {
-      width: 50px;
     }
-    .company-name {
-      width: 50px;
-      font-size: 0.8rem;
-    }
-  }
 
 
   .favorite-global-count {
@@ -193,6 +180,66 @@
       box-shadow: 0 0 5px rgba(0,0,0,0.3);
     }
 
+    @media (max-width: 480px) {
+      html, body {
+        min-width: 100%;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        display: block;
+        justify-content: initial;
+        align-items: initial;
+      }
+
+      .main-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 0 15px;
+        box-sizing: border-box;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .center-content {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+      }
+
+      .right-content {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .main-nav {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        width: 100%;
+        padding: 10px 10px;
+        box-sizing: border-box;
+        overflow-x: visible;
+      }
+      .main-nav a {
+        color: var(--primary-color);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+    }
   </style>
 </head>
 
@@ -716,6 +763,7 @@
   <nav class="main-nav" style="
     width: 100%;
     display: flex;
+    position: flex;
     justify-content: center;
     gap: 20px;
     padding: 0;

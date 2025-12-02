@@ -22,6 +22,8 @@ dist/
 *.egg-info/
 *.egg
 *.whl
+.google-cloud-sdk/
+.gcloud/
 
 # Logs
 *.log
